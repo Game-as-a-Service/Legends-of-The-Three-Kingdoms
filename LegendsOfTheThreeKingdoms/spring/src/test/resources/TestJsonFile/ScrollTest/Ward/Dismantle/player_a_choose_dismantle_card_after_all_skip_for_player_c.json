@@ -1,12 +1,12 @@
 {
   "events" : [ {
-    "event" : "AskPlayWardEvent",
+    "event" : "UseDismantleEvent",
     "data" : {
-      "wardTriggerPlayerId" : "player-a",
-      "wardTriggerCardId" : "SS3016",
-      "targetPlayerIds" : [ "player-b" ]
+      "playerId" : "player-a",
+      "targetPlayerId" : "player-b",
+      "cardId" : "SSJ011"
     },
-    "message" : "請選擇是否要出無懈可擊"
+    "message" : "劉備 拆掉了 張飛 的手牌 無懈可擊"
   } ],
   "data" : {
     "seats" : [ {
@@ -14,9 +14,8 @@
       "generalId" : "SHU001",
       "roleId" : "Monarch",
       "hp" : 4,
-      "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 4,
+        "size" : 3,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -26,9 +25,8 @@
       "generalId" : "SHU003",
       "roleId" : "",
       "hp" : 4,
-      "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 5,
+        "size" : 0,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -36,12 +34,11 @@
     }, {
       "id" : "player-c",
       "generalId" : "SHU002",
-      "roleId" : "Rebel",
+      "roleId" : "Traitor",
       "hp" : 4,
-      "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 5,
-        "cardIds" : [ "BS8008", "BH3029", "BH2028", "BHK039", "SSJ011" ]
+        "size" : 1,
+        "cardIds" : [ "SSJ011" ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
@@ -50,9 +47,8 @@
       "generalId" : "WEI004",
       "roleId" : "",
       "hp" : 4,
-      "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 4,
+        "size" : 0,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -67,7 +63,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "發動順手牽羊",
+  "message" : "過河拆橋效果",
   "gameId" : "my-id",
   "playerId" : "player-c"
 }

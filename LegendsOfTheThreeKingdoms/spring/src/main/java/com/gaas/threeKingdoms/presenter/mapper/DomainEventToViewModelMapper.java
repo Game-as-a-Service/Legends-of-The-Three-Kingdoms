@@ -339,6 +339,20 @@ public class DomainEventToViewModelMapper {
             return new UseHuJiaEffectPresenter.HuJiaEffectViewModel(dataViewModel);
         });
 
+        eventToViewModelMappers.put(AskChooseTargetCardEvent.class, event -> {
+            AskChooseTargetCardEvent askEvent = (AskChooseTargetCardEvent) event;
+            return new PlayCardPresenter.AskChooseTargetCardViewModel(
+                    askEvent.getName(),
+                    new PlayCardPresenter.AskChooseTargetCardDataViewModel(
+                            askEvent.getPlayerId(),
+                            askEvent.getTargetPlayerId(),
+                            askEvent.getCardId(),
+                            askEvent.getHandCardCount(),
+                            askEvent.getEquipmentCardIds(),
+                            askEvent.getDelayScrollCardIds()
+                    ), askEvent.getMessage());
+        });
+
         eventToViewModelMappers.put(AskChooseMountCardEvent.class, event -> {
             AskChooseMountCardEvent askChooseMountEvent = (AskChooseMountCardEvent) event;
             UseEquipmentEffectPresenter.AskChooseMountCardDataViewModel dataViewModel = new UseEquipmentEffectPresenter.AskChooseMountCardDataViewModel(

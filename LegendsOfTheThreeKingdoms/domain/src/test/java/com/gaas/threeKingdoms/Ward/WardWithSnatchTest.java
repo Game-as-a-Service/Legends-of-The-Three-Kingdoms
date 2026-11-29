@@ -8,6 +8,7 @@ import com.gaas.threeKingdoms.generalcard.General;
 import com.gaas.threeKingdoms.generalcard.GeneralCard;
 import com.gaas.threeKingdoms.handcard.Deck;
 import com.gaas.threeKingdoms.handcard.PlayType;
+import com.gaas.threeKingdoms.handcard.basiccard.Dodge;
 import com.gaas.threeKingdoms.handcard.basiccard.Kill;
 import com.gaas.threeKingdoms.handcard.basiccard.Peach;
 import com.gaas.threeKingdoms.handcard.scrollcard.BarbarianInvasion;
@@ -100,8 +101,7 @@ public class WardWithSnatchTest {
         game.setCurrentRound(new Round(playerA));
 
         //When
-        game.playerPlayCard(playerA.getId(), SS3016.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        List<DomainEvent> events = game.useSnatchEffect(playerA.getId(), playerB.getId(), "", 0);
+        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SS3016.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
 
         // Then
         WaitForWardEvent waitForWardEvents = events.stream()
@@ -184,8 +184,7 @@ public class WardWithSnatchTest {
         game.setCurrentRound(new Round(playerA));
 
         // When
-        game.playerPlayCard(playerA.getId(), SS3016.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        List<DomainEvent> events = game.useSnatchEffect(playerA.getId(), playerB.getId(), "", 0);
+        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SS3016.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
 
         // Then: A B C D 收到 WaitForWardEvent
         WaitForWardEvent waitForWardEvents = events.stream()
@@ -271,7 +270,6 @@ public class WardWithSnatchTest {
         game.setCurrentRound(new Round(playerA));
 
         game.playerPlayCard(playerA.getId(), SS3016.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        game.useSnatchEffect(playerA.getId(), playerB.getId(), "", 0);
 
         //When
         // B 發動無懈可擊的
@@ -282,6 +280,12 @@ public class WardWithSnatchTest {
         assertEquals("player-b", wardEvent.getPlayerId());
         assertEquals("SS3016", wardEvent.getCardId());
         assertEquals("SSJ011", wardEvent.getWardCardId());
+        // 被抵銷 → 不詢問選牌、什麼都沒拿，順手牽羊進棄牌堆
+        assertFalse(events.stream().anyMatch(event -> event instanceof AskChooseTargetCardEvent));
+        assertFalse(events.stream().anyMatch(event -> event instanceof SnatchEvent));
+        assertEquals(2, playerA.getHandSize());
+        assertTrue(game.getGraveyard().contains(SS3016.getCardId()));
+        assertTrue(game.getTopBehavior().isEmpty());
     }
 
     @DisplayName("""
@@ -358,7 +362,6 @@ public class WardWithSnatchTest {
         game.setCurrentRound(new Round(playerA));
 
         game.playerPlayCard(playerA.getId(), SS3016.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        game.useSnatchEffect(playerA.getId(), playerB.getId(), "", 0);
 
         //When
         // B 發動無懈可擊的
@@ -421,7 +424,7 @@ public class WardWithSnatchTest {
                 .withEquipment(new Equipment())
                 .build();
 
-        playerB.getHand().addCardToHand(Arrays.asList(new Ward(SSJ011)));
+        playerB.getHand().addCardToHand(Arrays.asList(new Ward(SSJ011), new Dodge(BH2028)));
 
         Player playerC = PlayerBuilder.construct()
                 .withId("player-c")
@@ -453,7 +456,6 @@ public class WardWithSnatchTest {
 
         // A 出順手牽羊
         game.playerPlayCard(playerA.getId(), SS3016.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        game.useSnatchEffect(playerA.getId(), playerB.getId(), "", 0);
         // B 出無懈可擊
         game.playWardCard(playerB.getId(), SSJ011.getCardId(), PlayType.ACTIVE.getPlayType());
 
@@ -466,9 +468,18 @@ public class WardWithSnatchTest {
         assertEquals("player-c", wardEvent.getPlayerId());
         assertEquals("SSJ011", wardEvent.getCardId());
         assertEquals("SSJ011", wardEvent.getWardCardId());
-        SnatchEvent snatchEvent = getEvent(events, SnatchEvent.class).orElseThrow(RuntimeException::new);
+        // 無懈鏈為偶數 → 生效，但還沒拿牌：先詢問 A 從 B「當下」的手牌選
+        assertFalse(events.stream().anyMatch(event -> event instanceof SnatchEvent));
+        AskChooseTargetCardEvent askEvent = getEvent(events, AskChooseTargetCardEvent.class).orElseThrow(RuntimeException::new);
+        assertEquals("player-a", askEvent.getPlayerId());
+        assertEquals("player-b", askEvent.getTargetPlayerId());
+        assertEquals(1, askEvent.getHandCardCount());
+
+        List<DomainEvent> snatchEvents = game.useSnatchEffect(playerA.getId(), playerB.getId(), null, 0);
+        SnatchEvent snatchEvent = getEvent(snatchEvents, SnatchEvent.class).orElseThrow(RuntimeException::new);
         assertEquals("player-a", snatchEvent.getPlayerId());
         assertEquals("player-b", snatchEvent.getTargetPlayerId());
+        assertEquals(BH2028.getCardId(), snatchEvent.getCardId());
     }
 
     @DisplayName("""
@@ -550,7 +561,6 @@ public class WardWithSnatchTest {
 
         // A 出順手牽羊
         List<DomainEvent> event1 = game.playerPlayCard(playerA.getId(), SS3016.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        game.useSnatchEffect(playerA.getId(), playerB.getId(), "", 0);
 
         // B 出無懈可擊
         List<DomainEvent> event2 = game.playWardCard(playerB.getId(), SSJ011.getCardId(), PlayType.ACTIVE.getPlayType());
@@ -582,6 +592,8 @@ public class WardWithSnatchTest {
         assertEquals("SSJ011", wardEventA.getWardCardId());
 
         assertFalse(events.stream().anyMatch(event -> event instanceof SnatchEvent));
+        assertFalse(events.stream().anyMatch(event -> event instanceof AskChooseTargetCardEvent));
+        assertTrue(game.getTopBehavior().isEmpty());
     }
 
     @DisplayName("""
@@ -661,7 +673,6 @@ public class WardWithSnatchTest {
 
         // A 出順手牽羊
         List<DomainEvent> event1 = game.playerPlayCard(playerA.getId(), SS3016.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        game.useSnatchEffect(playerA.getId(), playerB.getId(), "", 0);
 
         // B skip 出無懈可擊
         List<DomainEvent> event2 = game.playWardCard(playerB.getId(), "", PlayType.SKIP.getPlayType());
@@ -674,7 +685,16 @@ public class WardWithSnatchTest {
 
         // Then
         assertFalse(events.stream().anyMatch(event -> event instanceof WardEvent));
-        assertTrue(events.stream().anyMatch(event -> event instanceof SnatchEvent));
+        // 沒人出無懈 → 順手牽羊生效：詢問 A 選牌
+        assertFalse(events.stream().anyMatch(event -> event instanceof SnatchEvent));
+        AskChooseTargetCardEvent askEvent = getEvent(events, AskChooseTargetCardEvent.class).orElseThrow(RuntimeException::new);
+        assertEquals("player-a", askEvent.getPlayerId());
+        assertEquals(1, askEvent.getHandCardCount());
+
+        List<DomainEvent> snatchEvents = game.useSnatchEffect(playerA.getId(), playerB.getId(), null, 0);
+        SnatchEvent snatchEvent = getEvent(snatchEvents, SnatchEvent.class).orElseThrow(RuntimeException::new);
+        assertEquals("SSJ011", snatchEvent.getCardId());
+        assertEquals(0, playerB.getHandSize());
     }
 
     @DisplayName("""
@@ -723,7 +743,7 @@ public class WardWithSnatchTest {
                 .withEquipment(new Equipment())
                 .build();
 
-        playerB.getHand().addCardToHand(Arrays.asList(new Ward(SSJ011)));
+        playerB.getHand().addCardToHand(Arrays.asList(new Ward(SSJ011), new Dodge(BH2028)));
 
         Player playerC = PlayerBuilder.construct()
                 .withId("player-c")
@@ -755,7 +775,6 @@ public class WardWithSnatchTest {
 
         // A 出順手牽羊
         List<DomainEvent> event1 = game.playerPlayCard(playerA.getId(), SS3016.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        game.useSnatchEffect(playerA.getId(), playerB.getId(), "", 0);
 
         // B 出無懈可擊
         List<DomainEvent> event2 = game.playWardCard(playerB.getId(), SSJ011.getCardId(), PlayType.ACTIVE.getPlayType());
@@ -767,12 +786,26 @@ public class WardWithSnatchTest {
         List<DomainEvent> events = game.playWardCard(playerC.getId(), "", PlayType.SKIP.getPlayType());
 
         // Then
-        assertTrue(events.stream().anyMatch(event -> event instanceof SnatchEvent));
+        // 無懈鏈為偶數 → 順手牽羊生效：先詢問 A 選牌（還沒拿），B 打出的無懈已不在手上
+        assertFalse(events.stream().anyMatch(event -> event instanceof SnatchEvent));
+        AskChooseTargetCardEvent askEvent = getEvent(events, AskChooseTargetCardEvent.class).orElseThrow(RuntimeException::new);
+        assertEquals("AskChooseSnatchCardEvent", askEvent.getName());
+        assertEquals("player-a", askEvent.getPlayerId());
+        assertEquals("player-b", askEvent.getTargetPlayerId());
+        assertEquals(1, askEvent.getHandCardCount());
         assertTrue(events.stream().anyMatch(event -> event instanceof WardEvent));
         WardEvent wardEvent = getEvent(events, WardEvent.class).orElseThrow(RuntimeException::new);
         assertEquals("player-a", wardEvent.getPlayerId());
         assertEquals("SSJ011", wardEvent.getCardId());
         assertEquals("SSJ011", wardEvent.getWardCardId());
+
+        // A 選 B 當下的第 0 張手牌 → 閃
+        List<DomainEvent> snatchEvents = game.useSnatchEffect(playerA.getId(), playerB.getId(), null, 0);
+        SnatchEvent snatchEvent = getEvent(snatchEvents, SnatchEvent.class).orElseThrow(RuntimeException::new);
+        assertEquals(BH2028.getCardId(), snatchEvent.getCardId());
+        assertTrue(playerA.getHand().getCard(BH2028.getCardId()).isPresent());
+        assertEquals(0, playerB.getHandSize());
+        assertTrue(game.getTopBehavior().isEmpty());
     }
 
 }

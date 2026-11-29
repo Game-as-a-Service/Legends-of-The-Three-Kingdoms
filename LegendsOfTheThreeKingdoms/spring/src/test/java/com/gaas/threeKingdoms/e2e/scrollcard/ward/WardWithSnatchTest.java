@@ -59,14 +59,10 @@ public class WardWithSnatchTest extends AbstractBaseIntegrationTest {
         mockMvcUtil.playCard(gameId, "player-a", "player-b", "SS3016", PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk()).andReturn();
 
-        popAllPlayerMessage(); // 清除 playCard 的消息
-
-        // 使用順手牽羊效果 (選擇目標卡片) - 這時才會觸發 WaitForWardEvent
-        mockMvcUtil.useSnatchEffect(gameId, "player-a", "player-b", "", 0)
-                .andExpect(status().isOk()).andReturn();
+        // 標準版：出牌當下就先問無懈（WaitForWardEvent / AskPlayWardEvent），此時還不能選牌
 
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
-        String filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Snatch/player_a_use_snatch_effect_for_%s.json";
+        String filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Snatch/player_a_play_snatch_for_%s.json";
         for (String testPlayerId : playerIds) {
             String testPlayerJson = "";
 //            testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
@@ -146,14 +142,10 @@ public class WardWithSnatchTest extends AbstractBaseIntegrationTest {
         mockMvcUtil.playCard(gameId, "player-a", "player-b", "SS3016", PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk()).andReturn();
 
-        popAllPlayerMessage(); // 清除 playCard 的消息
-
-        // 使用順手牽羊效果 - 這時才會觸發 WaitForWardEvent
-        mockMvcUtil.useSnatchEffect(gameId, "player-a", "player-b", "", 0)
-                .andExpect(status().isOk()).andReturn();
+        // 標準版：出牌當下就先問無懈（WaitForWardEvent / AskPlayWardEvent），此時還不能選牌
 
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
-        String filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Snatch/player_a_use_snatch_effect_for_%s_v2.json";
+        String filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Snatch/player_a_play_snatch_for_%s_v2.json";
         for (String testPlayerId : playerIds) {
             String testPlayerJson = "";
 //            testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
@@ -178,6 +170,10 @@ public class WardWithSnatchTest extends AbstractBaseIntegrationTest {
             String expectedJson = Files.readString(path);
             assertEquals(expectedJson, testPlayerJson);
         }
+
+        // 被抵銷 → 沒有選牌可做
+        mockMvcUtil.useSnatchEffect(gameId, "player-a", "player-b", null, 0)
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -205,14 +201,10 @@ public class WardWithSnatchTest extends AbstractBaseIntegrationTest {
         mockMvcUtil.playCard(gameId, "player-a", "player-b", "SS3016", PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk()).andReturn();
 
-        popAllPlayerMessage(); // 清除 playCard 的消息
-
-        // 使用順手牽羊效果 - 這時才會觸發 WaitForWardEvent
-        mockMvcUtil.useSnatchEffect(gameId, "player-a", "player-b", "", 0)
-                .andExpect(status().isOk()).andReturn();
+        // 標準版：出牌當下就先問無懈（WaitForWardEvent / AskPlayWardEvent），此時還不能選牌
 
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
-        String filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Snatch/player_a_use_snatch_effect_for_%s_v3.json";
+        String filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Snatch/player_a_play_snatch_for_%s_v3.json";
         for (String testPlayerId : playerIds) {
             String testPlayerJson = "";
 //            testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
@@ -252,6 +244,21 @@ public class WardWithSnatchTest extends AbstractBaseIntegrationTest {
             String expectedJson = Files.readString(path);
             assertEquals(expectedJson, testPlayerJson);
         }
+
+        // 無懈鏈為偶數 → 生效後才詢問 A 選牌；A 選 B 當下的第 0 張手牌（殺），B 打出的無懈已在棄牌堆
+        mockMvcUtil.useSnatchEffect(gameId, "player-a", "player-b", null, 0)
+                .andExpect(status().isOk()).andReturn();
+
+        filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Snatch/player_a_choose_snatch_card_for_%s_v3.json";
+        for (String testPlayerId : playerIds) {
+            String testPlayerJson = "";
+//            testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
+            testPlayerJson = websocketUtil.getValue(testPlayerId);
+            testPlayerId = testPlayerId.replace("-", "_");
+            Path path = Paths.get(String.format(filePathTemplate, testPlayerId));
+            String expectedJson = Files.readString(path);
+            assertEquals(expectedJson, testPlayerJson);
+        }
     }
 
     @Test
@@ -279,12 +286,6 @@ public class WardWithSnatchTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
 
-        // 使用順手牽羊效果
-        mockMvcUtil.useSnatchEffect(gameId, "player-a", "player-b", "", 0)
-                .andExpect(status().isOk()).andReturn();
-
-        popAllPlayerMessage();
-
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
 
         // B skip 無懈可擊
@@ -297,6 +298,21 @@ public class WardWithSnatchTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
 
        String filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Snatch/player_c_play_skip_ward_for_%s_v4.json";
+        for (String testPlayerId : playerIds) {
+            String testPlayerJson = "";
+//            testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
+            testPlayerJson = websocketUtil.getValue(testPlayerId);
+            testPlayerId = testPlayerId.replace("-", "_");
+            Path path = Paths.get(String.format(filePathTemplate, testPlayerId));
+            String expectedJson = Files.readString(path);
+            assertEquals(expectedJson, testPlayerJson);
+        }
+
+        // 沒人出無懈 → 生效後才詢問 A 選牌；A 選 B 的第 0 張手牌
+        mockMvcUtil.useSnatchEffect(gameId, "player-a", "player-b", null, 0)
+                .andExpect(status().isOk()).andReturn();
+
+        filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Snatch/player_a_choose_snatch_card_for_%s_v4.json";
         for (String testPlayerId : playerIds) {
             String testPlayerJson = "";
 //            testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
@@ -333,12 +349,6 @@ public class WardWithSnatchTest extends AbstractBaseIntegrationTest {
 
         // A 對 B 出順手牽羊
         mockMvcUtil.playCard(gameId, "player-a", "player-b", "SS3016", PlayType.ACTIVE.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-
-        popAllPlayerMessage();
-
-        // 使用順手牽羊效果
-        mockMvcUtil.useSnatchEffect(gameId, "player-a", "player-b", "", 0)
                 .andExpect(status().isOk()).andReturn();
 
         popAllPlayerMessage();
@@ -380,6 +390,21 @@ public class WardWithSnatchTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
 
         filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Snatch/player_c_play_skip_ward_to_player_a_for_%s_v5.json";
+        for (String testPlayerId : playerIds) {
+            String testPlayerJson = "";
+//            testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
+            testPlayerJson = websocketUtil.getValue(testPlayerId);
+            testPlayerId = testPlayerId.replace("-", "_");
+            Path path = Paths.get(String.format(filePathTemplate, testPlayerId));
+            String expectedJson = Files.readString(path);
+            assertEquals(expectedJson, testPlayerJson);
+        }
+
+        // 無懈鏈為偶數 → 生效後才詢問 A 選牌；A 選 B 當下的第 0 張手牌
+        mockMvcUtil.useSnatchEffect(gameId, "player-a", "player-b", null, 0)
+                .andExpect(status().isOk()).andReturn();
+
+        filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Snatch/player_a_choose_snatch_card_for_%s_v5.json";
         for (String testPlayerId : playerIds) {
             String testPlayerJson = "";
 //            testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);

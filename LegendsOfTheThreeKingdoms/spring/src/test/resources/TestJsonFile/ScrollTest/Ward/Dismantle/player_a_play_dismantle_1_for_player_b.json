@@ -8,6 +8,14 @@
       "playType" : "active"
     },
     "message" : "出牌"
+  }, {
+    "event" : "AskPlayWardEvent",
+    "data" : {
+      "wardTriggerPlayerId" : "player-a",
+      "wardTriggerCardId" : "SS3003",
+      "targetPlayerIds" : [ "player-b" ]
+    },
+    "message" : "請選擇是否要出無懈可擊"
   } ],
   "data" : {
     "seats" : [ {

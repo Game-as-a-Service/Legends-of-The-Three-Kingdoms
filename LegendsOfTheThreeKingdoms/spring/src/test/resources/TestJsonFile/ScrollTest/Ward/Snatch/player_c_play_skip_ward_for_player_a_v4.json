@@ -1,12 +1,15 @@
 {
   "events" : [ {
-    "event" : " UseSnatchEvent",
+    "event" : "AskChooseSnatchCardEvent",
     "data" : {
       "playerId" : "player-a",
       "targetPlayerId" : "player-b",
-      "cardId" : "BS8008"
+      "cardId" : "SS3016",
+      "handCardCount" : 5,
+      "equipmentCardIds" : [ ],
+      "delayScrollCardIds" : [ ]
     },
-    "message" : "劉備 偷走了 張飛 的手牌 殺"
+    "message" : "請 劉備 選擇要拿走 張飛 的哪一張牌"
   } ],
   "data" : {
     "seats" : [ {
@@ -16,8 +19,8 @@
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 6,
-        "cardIds" : [ "BS8008", "BH3029", "BH2028", "SS3003", "SSJ011", "BS8008" ]
+        "size" : 5,
+        "cardIds" : [ "BS8008", "BH3029", "BH2028", "SS3003", "SSJ011" ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
@@ -28,7 +31,7 @@
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 4,
+        "size" : 5,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -67,7 +70,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "順手牽羊效果",
+  "message" : "出無懈可擊",
   "gameId" : "my-id",
   "playerId" : "player-a"
 }

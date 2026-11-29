@@ -8,13 +8,16 @@
     },
     "message" : "劉備 的無懈可擊抵銷了 張飛 的 無懈可擊"
   }, {
-    "event" : "UseDismantleEvent",
+    "event" : "AskChooseDismantleCardEvent",
     "data" : {
       "playerId" : "player-a",
       "targetPlayerId" : "player-b",
-      "cardId" : "SSJ011"
+      "cardId" : "SS3003",
+      "handCardCount" : 1,
+      "equipmentCardIds" : [ ],
+      "delayScrollCardIds" : [ ]
     },
-    "message" : "劉備 拆掉了 張飛 的手牌 無懈可擊"
+    "message" : "請 劉備 選擇要拆掉 張飛 的哪一張牌"
   } ],
   "data" : {
     "seats" : [ {
@@ -36,7 +39,7 @@
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 0,
+        "size" : 1,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -75,7 +78,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "過河拆橋效果",
+  "message" : "出無懈可擊",
   "gameId" : "my-id",
   "playerId" : "player-a"
 }

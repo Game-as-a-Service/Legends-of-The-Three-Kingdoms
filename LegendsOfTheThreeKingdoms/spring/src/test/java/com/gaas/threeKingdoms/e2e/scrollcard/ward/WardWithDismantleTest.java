@@ -33,6 +33,7 @@ import static com.gaas.threeKingdoms.e2e.MockUtil.createPlayer;
 import static com.gaas.threeKingdoms.e2e.MockUtil.initGame;
 import static com.gaas.threeKingdoms.handcard.PlayCard.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -128,7 +129,8 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         }
 
         filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Dismantle/player_a_play_dismantle_2_for_%s.json";
-        mockMvcUtil.useDismantleEffect(gameId, "player-a", "player-b", null, 0).andExpect(status().isOk()).andReturn();
+        // B 不出無懈 → 過河拆橋生效，才詢問 A 選牌
+        mockMvcUtil.playWardCard(gameId, "player-b", "", PlayType.SKIP.getPlayType()).andExpect(status().isOk()).andReturn();
         // Then
 
         for (String testPlayerId : playerIds) {
@@ -139,6 +141,13 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
             String expectedJson = Files.readString(path);
             assertEquals(expectedJson, testPlayerJson);
         }
+
+        // A 拆 B 的第 0 張手牌（B 沒出的無懈）→ 跨請求（Mongo reload）後結算
+        mockMvcUtil.useDismantleEffect(gameId, "player-a", "player-b", null, 0).andExpect(status().isOk()).andReturn();
+        Game saved = repository.findById(gameId).orElseThrow();
+        assertEquals(0, saved.getPlayer("player-b").getHandSize());
+        assertTrue(saved.getGraveyard().contains(SSJ011.getCardId()));
+        assertTrue(saved.isTopBehaviorEmpty());
     }
 
     @DisplayName("""
@@ -216,8 +225,6 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
 
         // When
         mockMvcUtil.playCard(gameId, "player-a", "player-b", "SS3003", PlayType.ACTIVE.getPlayType()).andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
-        mockMvcUtil.useDismantleEffect(gameId, "player-a", "player-b", "", 0).andExpect(status().isOk()).andReturn();
 
         // Then
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
@@ -309,8 +316,6 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
 //
         // Given 中的動作
         mockMvcUtil.playCard(gameId, "player-a", "player-b", "SS3003", PlayType.ACTIVE.getPlayType()).andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
-        mockMvcUtil.useDismantleEffect(gameId, "player-a", "player-b", null, 0);
         popAllPlayerMessage();
         // When - B 出無懈可擊
         mockMvcUtil.playWardCard(gameId, "player-b", "SSJ011", PlayType.ACTIVE.getPlayType())
@@ -409,8 +414,6 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         // Given: A 出過河拆橋
         mockMvcUtil.playCard(gameId, "player-a", "player-b", "SS3003", PlayType.ACTIVE.getPlayType()).andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
-        mockMvcUtil.useDismantleEffect(gameId, "player-a", "player-b", "", 0).andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
 
         // When: B 出無懈可擊
         mockMvcUtil.playWardCard(gameId, "player-b", "SSJ011", PlayType.ACTIVE.getPlayType()).andExpect(status().isOk()).andReturn();
@@ -471,7 +474,7 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
                 .withHealthStatus(HealthStatus.ALIVE)
                 .withEquipment(new Equipment())
                 .build();
-        playerB.getHand().addCardToHand(List.of(new Ward(SSJ011)));
+        playerB.getHand().addCardToHand(List.of(new Ward(SSJ011), new Peach(BH4030)));
 
         Player playerC = PlayerBuilder.construct()
                 .withId("player-c")
@@ -508,8 +511,6 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         // Given: A 出過河拆橋 + 指定效果
         mockMvcUtil.playCard(gameId, "player-a", "player-b", "SS3003", PlayType.ACTIVE.getPlayType()).andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
-        mockMvcUtil.useDismantleEffect(gameId, "player-a", "player-b", "", 0).andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
 
         // B 出無懈可擊
         mockMvcUtil.playWardCard(gameId, "player-b", "SSJ011", PlayType.ACTIVE.getPlayType()).andExpect(status().isOk()).andReturn();
@@ -522,6 +523,18 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
         String filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Dismantle/player_c_play_ward_to_counter_b_ward_and_trigger_dismantle_for_%s.json";
 
+        for (String testPlayerId : playerIds) {
+//            String testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
+            String testPlayerJson = websocketUtil.getValue(testPlayerId);
+            String fileSafeId = testPlayerId.replace("-", "_");
+            Path path = Paths.get(String.format(filePathTemplate, fileSafeId));
+            String expectedJson = Files.readString(path);
+            assertEquals(expectedJson, testPlayerJson);
+        }
+
+        // 無懈鏈為偶數 → 生效後才選：A 拆 B 當下的第 0 張手牌（桃）
+        mockMvcUtil.useDismantleEffect(gameId, "player-a", "player-b", null, 0).andExpect(status().isOk()).andReturn();
+        filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Dismantle/player_a_choose_dismantle_card_after_c_ward_countered_b_ward_for_%s.json";
         for (String testPlayerId : playerIds) {
 //            String testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
             String testPlayerJson = websocketUtil.getValue(testPlayerId);
@@ -615,8 +628,6 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         // Given
         mockMvcUtil.playCard(gameId, playerA.getId(), playerB.getId(), "SS3003", PlayType.ACTIVE.getPlayType()).andExpect(status().isOk()).andReturn();
 
-        popAllPlayerMessage();
-        mockMvcUtil.useDismantleEffect(gameId, "player-a", "player-b", "", 0).andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
 
         mockMvcUtil.playWardCard(gameId, "player-b", "SSJ011", PlayType.ACTIVE.getPlayType()).andExpect(status().isOk()).andReturn();
@@ -722,8 +733,6 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         // Given
         mockMvcUtil.playCard(gameId, "player-a", "player-b", "SS3003", PlayType.ACTIVE.getPlayType()).andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
-        mockMvcUtil.useDismantleEffect(gameId, "player-a", "player-b", "", 0).andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
 
         mockMvcUtil.playWardCard(gameId, "player-b", "", PlayType.SKIP.getPlayType()).andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
@@ -735,6 +744,18 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
         String filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Dismantle/players_skip_ward_and_dismantle_resolves_for_%s.json";
 
+        for (String testPlayerId : playerIds) {
+//            String testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
+            String testPlayerJson = websocketUtil.getValue(testPlayerId);
+            String fileSafeId = testPlayerId.replace("-", "_");
+            Path path = Paths.get(String.format(filePathTemplate, fileSafeId));
+            String expectedJson = Files.readString(path);
+            assertEquals(expectedJson, testPlayerJson);
+        }
+
+        // 沒人出無懈 → 生效後才選：A 拆 B 的第 0 張手牌（無懈）
+        mockMvcUtil.useDismantleEffect(gameId, "player-a", "player-b", null, 0).andExpect(status().isOk()).andReturn();
+        filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Dismantle/player_a_choose_dismantle_card_after_all_skip_for_%s.json";
         for (String testPlayerId : playerIds) {
 //            String testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
             String testPlayerJson = websocketUtil.getValue(testPlayerId);
@@ -790,7 +811,7 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
                 .withHealthStatus(HealthStatus.ALIVE)
                 .withEquipment(new Equipment())
                 .build();
-        playerB.getHand().addCardToHand(Arrays.asList(new Ward(SSJ011)));
+        playerB.getHand().addCardToHand(Arrays.asList(new Ward(SSJ011), new Peach(BH4030)));
 
         Player playerC = PlayerBuilder.construct()
                 .withId("player-c")
@@ -823,8 +844,6 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         // Given
         mockMvcUtil.playCard(gameId, "player-a", "player-b", "SS3003", PlayType.ACTIVE.getPlayType()).andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
-        mockMvcUtil.useDismantleEffect(gameId, "player-a", "player-b", "", 0).andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
 
         mockMvcUtil.playWardCard(gameId, "player-b", "SSJ011", PlayType.ACTIVE.getPlayType()).andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
@@ -839,6 +858,18 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
         String filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Dismantle/player_c_skip_ward_after_a_ward_countered_b_ward_for_%s.json";
 
+        for (String testPlayerId : playerIds) {
+//            String testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
+            String testPlayerJson = websocketUtil.getValue(testPlayerId);
+            String fileSafeId = testPlayerId.replace("-", "_");
+            Path path = Paths.get(String.format(filePathTemplate, fileSafeId));
+            String expectedJson = Files.readString(path);
+            assertEquals(expectedJson, testPlayerJson);
+        }
+
+        // 無懈鏈為偶數 → 生效後才選：A 拆 B 當下的第 0 張手牌（桃），B 打出的無懈不會被再拆一次
+        mockMvcUtil.useDismantleEffect(gameId, "player-a", "player-b", null, 0).andExpect(status().isOk()).andReturn();
+        filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Ward/Dismantle/player_a_choose_dismantle_card_after_a_ward_countered_b_ward_for_%s.json";
         for (String testPlayerId : playerIds) {
 //            String testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
             String testPlayerJson = websocketUtil.getValue(testPlayerId);
@@ -918,8 +949,6 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
 
         // Given
         mockMvcUtil.playCard(gameId, "player-b", "player-c", "SS3003", PlayType.ACTIVE.getPlayType()).andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
-        mockMvcUtil.useDismantleEffect(gameId, "player-b", "player-c", "", 0).andExpect(status().isOk()).andReturn();
 
 
         // Then
@@ -931,9 +960,10 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
                 "src/test/resources/TestJsonFile/ScrollTest/Ward/Dismantle/SystemAskAForWardEvent_for_%s.json");
 
         // 只有持有無懈可擊的 A 被詢問，其餘三人是等待狀態
-        assertEquals(List.of("AskPlayWardEvent"), eventNamesOf(pushes.get("player-a")));
+        // 標準版：出牌當下就先問無懈（PlayCardEvent 後緊接著無懈詢問），還沒有選牌詢問
+        assertEquals(List.of("PlayCardEvent", "AskPlayWardEvent"), eventNamesOf(pushes.get("player-a")));
         for (String waitingPlayerId : List.of("player-b", "player-c", "player-d")) {
-            assertEquals(List.of("WaitForWardEvent"), eventNamesOf(pushes.get(waitingPlayerId)),
+            assertEquals(List.of("PlayCardEvent", "WaitForWardEvent"), eventNamesOf(pushes.get(waitingPlayerId)),
                     waitingPlayerId + " 應該收到等待無懈可擊的 event");
         }
     }

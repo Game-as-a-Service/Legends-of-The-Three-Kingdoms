@@ -8,6 +8,7 @@ import com.gaas.threeKingdoms.handcard.HandCard;
 import com.gaas.threeKingdoms.handcard.PlayCard;
 import com.gaas.threeKingdoms.handcard.basiccard.VirtualKill;
 import com.gaas.threeKingdoms.handcard.basiccard.Kill;
+import com.gaas.threeKingdoms.handcard.scrollcard.Dismantle;
 import com.gaas.threeKingdoms.handcard.HandCard;
 import com.gaas.threeKingdoms.player.Player;
 import lombok.AllArgsConstructor;
@@ -284,6 +285,11 @@ public class BehaviorData {
                     PlayCard.findById(cardId)
             );
             case "DismantleBehavior" -> {
+                // 奇襲轉化的過河拆橋：cardId 是來源黑牌，還原成帶來源牌 id 的 Dismantle（無懈訊息、currentCard 仍是過河拆橋）
+                HandCard dismantleCard = PlayCard.findById(cardId);
+                if (dismantleCard != null && !(dismantleCard instanceof Dismantle)) {
+                    dismantleCard = new Dismantle(PlayCard.valueOf(cardId));
+                }
                 DismantleBehavior dismantleBehavior = new DismantleBehavior(
                         game,
                         game.getPlayer(behaviorPlayerId),
@@ -291,18 +297,9 @@ public class BehaviorData {
                         game.getPlayer(currentReactionPlayerId),
                         cardId,
                         playType,
-                        PlayCard.findById(cardId)
+                        dismantleCard
                 );
-
-                dismantleBehavior.putParam(
-                        UserCommand.CHOOSE_HAND_CARD.name(), params.get(UserCommand.CHOOSE_HAND_CARD.name()));
-                dismantleBehavior.putParam(
-                        UserCommand.DISMANTLE_BEHAVIOR_USE_DISMANTLE_EFFECT_CARD_ID.name(), params.get(UserCommand.DISMANTLE_BEHAVIOR_USE_DISMANTLE_EFFECT_CARD_ID.name()));
-                dismantleBehavior.putParam(
-                        UserCommand.DISMANTLE_BEHAVIOR_PLAYER_ID.name(), params.get(UserCommand.DISMANTLE_BEHAVIOR_PLAYER_ID.name()));
-                dismantleBehavior.putParam(
-                        UserCommand.DISMANTLE_BEHAVIOR_TARGET_PLAYER_ID.name(), params.get(UserCommand.DISMANTLE_BEHAVIOR_TARGET_PLAYER_ID.name())
-                );
+                restoreTargetCardPreselection(dismantleBehavior);
                 yield dismantleBehavior;
             }
             case "SnatchBehavior" -> {
@@ -315,16 +312,7 @@ public class BehaviorData {
                         playType,
                         PlayCard.findById(cardId)
                 );
-
-                snatchBehavior.putParam(
-                        UserCommand.CHOOSE_HAND_CARD.name(), params.get(UserCommand.CHOOSE_HAND_CARD.name()));
-                snatchBehavior.putParam(
-                        UserCommand.SNATCH_BEHAVIOR_USE_DISMANTLE_EFFECT_CARD_ID.name(), params.get(UserCommand.SNATCH_BEHAVIOR_USE_DISMANTLE_EFFECT_CARD_ID.name()));
-                snatchBehavior.putParam(
-                        UserCommand.SNATCH_BEHAVIOR_PLAYER_ID.name(), params.get(UserCommand.SNATCH_BEHAVIOR_PLAYER_ID.name()));
-                snatchBehavior.putParam(
-                        UserCommand.SNATCH_BEHAVIOR_TARGET_PLAYER_ID.name(), params.get(UserCommand.SNATCH_BEHAVIOR_TARGET_PLAYER_ID.name())
-                );
+                restoreTargetCardPreselection(snatchBehavior);
                 yield snatchBehavior;
             }
             case "ContentmentBehavior" -> new ContentmentBehavior(
@@ -484,6 +472,24 @@ public class BehaviorData {
         String key = com.gaas.threeKingdoms.behavior.JianXiongCompatibleTopBehavior.PARAM_DEFERRED_ADVANCE_PLAYER_ID;
         if (params != null && params.get(key) != null) {
             behavior.putParam(key, params.get(key));
+        }
+    }
+
+    /**
+     * 順手牽羊／過河拆橋：舊版前端在無懈詢問期間送來的暫存選擇（手牌 index / cardId），
+     * 生效時才結算 — 跨請求（出無懈）要還原（#209 同型）。
+     */
+    private void restoreTargetCardPreselection(TargetAreaCardScrollBehavior behavior) {
+        if (params == null) {
+            return;
+        }
+        Object index = params.get(TargetAreaCardScrollBehavior.PARAM_PRESELECTED_HAND_CARD_INDEX);
+        if (index instanceof Number n) {
+            behavior.putParam(TargetAreaCardScrollBehavior.PARAM_PRESELECTED_HAND_CARD_INDEX, n.intValue());
+        }
+        Object preselectedCardId = params.get(TargetAreaCardScrollBehavior.PARAM_PRESELECTED_CARD_ID);
+        if (preselectedCardId != null) {
+            behavior.putParam(TargetAreaCardScrollBehavior.PARAM_PRESELECTED_CARD_ID, preselectedCardId);
         }
     }
 

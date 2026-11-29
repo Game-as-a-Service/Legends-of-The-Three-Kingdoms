@@ -266,6 +266,26 @@ public class PlayCardPresenter implements PlayCardUseCase.PlayCardPresenter<List
         private List<String> targetPlayerIds;
     }
 
+    /** 順手牽羊／過河拆橋生效後請使用者選目標的一張牌（event = AskChooseSnatchCardEvent / AskChooseDismantleCardEvent）。 */
+    @Data
+    public static class AskChooseTargetCardViewModel extends ViewModel<AskChooseTargetCardDataViewModel> {
+        public AskChooseTargetCardViewModel(String event, AskChooseTargetCardDataViewModel data, String message) {
+            super(event, data, message);
+        }
+    }
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class AskChooseTargetCardDataViewModel {
+        private String playerId;
+        private String targetPlayerId;
+        private String cardId;
+        private int handCardCount;
+        private List<String> equipmentCardIds;
+        private List<String> delayScrollCardIds;
+    }
+
     @Data
     public static class AskKillViewModel extends ViewModel<AskKillDataViewModel> {
         public AskKillViewModel(AskKillDataViewModel data, String message) {

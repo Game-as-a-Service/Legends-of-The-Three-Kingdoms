@@ -8,13 +8,16 @@
     },
     "message" : "劉備 的無懈可擊抵銷了 張飛 的 無懈可擊"
   }, {
-    "event" : " UseSnatchEvent",
+    "event" : "AskChooseSnatchCardEvent",
     "data" : {
       "playerId" : "player-a",
       "targetPlayerId" : "player-b",
-      "cardId" : "BS8008"
+      "cardId" : "SS3016",
+      "handCardCount" : 4,
+      "equipmentCardIds" : [ ],
+      "delayScrollCardIds" : [ ]
     },
-    "message" : "劉備 偷走了 張飛 的手牌 殺"
+    "message" : "請 劉備 選擇要拿走 張飛 的哪一張牌"
   } ],
   "data" : {
     "seats" : [ {
@@ -24,7 +27,7 @@
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 5,
+        "size" : 4,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -36,7 +39,7 @@
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 3,
+        "size" : 4,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -75,7 +78,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "順手牽羊效果",
+  "message" : "出無懈可擊",
   "gameId" : "my-id",
   "playerId" : "player-c"
 }

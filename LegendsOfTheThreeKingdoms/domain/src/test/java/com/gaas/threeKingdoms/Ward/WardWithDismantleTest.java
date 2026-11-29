@@ -8,6 +8,7 @@ import com.gaas.threeKingdoms.generalcard.General;
 import com.gaas.threeKingdoms.generalcard.GeneralCard;
 import com.gaas.threeKingdoms.handcard.Deck;
 import com.gaas.threeKingdoms.handcard.PlayType;
+import com.gaas.threeKingdoms.handcard.basiccard.Dodge;
 import com.gaas.threeKingdoms.handcard.basiccard.Kill;
 import com.gaas.threeKingdoms.handcard.basiccard.Peach;
 import com.gaas.threeKingdoms.handcard.scrollcard.BarbarianInvasion;
@@ -100,8 +101,7 @@ public class WardWithDismantleTest {
         game.setCurrentRound(new Round(playerA));
 
         //When
-        game.playerPlayCard(playerA.getId(), SS3003.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        List<DomainEvent> events = game.useDismantleEffect(playerA.getId(), playerB.getId(), "", 0);
+        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SS3003.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
 
         //Then
         WaitForWardEvent waitForWardEvents = events.stream()
@@ -185,9 +185,7 @@ public class WardWithDismantleTest {
         game.setCurrentRound(new Round(playerA));
 
         // When
-        game.playerPlayCard(playerA.getId(), SS3003.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        // 直接呼叫 useDismantleEffect
-        List<DomainEvent> events = game.useDismantleEffect(playerA.getId(), playerB.getId(), "", 0);
+        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SS3003.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
         // Then
         WaitForWardEvent waitForWardEvents = events.stream()
                 .filter(WaitForWardEvent.class::isInstance)
@@ -271,7 +269,6 @@ public class WardWithDismantleTest {
         game.setCurrentRound(new Round(playerA));
 
         game.playerPlayCard(playerA.getId(), SS3003.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        game.useDismantleEffect(playerA.getId(), playerB.getId(), "", 0);
 
         //When
         List<DomainEvent> events = game.playWardCard(playerB.getId(), SSJ011.getCardId(), PlayType.ACTIVE.getPlayType());
@@ -281,6 +278,11 @@ public class WardWithDismantleTest {
         assertEquals("player-b", wardEvent.getPlayerId());
         assertEquals("SS3003", wardEvent.getCardId());
         assertEquals("SSJ011", wardEvent.getWardCardId());
+        // 被抵銷 → 不詢問選牌、什麼都沒拆
+        assertFalse(events.stream().anyMatch(event -> event instanceof AskChooseTargetCardEvent));
+        assertFalse(events.stream().anyMatch(event -> event instanceof DismantleEvent));
+        assertTrue(game.getGraveyard().contains(SS3003.getCardId()));
+        assertTrue(game.getTopBehavior().isEmpty());
     }
 
     @DisplayName("""
@@ -356,7 +358,6 @@ public class WardWithDismantleTest {
         game.setCurrentRound(new Round(playerA));
 
         game.playerPlayCard(playerA.getId(), SS3003.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        game.useDismantleEffect(playerA.getId(), playerB.getId(), "", 0);
 
         //When
         List<DomainEvent> events = game.playWardCard(playerB.getId(), SSJ011.getCardId(), PlayType.ACTIVE.getPlayType());
@@ -417,7 +418,7 @@ public class WardWithDismantleTest {
                 .withEquipment(new Equipment())
                 .build();
 
-        playerB.getHand().addCardToHand(Arrays.asList(new Ward(SSJ011)));
+        playerB.getHand().addCardToHand(Arrays.asList(new Ward(SSJ011), new Dodge(BH2028)));
 
         Player playerC = PlayerBuilder.construct()
                 .withId("player-c")
@@ -448,7 +449,6 @@ public class WardWithDismantleTest {
 
         // A 出過河拆橋
         game.playerPlayCard(playerA.getId(), SS3003.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        game.useDismantleEffect(playerA.getId(), playerB.getId(), "", 0);
         // B 出無懈可擊
         game.playWardCard(playerB.getId(), SSJ011.getCardId(), PlayType.ACTIVE.getPlayType());
 
@@ -461,6 +461,14 @@ public class WardWithDismantleTest {
         assertEquals("player-c", wardEvent.getPlayerId());
         assertEquals("SSJ011", wardEvent.getCardId());
         assertEquals("SSJ011", wardEvent.getWardCardId());
+        // 無懈鏈為偶數 → 生效：詢問 A 選牌，B 打出的無懈已不在手牌
+        AskChooseTargetCardEvent askEvent = getEvent(events, AskChooseTargetCardEvent.class).orElseThrow(RuntimeException::new);
+        assertEquals("player-a", askEvent.getPlayerId());
+        assertEquals("player-b", askEvent.getTargetPlayerId());
+        assertEquals(1, askEvent.getHandCardCount());
+        List<DomainEvent> dismantleEvents = game.useDismantleEffect(playerA.getId(), playerB.getId(), null, 0);
+        DismantleEvent dismantleEvent = getEvent(dismantleEvents, DismantleEvent.class).orElseThrow(RuntimeException::new);
+        assertEquals(BH2028.getCardId(), dismantleEvent.getCardId());
     }
 
     @DisplayName("""
@@ -541,7 +549,6 @@ public class WardWithDismantleTest {
 
         // A 出過河拆橋
         List<DomainEvent> event1 = game.playerPlayCard(playerA.getId(), SS3003.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        game.useDismantleEffect(playerA.getId(), playerB.getId(), "", 0);
         // B 出無懈可擊
         List<DomainEvent> event2 = game.playWardCard(playerB.getId(), SSJ011.getCardId(), PlayType.ACTIVE.getPlayType());
         // A 出無懈可擊
@@ -571,6 +578,8 @@ public class WardWithDismantleTest {
         assertEquals("SSJ011", wardEventB.getWardCardId());
 
         assertFalse(events.stream().anyMatch(event -> event instanceof DismantleEvent));
+        assertFalse(events.stream().anyMatch(event -> event instanceof AskChooseTargetCardEvent));
+        assertTrue(game.getTopBehavior().isEmpty());
         assertTrue(game.getActivePlayer().getId().equals("player-a"));
     }
 
@@ -650,7 +659,6 @@ public class WardWithDismantleTest {
 
         // A 出過河拆橋
         List<DomainEvent> event1 = game.playerPlayCard(playerA.getId(), SS3003.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        game.useDismantleEffect(playerA.getId(), playerB.getId(), "", 0);
 
         // B skip 無懈可擊
         List<DomainEvent> event2 = game.playWardCard(playerB.getId(), "", PlayType.SKIP.getPlayType());
@@ -662,7 +670,12 @@ public class WardWithDismantleTest {
 
         //Then
         assertFalse(events.stream().anyMatch(event -> event instanceof WardEvent));
-        assertTrue(events.stream().anyMatch(event -> event instanceof DismantleEvent));
+        // 沒人出無懈 → 生效：詢問 A 選牌，選完才拆
+        assertFalse(events.stream().anyMatch(event -> event instanceof DismantleEvent));
+        assertTrue(events.stream().anyMatch(event -> event instanceof AskChooseTargetCardEvent));
+        List<DomainEvent> dismantleEvents = game.useDismantleEffect(playerA.getId(), playerB.getId(), null, 0);
+        assertTrue(dismantleEvents.stream().anyMatch(event -> event instanceof DismantleEvent));
+        assertEquals(0, playerB.getHandSize());
     }
 
     @DisplayName("""
@@ -711,7 +724,7 @@ public class WardWithDismantleTest {
                 .withEquipment(new Equipment())
                 .build();
 
-        playerB.getHand().addCardToHand(Arrays.asList(new Ward(SSJ011)));
+        playerB.getHand().addCardToHand(Arrays.asList(new Ward(SSJ011), new Dodge(BH2028)));
 
         Player playerC = PlayerBuilder.construct()
                 .withId("player-c")
@@ -742,7 +755,6 @@ public class WardWithDismantleTest {
 
         // A 出過河拆橋
         List<DomainEvent> event1 = game.playerPlayCard(playerA.getId(), SS3003.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-        game.useDismantleEffect(playerA.getId(), playerB.getId(), "", 0);
         // B 出無懈可擊
         List<DomainEvent> event2 = game.playWardCard(playerB.getId(), SSJ011.getCardId(), PlayType.ACTIVE.getPlayType());
         // A 出無懈可擊
@@ -752,13 +764,24 @@ public class WardWithDismantleTest {
         List<DomainEvent> events = game.playWardCard(playerC.getId(), "", PlayType.SKIP.getPlayType());
 
         //Then
-        assertTrue(events.stream().anyMatch(event -> event instanceof DismantleEvent));
+        // 無懈鏈為偶數 → 生效：詢問 A 從 B 當下的手牌（只剩閃）選
+        assertFalse(events.stream().anyMatch(event -> event instanceof DismantleEvent));
+        AskChooseTargetCardEvent askEvent = getEvent(events, AskChooseTargetCardEvent.class).orElseThrow(RuntimeException::new);
+        assertEquals("AskChooseDismantleCardEvent", askEvent.getName());
+        assertEquals(1, askEvent.getHandCardCount());
         assertTrue(events.stream().anyMatch(event -> event instanceof WardEvent));
         WardEvent wardEvent = getEvent(events, WardEvent.class).orElseThrow(RuntimeException::new);
         assertEquals("player-a", wardEvent.getPlayerId());
         assertEquals("SSJ011", wardEvent.getCardId());
         assertEquals("SSJ011", wardEvent.getWardCardId());
         assertEquals("player-a", game.getActivePlayer().getId());
+
+        List<DomainEvent> dismantleEvents = game.useDismantleEffect(playerA.getId(), playerB.getId(), null, 0);
+        DismantleEvent dismantleEvent = getEvent(dismantleEvents, DismantleEvent.class).orElseThrow(RuntimeException::new);
+        assertEquals(BH2028.getCardId(), dismantleEvent.getCardId());
+        assertEquals(0, playerB.getHandSize());
+        assertTrue(game.getGraveyard().contains(BH2028.getCardId()));
+        assertTrue(game.getTopBehavior().isEmpty());
     }
 
     @DisplayName("""
@@ -827,8 +850,7 @@ public class WardWithDismantleTest {
 
         // When
         // B 對 C 出過河拆橋
-        game.playerPlayCard(playerB.getId(), SS3003.getCardId(), playerC.getId(), PlayType.ACTIVE.getPlayType());
-        List<DomainEvent> events = game.useDismantleEffect(playerB.getId(), playerC.getId(), "", 0);
+        List<DomainEvent> events = game.playerPlayCard(playerB.getId(), SS3003.getCardId(), playerC.getId(), PlayType.ACTIVE.getPlayType());
 
         // Then
         WaitForWardEvent waitForWardEvent = events.stream()
@@ -839,5 +861,7 @@ public class WardWithDismantleTest {
         System.out.println(waitForWardEvent.getPlayerIds());
         assertTrue(waitForWardEvent.getPlayerIds().contains("player-a"));
         assertEquals(List.of("player-c"), waitForWardEvent.getTargetPlayerIds());
+        // 先問無懈，還沒有選牌詢問
+        assertFalse(events.stream().anyMatch(event -> event instanceof AskChooseTargetCardEvent));
     }
 }
