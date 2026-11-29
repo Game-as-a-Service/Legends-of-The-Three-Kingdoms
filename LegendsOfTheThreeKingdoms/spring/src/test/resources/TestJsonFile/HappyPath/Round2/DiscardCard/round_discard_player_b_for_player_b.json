@@ -31,6 +31,7 @@
       "generalId" : "SHU001",
       "roleId" : "Monarch",
       "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 5,
         "cardIds" : [ ]
@@ -42,6 +43,7 @@
       "generalId" : "SHU005",
       "roleId" : "Minister",
       "hp" : 3,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 3,
         "cardIds" : [ "BC0075", "BC3055", "BC2054" ]
@@ -53,6 +55,7 @@
       "generalId" : "SHU004",
       "roleId" : "",
       "hp" : 3,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
         "cardIds" : [ ]
@@ -64,6 +67,7 @@
       "generalId" : "WEI002",
       "roleId" : "",
       "hp" : 3,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
         "cardIds" : [ ]

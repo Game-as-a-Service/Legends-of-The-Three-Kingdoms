@@ -36,8 +36,9 @@
     "seats" : [ {
       "id" : "player-a",
       "generalId" : "SHU001",
-      "roleId" : "",
+      "roleId" : "Minister",
       "hp" : -1,
+      "healthStatus" : "DEATH",
       "hand" : {
         "size" : 0,
         "cardIds" : [ ]
@@ -49,6 +50,7 @@
       "generalId" : "SHU002",
       "roleId" : "Monarch",
       "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
         "cardIds" : [ "SS3003", "SS3003", "SS3003", "SS3003" ]
@@ -60,6 +62,7 @@
       "generalId" : "SHU003",
       "roleId" : "",
       "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 2,
         "cardIds" : [ ]
@@ -71,6 +74,7 @@
       "generalId" : "SHU005",
       "roleId" : "",
       "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 2,
         "cardIds" : [ ]

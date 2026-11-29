@@ -12,6 +12,7 @@
       "generalId" : "WU002",
       "roleId" : "Monarch",
       "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 1,
         "cardIds" : [ ]
@@ -23,6 +24,7 @@
       "generalId" : "SHU003",
       "roleId" : "Minister",
       "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 2,
         "cardIds" : [ "SSJ011", "BS8008" ]
@@ -34,6 +36,7 @@
       "generalId" : "SHU002",
       "roleId" : "",
       "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 0,
         "cardIds" : [ ]
@@ -45,6 +48,7 @@
       "generalId" : "WEI004",
       "roleId" : "",
       "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 0,
         "cardIds" : [ ]

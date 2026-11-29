@@ -1282,6 +1282,36 @@ Stack trace 僅記錄於 server log。
 | `SkillEffectEvent` | 通用武將技結算結果（含 `skillName`、`playerId`、`accepted`、`dataCardIds`、`dataPlayerId`）— 含自動觸發技（天妒/鐵騎/梟姬/救援/馬術等鎖定技不發事件，僅結果可觀察）；洛神每張判定牌各發一則（accepted=是否黑色收牌）。涉及判定的技（剛烈/鐵騎/八卦陣/洛神/鬼才）`message` 會寫出判定牌（花色+點數+牌名，如「剛烈判定：黑桃9 殺 → 非紅心，生效」），戰報直接顯示本欄即可 |
 
 
+### 座位資料 `seats[]`
+
+`GameStatusEvent` 等事件的 `data.seats[]`，每個座位的欄位：
+
+```json
+{
+  "id" : "player-b",
+  "generalId" : "SHU006",
+  "roleId" : "Minister",
+  "hp" : 0,
+  "healthStatus" : "DEATH",
+  "hand" : { "size" : 0, "cardIds" : [ ] },
+  "equipments" : [ "", "", "", "" ],
+  "delayScrolls" : [ ]
+}
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `id` | 玩家 id |
+| `generalId` | 武將 id |
+| `roleId` | 身分：`Monarch` / `Minister` / `Rebel` / `Traitor`。**其他玩家的身分遮蔽成 `""`**，例外：主公、以及**已陣亡（`healthStatus = DEATH`）的角色**——標準版陣亡亮出身分，所有人都看得到 |
+| `hp` | 目前體力 |
+| `healthStatus` | 存活狀態：`ALIVE`（存活）/ `DYING`（瀕死，求桃中）/ `DEATH`（陣亡）。瀕死與陣亡的 `hp` 都可能是 0，**判斷陣亡請看本欄，不要用 `hp <= 0`**（陣亡當下那則訊息的 `round.dyingPlayer` 可能還是死者，也不能拿來判斷） |
+| `hand` | `size` 手牌數；`cardIds` 只有自己看得到，其他人是空陣列 |
+| `equipments` | 裝備區 4 格（武器、防具、+1 馬、-1 馬），空格為 `""` |
+| `delayScrolls` | 判定區，見下節 |
+
+> 新增欄位：`healthStatus`（舊版無此欄位）。陣亡當下另有 `SettlementEvent`（`data.playerId`、`data.role`）。
+
 ### 判定區 `seats[].delayScrolls`
 
 `GameStatusEvent` 等事件的 `data.seats[]` 中，每位玩家的判定區是**物件陣列**（不是卡牌 id 陣列）：
