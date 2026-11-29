@@ -98,4 +98,31 @@ public class PrivateSkillCardMaskerTest {
             assertEquals(List.of("EC2067"), ask.getData().getDataCardIds(), playerId);
         }
     }
+
+    @DisplayName("遺計：分牌詢問的 dataCardIds 只有郭嘉看得到；分牌結果只有郭嘉與該接收者看得到")
+    @Test
+    public void yiJiPeekOwnerOnlyAndResultVisibleToRecipient() {
+        List<String> peeked = List.of("BH2028", "BH3029");
+        Map<String, UseSkillEffectPresenter.GameViewModel> byPlayer = render(List.of(
+                new AskSkillEffectEvent("遺計", "player-b", peeked, null, List.of("DISTRIBUTE"), "遺計：分牌"),
+                new SkillEffectEvent("遺計", "player-b", true, List.of("BH2028"), "player-c", "郭嘉 發動遺計：將 1 張牌交給 甘寧"),
+                status()));
+
+        assertEquals(peeked, find(byPlayer.get("player-b"), UseSkillEffectPresenter.AskSkillEffectViewModel.class)
+                .getData().getDataCardIds());
+        assertEquals(List.of("BH2028"), find(byPlayer.get("player-b"), UseSkillEffectPresenter.SkillEffectViewModel.class)
+                .getData().getDataCardIds());
+
+        var recipientAsk = find(byPlayer.get("player-c"), UseSkillEffectPresenter.AskSkillEffectViewModel.class);
+        assertEquals(List.of(), recipientAsk.getData().getDataCardIds(), "接收者也看不到觀看的兩張");
+        var recipientEffect = find(byPlayer.get("player-c"), UseSkillEffectPresenter.SkillEffectViewModel.class);
+        assertEquals(List.of("BH2028"), recipientEffect.getData().getDataCardIds(), "接收者看得到自己拿到的牌");
+
+        var other = find(byPlayer.get("player-a"), UseSkillEffectPresenter.SkillEffectViewModel.class);
+        assertEquals(List.of(), other.getData().getDataCardIds());
+        assertEquals("player-c", other.getData().getDataPlayerId());
+        assertEquals("郭嘉 發動遺計：將 1 張牌交給 甘寧", other.getMessage());
+        assertEquals(List.of(), find(byPlayer.get("player-a"), UseSkillEffectPresenter.AskSkillEffectViewModel.class)
+                .getData().getDataCardIds());
+    }
 }

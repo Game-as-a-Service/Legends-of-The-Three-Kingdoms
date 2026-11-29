@@ -777,7 +777,7 @@ POST /api/games/{gameId}/player:useSkillEffect
 | choice | String | 選擇值，依技能而定 |
 | cardIds | List\<String\>? | 選擇的牌（依技能） |
 | targetPlayerId | String? | 選擇的目標（依技能） |
-| targetPlayerIds | List\<String\>? | 選填，**目前只有仁德支援**：與 `cardIds` 逐張對應的接收者（第 i 張給第 i 位），一次發動分給多人。帶了就不看 `targetPlayerId`；其他技能帶此欄位會回 400 |
+| targetPlayerIds | List\<String\>? | 選填，**目前只有仁德與遺計第二段（`DISTRIBUTE`）支援**：與 `cardIds` 逐張對應的接收者（第 i 張給第 i 位），一次分給多人。帶了就不看 `targetPlayerId`；其他技能（含遺計第一段）帶此欄位會回 400 |
 
 **觸發時機**：收到 `AskSkillEffectEvent`（內含 skillName / playerId / dataCardIds / dataPlayerId / **options**）後呼叫。
 回應後廣播 `SkillEffectEvent`（accepted + data）。
@@ -793,7 +793,8 @@ POST /api/games/{gameId}/player:useSkillEffect
 | 技能 | 觸發 | choice | cardIds | targetPlayerId |
 |---|---|---|---|---|
 | 反饋（司馬懿） | 受傷後（含南蠻/萬箭） | `ACCEPT` / `SKIP` | 可選 1 個值：來源**手牌 index**（數字字串，0-based，同順手牽羊 `targetCardIndex`；張數見 seats）或來源**裝備 id**（`dataCardIds` 列出）；不給 = 取手牌 index 0（無手牌則取第一件裝備） | — |
-| 遺計（郭嘉） | 受傷後（含南蠻/萬箭） | `ACCEPT`（自摸 2）/ `GIVE`（令他人獲得 1）/ `SKIP` | — | GIVE 必填 |
+| 遺計（郭嘉）第一段 | 每受到 1 點傷害後（含南蠻/萬箭；受 N 點 → 依序問 N 次，每次獨立） | `ACCEPT`（觀看牌堆頂兩張）/ `SKIP`（只放棄這一次） | — | — |
+| 遺計 第二段（分牌） | 第一段 ACCEPT 後；`dataCardIds` = 觀看的牌（**只有郭嘉收到 id**），`options` = `["DISTRIBUTE"]` | `DISTRIBUTE` | 必填：剛好是 `dataCardIds` 這幾張（順序不拘） | 帶 `targetPlayerIds`（與 cardIds 逐張對應，可含郭嘉自己）；或只帶 `targetPlayerId` = 全部給同一人。詳見下方「遺計兩段式」 |
 | 剛烈（夏侯惇）第一段 | 受傷後（含南蠻/萬箭） | `ACCEPT`（判定）/ `SKIP` | — | — |
 | 剛烈 第二段（問傷害來源） | 判定非紅桃後 | `DISCARD` / `DAMAGE` | DISCARD 必填 2 張手牌 | — |
 | 激將（劉備主公技） | 主公劉備需要出殺時（南蠻/決鬥自動觸發；出牌階段主動出殺、借刀殺人由劉備發動，見 §11 與下方「出牌階段主動技」），依座位順序詢問蜀將（`dataPlayerId` = 劉備） | `ACCEPT` / `DECLINE`（`SKIP` 視同 `DECLINE`） | ACCEPT 必填 [殺 id]（蜀將手中） | — |
@@ -893,6 +894,58 @@ POST /api/games/{gameId}/player:useSkillEffect
 所以舊前端送 `SKIP` 也走得完，但按鈕仍請照 `options` 畫，玩家才選得到棄牌。
 （來源手牌不足 2 張時只能受傷：送 `DISCARD` 但 `cardIds` 不是 2 張會得到 400
 `DISCARD requires exactly 2 hand cards`。）
+
+#### 遺計（郭嘉）兩段式詢問與回應（標準版）
+
+規則：每受到 **1 點**傷害後，可觀看牌堆頂的兩張牌，然後將這些牌交給任意角色（兩張給同一人、分給兩人、或交給自己）。
+受到 N 點傷害（閃電 3、裸衣 +1、技能傷害 2…）→ 依序詢問 N 次，每次都是獨立的第一段 → 第二段；
+**`SKIP` 只放棄當次**，還有剩餘次數會再收到下一次第一段詢問（`message` 會寫「本次之後還可發動 X 次」）。
+
+**第一段：是否發動**（`options` = `["ACCEPT","SKIP"]`，`dataCardIds` = `[]`）
+
+```json
+POST /api/games/{gameId}/player:useSkillEffect
+{ "playerId": "<郭嘉>", "skillName": "遺計", "choice": "ACCEPT" }
+```
+
+ACCEPT 只是**觀看**：牌仍留在牌堆頂（牌堆不足兩張時先把棄牌堆洗回，同摸牌；洗回後仍不足則看現有張數）。
+廣播 `SkillEffectEvent`（accepted = true、`dataCardIds` = `[]`、message「郭嘉 發動遺計，觀看牌堆頂 2 張牌」）＋第二段詢問。
+
+**第二段：分牌**
+
+```json
+{
+  "event": "AskSkillEffectEvent",
+  "data": {
+    "skillName": "遺計",
+    "playerId": "<郭嘉>",
+    "dataCardIds": ["BH2028", "BH3029"],
+    "dataPlayerId": null,
+    "options": ["DISTRIBUTE"]
+  },
+  "message": "遺計：將這 2 張牌交給任意角色（可交給自己）"
+}
+```
+
+`dataCardIds` **只推給郭嘉本人**，其他玩家收到同一個事件但 `dataCardIds` = `[]`。
+
+```json
+POST /api/games/{gameId}/player:useSkillEffect
+{ "playerId": "<郭嘉>", "skillName": "遺計", "choice": "DISTRIBUTE",
+  "cardIds": ["BH2028", "BH3029"], "targetPlayerIds": ["<郭嘉>", "<其他角色>"] }
+```
+
+- `cardIds` 必須剛好是 `dataCardIds` 那幾張（不多不少、不重複）；`targetPlayerIds[i]` = 第 i 張的接收者，
+  必須是存活角色（**郭嘉自己可以**）。也可不帶 `targetPlayerIds`、只帶 `targetPlayerId` = 全部給同一人。
+- 任一項不合法 → 400，**不動任何牌**，仍停在第二段（可重送）。
+- 結算：每位接收者一則 `SkillEffectEvent`（`dataPlayerId` = 接收者、`dataCardIds` = 給他的牌），
+  **`dataCardIds` 只有郭嘉與該接收者看得到**，其他玩家為 `[]`；公開 message 只寫張數與武將名，
+  例「郭嘉 發動遺計：將 2 張牌交給 郭嘉、馬超」。各玩家的手牌照常由 seats（本人視角）帶出。
+- 都問完後：一般情況 `activePlayer` 回到回合玩家；在南蠻／萬箭／方天畫戟輪詢中則 resume 輪詢（見下方 v1 備註）。
+
+**舊前端相容**（部署空窗）：第一段送 `GIVE` 視同 `ACCEPT`；第二段收到舊 choice 不卡局 —
+`GIVE` + `targetPlayerId` → 兩張都給該角色，`ACCEPT` / `SKIP` → 兩張都給郭嘉（看過的牌一定要交出去）。
+其他 choice → 400。
 
 ### 自動觸發技（無需呼叫本 API，僅廣播 `SkillEffectEvent`）
 
@@ -1092,9 +1145,11 @@ POST /api/games/{gameId}/player:useSkillEffect
 **v1 範圍備註**：
 - 反饋 / 剛烈 / 遺計在 AOE polling（南蠻 / 萬箭）中可觸發（PR #221 / issue #165 / issue #250：
   受傷 → 詢問 → 詢問鏈收斂後 resume 輪詢，回到原本的 AOE 詢問輪；剛烈兩段式與鬼才巢狀介入亦支援）。
-  遺計在輪詢中 `GIVE` 給尚未被詢問的角色也合法（該角色可能因此取得可回應的殺 / 閃）；
+  遺計（兩段式、可能多次）在第二段分完牌、且所有次數問完後才 resume；分牌給尚未被詢問的角色也合法
+  （該角色可能因此取得可回應的殺 / 閃）；
   瀕死求桃期間不詢問；被救回後才補問（`DyingAskPeachBehavior` revival 分支 replay `SkillEngine.onDamaged`），見下一點
-- AOE polling 中瀕死被救回：先補觸發受傷後技能（反饋／剛烈／遺計），技能詢問結算完才繼續問下一位（不會同時發兩個詢問）
+- AOE polling 中瀕死被救回：先補觸發受傷後技能（反饋／剛烈／遺計），技能詢問結算完才繼續問下一位（不會同時發兩個詢問）。
+  救回後補問的遺計固定以 1 點傷害計（只問一次；致命傷的點數未記錄）
 - AOE polling 中被扣死的玩家（含**最後一位**被詢問者）不會再收到 AskKill/AskDodge；
   瀕死結算結束後 `activePlayer` 回到回合玩家。死亡玩家的任何 action 一律 400
   （`IllegalStateException: ... is already dead and cannot act`）
@@ -1197,7 +1252,7 @@ Stack trace 僅記錄於 server log。
 | `ViperSpearKillTriggerEvent` | 丈八蛇矛發動：攻擊者棄兩張牌作為虛擬殺使用（通知事件，無需回應）；只在真的用丈八蛇矛時發，武聖/龍膽/激將回應需殺走 `PlayCardEvent` | useViperSpearKill |
 | `AskJianXiongEffectEvent` | 奸雄發動：曹操選擇是否獲得造成傷害的牌（含 `playerId`、`sourceCardIds : List<String>`） | useJianXiongEffect |
 | `AskHuJiaEffectEvent` | 護駕：詢問魏將是否代主公曹操出閃（含 `playerId`、`caoCaoPlayerId`、`dodgeCardIdsInHand`） | useHuJiaEffect |
-| `AskSkillEffectEvent` | 通用武將技詢問（含 `skillName`、`playerId`、`dataCardIds`、`dataPlayerId`、`options`）— 反饋/遺計/剛烈/反間/觀星/激將/流離等。**`options` = 本次可回的 choice，按鈕照它畫**（多為 `["ACCEPT","SKIP"]`，剛烈第二段為 `["DISCARD","DAMAGE"]`）；`message` 是該次詢問的真正問題，直接顯示 | useSkillEffect |
+| `AskSkillEffectEvent` | 通用武將技詢問（含 `skillName`、`playerId`、`dataCardIds`、`dataPlayerId`、`options`）— 反饋/遺計/剛烈/反間/觀星/激將/流離等。**`options` = 本次可回的 choice，按鈕照它畫**（多為 `["ACCEPT","SKIP"]`，剛烈第二段為 `["DISCARD","DAMAGE"]`，遺計第二段為 `["DISTRIBUTE"]`）；`message` 是該次詢問的真正問題，直接顯示 | useSkillEffect |
 
 ### 效果事件
 

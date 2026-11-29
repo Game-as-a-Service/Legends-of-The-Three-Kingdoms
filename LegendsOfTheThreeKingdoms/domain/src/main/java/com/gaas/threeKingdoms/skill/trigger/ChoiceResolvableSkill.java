@@ -24,4 +24,17 @@ public interface ChoiceResolvableSkill extends Skill {
      */
     List<DomainEvent> resolveChoice(Game game, WaitingSkillEffectBehavior waiting,
                                     String choice, List<String> cardIds, String targetPlayerId);
+
+    /**
+     * 帶逐張接收者的版本（targetPlayerIds 與 cardIds 逐張對應）。預設不支援：帶了 targetPlayerIds 就拒絕，
+     * 沒帶則走原本的 {@link #resolveChoice(Game, WaitingSkillEffectBehavior, String, List, String)}。遺計 override。
+     */
+    default List<DomainEvent> resolveChoice(Game game, WaitingSkillEffectBehavior waiting,
+                                            String choice, List<String> cardIds, String targetPlayerId,
+                                            List<String> targetPlayerIds) {
+        if (targetPlayerIds != null && !targetPlayerIds.isEmpty()) {
+            throw new IllegalArgumentException(getSkillName() + " 不支援 targetPlayerIds（逐張指定接收者）");
+        }
+        return resolveChoice(game, waiting, choice, cardIds, targetPlayerId);
+    }
 }

@@ -61,6 +61,16 @@ public class Deck {
         }
     }
 
+    /** 不移除地查看牌堆頂 n 張（list 第一張 = 下一張被抽的牌）；不足 n 張時回傳全部。 */
+    public List<HandCard> peekTop(int number) {
+        int n = Math.min(number, cardDeck.size());
+        List<HandCard> top = new java.util.ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            top.add(cardDeck.get(cardDeck.size() - 1 - i));
+        }
+        return top;
+    }
+
     /** 觀星：把牌放到牌堆底。 */
     public void putAtBottom(List<HandCard> cards) {
         for (HandCard card : cards) {

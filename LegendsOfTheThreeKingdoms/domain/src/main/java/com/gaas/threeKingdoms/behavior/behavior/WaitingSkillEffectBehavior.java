@@ -50,13 +50,23 @@ public class WaitingSkillEffectBehavior extends Behavior {
 
     public List<DomainEvent> resolveChoice(String respondingPlayerId, String choice,
                                            List<String> cardIds, String targetPlayerId) {
+        return resolveChoice(respondingPlayerId, choice, cardIds, targetPlayerId, null);
+    }
+
+    /**
+     * @param targetPlayerIds 選填：與 cardIds 逐張對應的接收者；交給技能自行決定是否支援
+     *                        （預設拒絕，見 {@link ChoiceResolvableSkill#resolveChoice(Game, WaitingSkillEffectBehavior, String, List, String, List)}）
+     */
+    public List<DomainEvent> resolveChoice(String respondingPlayerId, String choice,
+                                           List<String> cardIds, String targetPlayerId,
+                                           List<String> targetPlayerIds) {
         if (!behaviorPlayer.getId().equals(respondingPlayerId)) {
             throw new IllegalStateException(String.format(
                     "player %s is not the one who should respond to skill %s", respondingPlayerId, skillName));
         }
         ChoiceResolvableSkill skill = findSkill();
         List<DomainEvent> events = new java.util.ArrayList<>(
-                skill.resolveChoice(game, this, choice, cardIds, targetPlayerId));
+                skill.resolveChoice(game, this, choice, cardIds, targetPlayerId, targetPlayerIds));
 
         // AOE polling resume 收鏈掃描：damage 當下 polling caller（南蠻/萬箭）把待推進的
         // reactor 記在自己的 param（DEFERRED_ADVANCE_PLAYER_ID，reload-safe）。本 waiting
