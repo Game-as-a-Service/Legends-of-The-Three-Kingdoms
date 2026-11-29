@@ -52,7 +52,7 @@ public class LuoShenSkill implements ChoiceResolvableSkill {
                 return events; // 鬼才介入 → 暫停，後續由 GuiCaiSkill.resumeLuoShen 收尾
             }
         } else if ("SKIP".equals(choice)) {
-            events.add(new SkillEffectEvent(SKILL_NAME, owner.getId(), false, List.of(), null));
+            events.add(new SkillEffectEvent(SKILL_NAME, owner, false, List.of(), null));
             events.add(game.getGameStatusEvent("放棄洛神"));
         } else {
             throw new IllegalArgumentException("Invalid LuoShen choice: " + choice);

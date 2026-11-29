@@ -139,7 +139,7 @@ public class GangLieMessagePushTest extends AbstractBaseIntegrationTest {
                     ask.get("data").get("options"), new TypeReference<>() {});
             assertEquals(List.of("DISCARD", "DAMAGE"), options,
                     "前端要靠 options 才畫得出正確按鈕；只有發動／放棄的話玩家回不了合法答案");
-            assertEquals("剛烈判定生效：請 player-a 選擇棄兩張手牌或受 1 點傷害",
+            assertEquals("剛烈判定生效：請 劉備 選擇棄兩張手牌或受 1 點傷害",
                     ask.get("message").asText(), "不可再顯示成「詢問是否發動武將技」");
         }
         websocketUtil.popAllPlayerMessage();

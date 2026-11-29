@@ -45,7 +45,7 @@ public class DomainEventToViewModelMapper {
             return new PlayCardPresenter.AskKillViewModel(
                     new PlayCardPresenter.AskKillDataViewModel(
                             askKillEvent.getPlayerId()
-                    )
+                    ), askKillEvent.getMessage()
             );
         });
 
@@ -54,7 +54,7 @@ public class DomainEventToViewModelMapper {
             return new PlayCardPresenter.AskDodgeViewModel(
                     new PlayCardPresenter.AskDodgeDataViewModel(
                             askDodgeEvent.getPlayerId()
-                    )
+                    ), askDodgeEvent.getMessage()
             );
         });
 

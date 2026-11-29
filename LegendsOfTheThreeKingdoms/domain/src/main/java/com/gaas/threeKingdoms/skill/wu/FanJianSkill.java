@@ -104,7 +104,7 @@ public class FanJianSkill implements ActivePhaseSkill, ChoiceResolvableSkill {
         String resultMessage = String.format("反間：%s 選擇%s，獲得 %s → %s",
                 target.getGeneralName(), guessedSuit.getDisplayName(), given.judgementDescription(),
                 suitMatches ? "猜中花色，不受傷" : "花色不符，受到 1 點傷害");
-        events.add(new SkillEffectEvent(SKILL_NAME, target.getId(), !suitMatches,
+        events.add(new SkillEffectEvent(SKILL_NAME, target, !suitMatches,
                 List.of(cardId), zhouYuId, resultMessage));
         if (!suitMatches) {
             // 先移除已完成的反間等待：受傷後技能（反饋 / 剛烈 / 遺計）只在 top 為空或相容 behavior 時觸發

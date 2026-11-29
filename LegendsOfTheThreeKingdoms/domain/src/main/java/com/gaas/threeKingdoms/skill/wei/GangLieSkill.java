@@ -83,7 +83,7 @@ public class GangLieSkill implements OnDamagedSkill, ChoiceResolvableSkill {
         game.updateTopBehavior(waiting);
         game.getCurrentRound().setActivePlayer(damaged);
 
-        return List.of(new AskSkillEffectEvent(SKILL_NAME, damaged.getId(), List.of(), source.getId()));
+        return List.of(new AskSkillEffectEvent(SKILL_NAME, damaged, List.of(), source.getId()));
     }
 
     @Override
@@ -103,7 +103,7 @@ public class GangLieSkill implements OnDamagedSkill, ChoiceResolvableSkill {
 
         if ("SKIP".equals(choice)) {
             game.getCurrentRound().setActivePlayer(game.getCurrentRound().getCurrentRoundPlayer());
-            events.add(new SkillEffectEvent(SKILL_NAME, xiaHou.getId(), false, List.of(), sourceId));
+            events.add(new SkillEffectEvent(SKILL_NAME, xiaHou, false, List.of(), sourceId));
             events.add(game.getGameStatusEvent("放棄剛烈"));
             return events;
         }
@@ -135,7 +135,7 @@ public class GangLieSkill implements OnDamagedSkill, ChoiceResolvableSkill {
         String resultMessage = success
                 ? String.format("剛烈判定：%s → 非紅心，生效", judgementDesc)
                 : String.format("剛烈判定：%s → 紅心，未生效", judgementDesc);
-        events.add(new SkillEffectEvent(SKILL_NAME, xiaHou.getId(), success,
+        events.add(new SkillEffectEvent(SKILL_NAME, xiaHou, success,
                 List.of(judgement.getId()), sourceId, resultMessage));
         events.addAll(SkillEngine.afterJudgement(game, xiaHou, judgement));
 
@@ -156,8 +156,8 @@ public class GangLieSkill implements OnDamagedSkill, ChoiceResolvableSkill {
 
         // 這一段問的是「棄兩張或受傷」，不是「要不要發動剛烈」：options 與訊息都要講清楚，
         // 否則前端只畫得出發動／放棄，兩個都不是合法答案（使用者回報卡局）
-        String question = String.format("剛烈判定生效：請 %s 選擇棄兩張手牌或受 1 點傷害", sourceId);
-        events.add(new AskSkillEffectEvent(SKILL_NAME, sourceId, List.of(), xiaHou.getId(),
+        String question = String.format("剛烈判定生效：請 %s 選擇棄兩張手牌或受 1 點傷害", source.getGeneralName());
+        events.add(new AskSkillEffectEvent(SKILL_NAME, source, List.of(), xiaHou.getId(),
                 List.of(CHOICE_DISCARD, CHOICE_DAMAGE), question));
         events.add(game.getGameStatusEvent(question));
         return events;
@@ -174,9 +174,9 @@ public class GangLieSkill implements OnDamagedSkill, ChoiceResolvableSkill {
         waiting.setIsOneRound(true);
         game.removeCompletedBehaviors();
         List<DomainEvent> damageEvents = game.dealSkillDamage(game.getPlayer(xiaHouId), source, 1);
-        String damageMessage = source.getId() + " 受剛烈 1 點傷害（" + originalHp + "→" + source.getHP() + "）";
+        String damageMessage = source.getGeneralName() + " 受剛烈 1 點傷害（" + originalHp + "→" + source.getHP() + "）";
         List<DomainEvent> events = new ArrayList<>();
-        events.add(new SkillEffectEvent(SKILL_NAME, source.getId(), true, List.of(), xiaHouId, damageMessage));
+        events.add(new SkillEffectEvent(SKILL_NAME, source, true, List.of(), xiaHouId, damageMessage));
         events.add(game.getGameStatusEvent(damageMessage));
         events.addAll(damageEvents);
         return events;
@@ -202,11 +202,11 @@ public class GangLieSkill implements OnDamagedSkill, ChoiceResolvableSkill {
                 HandCard discarded = source.playCard(cardId);
                 game.getGraveyard().add(discarded);
             }
-            events.add(new SkillEffectEvent(SKILL_NAME, source.getId(), true, cardIds, xiaHouId,
-                    source.getId() + " 棄兩張手牌回應剛烈"));
+            events.add(new SkillEffectEvent(SKILL_NAME, source, true, cardIds, xiaHouId,
+                    source.getGeneralName() + " 棄兩張手牌回應剛烈"));
             // 連營：傷害來源棄掉最後兩張手牌 → 摸牌
             events.addAll(SkillEngine.afterLoseHandCard(game, source));
-            events.add(game.getGameStatusEvent(source.getId() + " 棄兩張手牌回應剛烈"));
+            events.add(game.getGameStatusEvent(source.getGeneralName() + " 棄兩張手牌回應剛烈"));
         } else {
             events.addAll(sourceDamageEvents(game, waiting, source, xiaHouId));
         }

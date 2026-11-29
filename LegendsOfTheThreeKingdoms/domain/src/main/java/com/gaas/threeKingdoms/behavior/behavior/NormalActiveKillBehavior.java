@@ -215,7 +215,7 @@ public class NormalActiveKillBehavior extends Behavior
         if (intercepted.isPresent()) {
             events.addAll(intercepted.get());
         } else {
-            events.add(new AskDodgeEvent(targetPlayer.getId()));
+            events.add(new AskDodgeEvent(targetPlayer));
         }
     }
 

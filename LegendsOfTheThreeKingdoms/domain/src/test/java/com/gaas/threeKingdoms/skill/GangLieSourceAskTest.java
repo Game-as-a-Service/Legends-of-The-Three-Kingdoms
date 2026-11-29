@@ -106,7 +106,7 @@ public class GangLieSourceAskTest {
         assertNotNull(ask, "判定生效應詢問傷害來源");
         assertEquals(List.of("DISCARD", "DAMAGE"), ask.getOptions(),
                 "前端要靠 options 才畫得出正確的按鈕；只有 ACCEPT/SKIP 的話玩家回不了合法答案");
-        assertEquals("剛烈判定生效：請 player-a 選擇棄兩張手牌或受 1 點傷害", ask.getMessage());
+        assertEquals("剛烈判定生效：請 司馬懿 選擇棄兩張手牌或受 1 點傷害", ask.getMessage());
     }
 
     @DisplayName("使用者回報 2：來源按了通用對話框的「放棄」(SKIP) → 受 1 點傷害收束，不卡局")
@@ -118,7 +118,7 @@ public class GangLieSourceAskTest {
         List<DomainEvent> events = game.playerUseSkillEffect("player-a", "剛烈", "SKIP", null, null);
 
         assertEquals(3, game.getPlayer("player-a").getHP(), "沒有選擇棄牌 → 受剛烈 1 點傷害");
-        assertEquals("player-a 受剛烈 1 點傷害（4→3）", gangLieMessage(events));
+        assertEquals("司馬懿 受剛烈 1 點傷害（4→3）", gangLieMessage(events));
         // 剛烈反傷是真正的傷害（來源夏侯惇）→ 司馬懿受傷後可發動反饋拿夏侯惇的牌
         assertEquals("player-a", askOf(events, "反饋", "player-a").getPlayerId());
         game.playerUseSkillEffect("player-a", "反饋", "SKIP", null, null);
@@ -153,7 +153,7 @@ public class GangLieSourceAskTest {
 
         AskSkillEffectEvent ask = askOf(events, "鬼才", "player-a");
         assertNotNull(ask);
-        assertEquals("鬼才：player-a 可替換 player-b 的剛烈判定牌 黑桃3 過河拆橋", ask.getMessage());
+        assertEquals("鬼才：司馬懿 可替換 夏侯惇 的剛烈判定牌 黑桃3 過河拆橋", ask.getMessage());
         assertEquals(List.of("ACCEPT", "SKIP"), ask.getOptions());
     }
 

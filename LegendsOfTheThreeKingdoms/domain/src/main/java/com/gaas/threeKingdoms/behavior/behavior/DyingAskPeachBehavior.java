@@ -95,7 +95,7 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
                     GameOverEvent gameOverEvent = new GameOverEvent("內奸獲勝", getWinners(game.getPlayers(), List.of(Role.TRAITOR)));
                     game.enterPhase(new GameOver(game));
                     events.addAll(List.of(settlementEvent, gameOverEvent));
-                    events.add(game.getGameStatusEvent(String.format("%s 死亡", dyingPlayer.getId())));
+                    events.add(game.getGameStatusEvent(String.format("%s 死亡", dyingPlayer.getGeneralName())));
                     return events;
                 } else if (isMonarch(dyingPlayer)) {
                     SettlementEvent settlementEvent = new SettlementEvent(dyingPlayer);
@@ -132,7 +132,7 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
                         game.getGraveyard().add(discardCards);
 
                         List<EquipmentCard> discardEquipment = killer.discardAllEquipment();
-                        String messageEquipment = String.format("玩家 %s 棄裝備", killer.getId());
+                        String messageEquipment = String.format("玩家 %s 棄裝備", killer.getGeneralName());
                         List<String> discardEquipmentIds = discardEquipment.stream().map(HandCard::getId).toList();
                         DomainEvent discardEquipmentEvent = new DiscardEquipmentEvent(killer.getId(), discardEquipmentIds, messageEquipment);
                         // 裝備牌放進棄牌堆
@@ -277,7 +277,7 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
                 if (isPollingFinishedOrCurrentReactorDead(barbarianInvasionBehavior)) return;
                 Player behaviorCurrentReactionPlayer = barbarianInvasionBehavior.getCurrentReactionPlayer();
                 if (barbarianInvasionBehavior.isInReactionPlayers(behaviorCurrentReactionPlayer.getId())) {
-                    events.add(new AskKillEvent(behaviorCurrentReactionPlayer.getId()));
+                    events.add(new AskKillEvent(behaviorCurrentReactionPlayer));
                 }
                 game.getCurrentRound().setActivePlayer(behaviorCurrentReactionPlayer);
             }

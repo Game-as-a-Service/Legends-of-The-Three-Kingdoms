@@ -55,7 +55,7 @@ public class BorrowedSwordBehavior extends Behavior {
             isOneRound = true;
             List<DomainEvent> events = new ArrayList<>();
             events.add(new PlayCardEvent("不出牌", playerId, targetPlayerId, cardId, playType));
-            events.add(new WeaponUsurpationEvent(playerId, behaviorPlayer.getId(), targetWeaponCard.getId()));
+            events.add(new WeaponUsurpationEvent(player, behaviorPlayer, targetWeaponCard.getId()));
             // 梟姬：武器被借刀殺人奪走也算失去裝備 → 摸牌（排在 GameStatusEvent 之前，狀態快照才含這幾張）
             events.addAll(SkillEngine.afterLoseEquipment(game, player, 1));
             Round currentRound = game.getCurrentRound();
@@ -118,7 +118,7 @@ public class BorrowedSwordBehavior extends Behavior {
             behaviorPlayer.getHand().addCardToHand(targetWeaponCard);
             isOneRound = true;
             events.add(new PlayCardEvent("不出牌", borrowedPlayerId, currentPlayerId, "", PlayType.SKIP.getPlayType()));
-            events.add(new WeaponUsurpationEvent(borrowedPlayerId, behaviorPlayer.getId(), targetWeaponCard.getId()));
+            events.add(new WeaponUsurpationEvent(borrowedPlayer, behaviorPlayer, targetWeaponCard.getId()));
             // 梟姬：B 無殺可出、武器被直接奪走 → 同樣是失去裝備
             events.addAll(SkillEngine.afterLoseEquipment(game, borrowedPlayer, 1));
             Round currentRound = game.getCurrentRound();
@@ -129,8 +129,8 @@ public class BorrowedSwordBehavior extends Behavior {
 
         // B has Kill → BorrowedSwordEvent (B chooses to kill or skip)
         game.getCurrentRound().setActivePlayer(borrowedPlayer);
-        events.add(new BorrowedSwordEvent(cardId, borrowedPlayerId, attackTargetPlayerId));
-        events.add(game.getGameStatusEvent(String.format("要求 %s 出殺", borrowedPlayerId)));
+        events.add(new BorrowedSwordEvent(cardId, borrowedPlayer, game.getPlayer(attackTargetPlayerId)));
+        events.add(game.getGameStatusEvent(String.format("要求 %s 出殺", borrowedPlayer.getGeneralName())));
         return events;
     }
 }

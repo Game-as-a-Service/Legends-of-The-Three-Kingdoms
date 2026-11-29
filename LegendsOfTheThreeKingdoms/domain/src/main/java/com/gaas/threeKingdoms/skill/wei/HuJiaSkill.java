@@ -66,7 +66,7 @@ public class HuJiaSkill implements BeforeAskDodgeSkill, ChoiceResolvableSkill {
         game.updateTopBehavior(waiting);
         game.getCurrentRound().setActivePlayer(damaged);
 
-        return Optional.of(List.of(new AskSkillEffectEvent(SKILL_NAME, damaged.getId(), List.of(), null)));
+        return Optional.of(List.of(new AskSkillEffectEvent(SKILL_NAME, damaged, List.of(), null)));
     }
 
     @Override
@@ -89,7 +89,7 @@ public class HuJiaSkill implements BeforeAskDodgeSkill, ChoiceResolvableSkill {
                 game.getCurrentRound().setActivePlayer(firstWei);
 
                 List<DomainEvent> events = new ArrayList<>();
-                events.add(new SkillEffectEvent(SKILL_NAME, caoCao.getId(), true, List.of(), null));
+                events.add(new SkillEffectEvent(SKILL_NAME, caoCao, true, List.of(), null));
                 events.add(new AskHuJiaEffectEvent(
                         firstWei.getId(), caoCao.getId(),
                         WaitingHuJiaResponseBehavior.dodgeCardIdsInHand(firstWei)));
@@ -103,8 +103,8 @@ public class HuJiaSkill implements BeforeAskDodgeSkill, ChoiceResolvableSkill {
 
         game.getCurrentRound().setActivePlayer(caoCao);
         List<DomainEvent> events = new ArrayList<>();
-        events.add(new SkillEffectEvent(SKILL_NAME, caoCao.getId(), false, List.of(), null));
-        events.add(new AskDodgeEvent(caoCao.getId()));
+        events.add(new SkillEffectEvent(SKILL_NAME, caoCao, false, List.of(), null));
+        events.add(new AskDodgeEvent(caoCao));
         events.add(game.getGameStatusEvent("放棄護駕，回到主公出閃"));
         return events;
     }

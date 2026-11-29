@@ -74,9 +74,9 @@ public class GuanXingSkill implements ChoiceResolvableSkill {
         game.getCurrentRound().setActivePlayer(roundPlayer);
 
         String message = String.format("觀星：%s 回合開始，觀看牌堆頂 %d 張並排列（ARRANGE）或不發動（SKIP）",
-                roundPlayer.getId(), n);
+                roundPlayer.getGeneralName(), n);
         return List.of(
-                new AskSkillEffectEvent(SKILL_NAME, roundPlayer.getId(), peekedIds, null, OPTIONS, message),
+                new AskSkillEffectEvent(SKILL_NAME, roundPlayer, peekedIds, null, OPTIONS, message),
                 game.getGameStatusEvent(message));
     }
 
@@ -108,12 +108,12 @@ public class GuanXingSkill implements ChoiceResolvableSkill {
             }
             game.getDeck().putBackOnTop(top);
             game.getDeck().putAtBottom(bottom);
-            events.add(new SkillEffectEvent(SKILL_NAME, self.getId(), true, topOrder, null));
+            events.add(new SkillEffectEvent(SKILL_NAME, self, true, topOrder, null));
             events.add(game.getGameStatusEvent(String.format("%s 觀星完成：%d 張回堆頂、%d 張置堆底",
-                    self.getId(), top.size(), bottom.size())));
+                    self.getGeneralName(), top.size(), bottom.size())));
         } else if (CHOICE_SKIP.equals(choice)) {
-            events.add(new SkillEffectEvent(SKILL_NAME, self.getId(), false, List.of(), null));
-            events.add(game.getGameStatusEvent(self.getId() + " 放棄觀星"));
+            events.add(new SkillEffectEvent(SKILL_NAME, self, false, List.of(), null));
+            events.add(game.getGameStatusEvent(self.getGeneralName() + " 放棄觀星"));
         } else {
             throw new IllegalArgumentException("觀星 choice must be ARRANGE or SKIP");
         }

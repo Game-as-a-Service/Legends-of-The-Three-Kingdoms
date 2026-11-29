@@ -44,7 +44,7 @@ public record VirtualKillResponseSource(Kind kind, String skillName) {
     /** 出殺的遊戲訊息，例「趙雲 發動龍膽出殺」/「劉備 以激將打出 殺」。 */
     public String statusMessage(Game game, String playerId) {
         return switch (kind) {
-            case VIPER_SPEAR -> playerId + "用丈八蛇矛出殺";
+            case VIPER_SPEAR -> game.getPlayer(playerId).getGeneralName() + "用丈八蛇矛出殺";
             case CONVERSION -> String.format("%s 發動%s出殺", game.getPlayer(playerId).getGeneralName(), skillName);
             case JI_JIANG -> String.format("%s 以激將打出 殺", game.getPlayer(playerId).getGeneralName());
         };

@@ -40,13 +40,13 @@ public class KuRouSkill implements ActivePhaseSkill {
         // 失去體力：直接扣 HP，不走 getDamagedEvent（不觸發受傷後技能）
         self.damage(1);
         List<DomainEvent> events = new ArrayList<>();
-        events.add(new SkillEffectEvent(SKILL_NAME, self.getId(), true, List.of(), null));
+        events.add(new SkillEffectEvent(SKILL_NAME, self, true, List.of(), null));
         if (self.isHPGreaterThanZero()) {
             events.add(game.drawCardToPlayer(self, false, 2));
-            events.add(game.getGameStatusEvent(self.getId() + " 發動苦肉（-1 HP, +2 牌）"));
+            events.add(game.getGameStatusEvent(self.getGeneralName() + " 發動苦肉（-1 HP, +2 牌）"));
         } else {
             events.addAll(game.enterDyingByHpLoss(self, originalHp, 2));
-            events.add(game.getGameStatusEvent(self.getId() + " 發動苦肉，失去最後 1 點體力進入瀕死，救回後摸 2 張牌"));
+            events.add(game.getGameStatusEvent(self.getGeneralName() + " 發動苦肉，失去最後 1 點體力進入瀕死，救回後摸 2 張牌"));
         }
         return events;
     }

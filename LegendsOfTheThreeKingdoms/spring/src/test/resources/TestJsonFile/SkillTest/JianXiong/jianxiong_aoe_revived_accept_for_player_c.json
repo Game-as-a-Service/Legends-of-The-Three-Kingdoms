@@ -12,7 +12,7 @@
     "data" : {
       "playerId" : "player-c"
     },
-    "message" : "請問 player-c 要否要出殺"
+    "message" : "請問 劉備 要否要出殺"
   } ],
   "data" : {
     "seats" : [ {
@@ -69,7 +69,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "player-b 發動奸雄",
+  "message" : "曹操 發動奸雄",
   "gameId" : "my-id",
   "playerId" : "player-c"
 }

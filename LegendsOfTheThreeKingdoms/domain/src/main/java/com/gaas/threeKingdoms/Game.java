@@ -352,7 +352,7 @@ public class Game {
             currentRound.setRoundPhase(RoundPhase.Action);
         }
         List<String> cardIds = cards.stream().map(HandCard::getId).collect(Collectors.toList());
-        String message = String.format("玩家 %s 抽了 %d 張牌", player.getId(), requiredCardNumber);
+        String message = String.format("玩家 %s 抽了 %d 張牌", player.getGeneralName(), requiredCardNumber);
 
         List<PlayerEvent> playerEvents = players.stream().map(p ->
                 new PlayerEvent(p.getId(),
@@ -622,7 +622,7 @@ public class Game {
 
         FinishActionEvent finishActionEvent = new FinishActionEvent(playerId);
         int currentRoundPlayerDiscardCount = getCurrentRoundPlayerDiscardCount();
-        String notifyMessage = String.format("玩家 %s 需要棄 %d 張牌", currentRoundPlayer.getId(), currentRoundPlayerDiscardCount);
+        String notifyMessage = String.format("玩家 %s 需要棄 %d 張牌", currentRoundPlayer.getGeneralName(), currentRoundPlayerDiscardCount);
         NotifyDiscardEvent notifyDiscardEvent = new NotifyDiscardEvent(notifyMessage, currentRoundPlayerDiscardCount, playerId);
         domainEvents.add(finishActionEvent);
         // 克己：真的讓玩家少棄了牌才廣播（手牌本來就沒超過上限時，有沒有克己都一樣）
@@ -630,7 +630,7 @@ public class Game {
         if (currentRoundPlayerDiscardCount == 0 && discardWithoutSkill > 0
                 && SkillEngine.canSkipDiscardPhase(this, currentRoundPlayer)) {
             domainEvents.add(new SkillEffectEvent(
-                    com.gaas.threeKingdoms.skill.wu.KeJiSkill.SKILL_NAME, currentRoundPlayer.getId(), true, List.of(), null,
+                    com.gaas.threeKingdoms.skill.wu.KeJiSkill.SKILL_NAME, currentRoundPlayer, true, List.of(), null,
                     String.format("克己：%s 本回合沒有使用或打出過【殺】，跳過棄牌階段（不用棄 %d 張）",
                             currentRoundPlayer.getGeneralName(), discardWithoutSkill)));
         }
@@ -830,7 +830,7 @@ public class Game {
         // todo 判斷這個玩家是否有這些牌
         List<HandCard> discardCards = player.discardCards(cardIds);
         graveyard.add(discardCards);
-        String message = String.format("玩家 %s 棄牌", player.getId());
+        String message = String.format("玩家 %s 棄牌", player.getGeneralName());
         DomainEvent discardEvent = new DiscardEvent(discardCards, message, player.getId());
         List<DomainEvent> nextRoundEvent = new ArrayList<>();
         nextRoundEvent.add(discardEvent);
@@ -838,7 +838,7 @@ public class Game {
         appendDrawIfLostLastHandCard(player, nextRoundEvent);
         nextRoundEvent.add(new RoundEndEvent());
         nextRoundEvent.addAll(goNextRound(player));
-        String drawCardMessage = String.format("玩家 %s 抽了 %d 張牌", currentRound.getCurrentRoundPlayer().getId(), calculatePlayerCanDrawCardSize(currentRound.getCurrentRoundPlayer()));
+        String drawCardMessage = String.format("玩家 %s 抽了 %d 張牌", currentRound.getCurrentRoundPlayer().getGeneralName(), calculatePlayerCanDrawCardSize(currentRound.getCurrentRoundPlayer()));
         nextRoundEvent.add(getGameStatusEvent(drawCardMessage));
         return nextRoundEvent;
     }
@@ -1868,7 +1868,7 @@ public class Game {
             }
 
             currentRound.setActivePlayer(borrowedPlayer);
-            return List.of(new BorrowedSwordEvent(behavior.getCardId(), borrowedPlayerId,attackTargetPlayerId), getGameStatusEvent(String.format("要求 %s 出殺", borrowedPlayerId)));
+            return List.of(new BorrowedSwordEvent(behavior.getCardId(), borrowedPlayer, getPlayer(attackTargetPlayerId)), getGameStatusEvent(String.format("要求 %s 出殺", borrowedPlayer.getGeneralName())));
         }
         throw new IllegalStateException("UseBorrowedSwordEffect error.");
     }

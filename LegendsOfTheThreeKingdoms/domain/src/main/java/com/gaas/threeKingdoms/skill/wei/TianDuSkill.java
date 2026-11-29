@@ -37,7 +37,7 @@ public class TianDuSkill implements AfterJudgementSkill {
             return List.of(); // 判定牌已被其他效果取走
         }
         judgementOwner.getHand().addCardToHand(taken.get());
-        return List.of(new SkillEffectEvent(SKILL_NAME, judgementOwner.getId(), true,
+        return List.of(new SkillEffectEvent(SKILL_NAME, judgementOwner, true,
                 List.of(judgementCard.getId()), null));
     }
 }

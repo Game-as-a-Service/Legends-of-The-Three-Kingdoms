@@ -84,7 +84,7 @@ public class BarbarianInvasionBehavior extends Behavior implements com.gaas.thre
             events.addAll(askNextPlayerOrWard());
         } else {
             // Phase 2 Ward even → 直接問當前玩家出殺
-            com.gaas.threeKingdoms.skill.registry.SkillEngine.beforeAskKill(game, game.getPlayer(currentReactionPlayer.getId()), this).ifPresentOrElse(events::addAll, () -> events.add(new AskKillEvent(currentReactionPlayer.getId())));
+            com.gaas.threeKingdoms.skill.registry.SkillEngine.beforeAskKill(game, game.getPlayer(currentReactionPlayer.getId()), this).ifPresentOrElse(events::addAll, () -> events.add(new AskKillEvent(currentReactionPlayer)));
             game.getCurrentRound().setActivePlayer(currentReactionPlayer);
         }
         return events;
@@ -130,7 +130,7 @@ public class BarbarianInvasionBehavior extends Behavior implements com.gaas.thre
             events.addAll(wardBehavior.playerAction());
         } else {
             game.getCurrentRound().setStage(Stage.Normal);
-            com.gaas.threeKingdoms.skill.registry.SkillEngine.beforeAskKill(game, game.getPlayer(currentReactionPlayer.getId()), this).ifPresentOrElse(events::addAll, () -> events.add(new AskKillEvent(currentReactionPlayer.getId())));
+            com.gaas.threeKingdoms.skill.registry.SkillEngine.beforeAskKill(game, game.getPlayer(currentReactionPlayer.getId()), this).ifPresentOrElse(events::addAll, () -> events.add(new AskKillEvent(currentReactionPlayer)));
             game.getCurrentRound().setActivePlayer(currentReactionPlayer);
         }
         return events;
@@ -176,7 +176,7 @@ public class BarbarianInvasionBehavior extends Behavior implements com.gaas.thre
         } else if (isKillCard(cardId)) {
             playerPlayCardNotUpdateActivePlayer(game.getPlayer(playerId), cardId);
             return advanceAfterKillResponse(playerId,
-                    playerId + "出殺",
+                    game.getPlayer(playerId).getGeneralName() + "出殺",
                     // 回應南蠻的殺「對象」固定是南蠻使用者；不採用前端帶的 targetPlayerId（前端曾誤帶 round.dyingPlayer）
                     List.of(new PlayCardEvent("出牌", playerId, behaviorPlayer.getId(), cardId, playType)));
         } else {

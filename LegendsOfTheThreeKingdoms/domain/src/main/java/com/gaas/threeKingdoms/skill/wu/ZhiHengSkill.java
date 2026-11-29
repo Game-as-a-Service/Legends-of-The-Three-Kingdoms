@@ -53,7 +53,7 @@ public class ZhiHengSkill implements ActivePhaseSkill {
             }
         }
         List<DomainEvent> events = new ArrayList<>();
-        events.add(new SkillEffectEvent(SKILL_NAME, self.getId(), true, cardIds, null,
+        events.add(new SkillEffectEvent(SKILL_NAME, self, true, cardIds, null,
                 String.format("%s 發動制衡，棄 %d 張、摸 %d 張", self.getGeneralName(), cardIds.size(), cardIds.size())));
         events.add(game.drawCardToPlayer(self, false, cardIds.size()));
         // 梟姬：棄到裝備區的牌也算失去裝備 → 制衡摸完再額外摸 2N。

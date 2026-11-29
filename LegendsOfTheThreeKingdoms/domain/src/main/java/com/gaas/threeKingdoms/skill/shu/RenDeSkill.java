@@ -91,7 +91,7 @@ public class RenDeSkill implements ActivePhaseSkill {
                 HandCard given = self.playCard(cardId);
                 recipient.getHand().addCardToHand(given);
             }
-            events.add(new SkillEffectEvent(SKILL_NAME, self.getId(), true, ids, recipientId));
+            events.add(new SkillEffectEvent(SKILL_NAME, self, true, ids, recipientId));
         });
 
         Round round = game.getCurrentRound();
@@ -101,9 +101,9 @@ public class RenDeSkill implements ActivePhaseSkill {
                 && self.getHP() < self.getBloodCard().getMaxHp()) {
             self.getBloodCard().setHp(self.getHP() + 1);
             round.setRenDeHealed(true);
-            events.add(game.getGameStatusEvent(self.getId() + " 仁德累積給出 2 張，回復 1 點體力"));
+            events.add(game.getGameStatusEvent(self.getGeneralName() + " 仁德累積給出 2 張，回復 1 點體力"));
         } else {
-            events.add(game.getGameStatusEvent(self.getId() + " 發動仁德，給出 " + cardIds.size() + " 張牌"));
+            events.add(game.getGameStatusEvent(self.getGeneralName() + " 發動仁德，給出 " + cardIds.size() + " 張牌"));
         }
         return events;
     }

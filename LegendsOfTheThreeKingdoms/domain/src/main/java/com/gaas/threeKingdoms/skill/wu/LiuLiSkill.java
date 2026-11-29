@@ -72,7 +72,7 @@ public class LiuLiSkill implements ChoiceResolvableSkill {
         waiting.putParam(PARAM_ATTACKER_ID, attacker.getId());
         game.updateTopBehavior(waiting);
         game.getCurrentRound().setActivePlayer(damaged);
-        return Optional.of(List.of(new AskSkillEffectEvent(SKILL_NAME, damaged.getId(), List.of(), attacker.getId())));
+        return Optional.of(List.of(new AskSkillEffectEvent(SKILL_NAME, damaged, List.of(), attacker.getId())));
     }
 
     @Override
@@ -85,7 +85,7 @@ public class LiuLiSkill implements ChoiceResolvableSkill {
             // 大喬自己承受這張殺：接回殺的流程（鐵騎 → 雌雄雙股劍 → 防具／閃），不是直接問閃
             NormalActiveKillBehavior kill = popWaitingAndFindKill(game, waiting);
             List<DomainEvent> events = new ArrayList<>();
-            events.add(new SkillEffectEvent(SKILL_NAME, daQiao.getId(), false, List.of(), attackerId));
+            events.add(new SkillEffectEvent(SKILL_NAME, daQiao, false, List.of(), attackerId));
             events.addAll(kill.continueAfterLiuLiDeclined(daQiao));
             return events;
         }
@@ -124,9 +124,9 @@ public class LiuLiSkill implements ChoiceResolvableSkill {
         NormalActiveKillBehavior killBehavior = popWaitingAndFindKill(game, waiting);
 
         List<DomainEvent> events = new ArrayList<>();
-        events.add(new SkillEffectEvent(SKILL_NAME, daQiao.getId(), true, cardIds, targetPlayerId));
+        events.add(new SkillEffectEvent(SKILL_NAME, daQiao, true, cardIds, targetPlayerId));
         events.add(game.getGameStatusEvent(String.format(
-                "%s 發動流離，殺轉移給 %s", daQiao.getId(), targetPlayerId)));
+                "%s 發動流離，殺轉移給 %s", daQiao.getGeneralName(), game.getPlayer(targetPlayerId).getGeneralName())));
         // 梟姬等「失去裝備」技：棄裝備發動流離也算失去裝備
         events.addAll(com.gaas.threeKingdoms.skill.registry.SkillEngine.afterLoseEquipment(game, daQiao, lostEquipmentCount));
         events.addAll(killBehavior.redirectTo(newTarget));

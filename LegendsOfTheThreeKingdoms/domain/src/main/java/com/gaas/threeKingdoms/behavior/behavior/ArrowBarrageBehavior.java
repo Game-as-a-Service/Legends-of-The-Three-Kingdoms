@@ -201,7 +201,7 @@ public class ArrowBarrageBehavior extends Behavior
                 currentReactionPlayer = next;
                 game.getCurrentRound().setActivePlayer(currentReactionPlayer);
             }
-            events.add(game.getGameStatusEvent(playerId + "出閃"));
+            events.add(game.getGameStatusEvent(game.getPlayer(playerId).getGeneralName() + "出閃"));
             // 回應萬箭的閃「對象」固定是萬箭使用者；不採用前端帶的 targetPlayerId
             events.add(new PlayCardEvent("出牌", playerId, behaviorPlayer.getId(), cardId, playType));
             if (!isLastPlayer) {
@@ -243,7 +243,7 @@ public class ArrowBarrageBehavior extends Behavior
         if (intercepted.isPresent()) {
             events.addAll(intercepted.get());
         } else {
-            events.add(new AskDodgeEvent(targetPlayer.getId()));
+            events.add(new AskDodgeEvent(targetPlayer));
         }
     }
 
@@ -279,7 +279,7 @@ public class ArrowBarrageBehavior extends Behavior
             currentReactionPlayer = next;
             game.getCurrentRound().setActivePlayer(currentReactionPlayer);
         }
-        events.add(game.getGameStatusEvent(dodgedPlayerId + "出閃"));
+        events.add(game.getGameStatusEvent(game.getPlayer(dodgedPlayerId).getGeneralName() + "出閃"));
         events.add(new PlayCardEvent("出牌", weiPlayerId, "", dodgeCardId, PlayType.ACTIVE.getPlayType()));
         if (!isLastPlayer) {
             events.addAll(askNextPlayerOrWard());
