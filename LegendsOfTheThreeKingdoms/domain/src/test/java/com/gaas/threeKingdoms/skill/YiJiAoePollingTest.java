@@ -26,11 +26,11 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * 遺計 × AOE polling（南蠻入侵 / 萬箭齊發）— 官方「受到傷害後」含 AOE 傷害（issue #250）。
  * 先前 YiJiSkill 在 polling caller 上直接 return（刻意留的 v1 缺口），本測試驗證：
- * 受傷 → 遺計詢問（polling-advance defer）→ ACCEPT / GIVE / SKIP 結算後
+ * 受傷 → 遺計詢問（polling-advance defer）→ ACCEPT（觀看）→ DISTRIBUTE（分牌）/ SKIP 結算後
  * 收鏈 resume 輪詢，回到原本的 AOE 詢問輪（不跳人、不卡住）。
  *
- * 對照剛烈的同型修正（issue #233 / GangLieAoePollingTest）；遺計為單段詢問，
- * 但插入的 WaitingSkillEffectBehavior 一樣必須帶 PARAM_RESUME_POLLING。
+ * 對照剛烈的同型修正（issue #233 / GangLieAoePollingTest）；遺計為兩段式（標準版），
+ * 第 1 段結算後不可 resume（還在等分牌），第 2 段結算後才 resume。
  */
 public class YiJiAoePollingTest extends PassiveSkillTestBase {
 
@@ -44,12 +44,24 @@ public class YiJiAoePollingTest extends PassiveSkillTestBase {
                 .map(e -> ((AskDodgeEvent) e).getPlayerId()).toList();
     }
 
+    /** ACCEPT（不得提前 resume 輪詢）→ DISTRIBUTE 觀看的牌逐張給 recipients。 */
+    private List<DomainEvent> acceptAndDistribute(Game game, String guoJiaId, String... recipients) {
+        List<DomainEvent> peek = game.playerUseSkillEffect(guoJiaId, "遺計", "ACCEPT", null, null);
+        assertTrue(askKillTargets(peek).isEmpty() && askDodgeTargets(peek).isEmpty(),
+                "還在等分牌，不應 resume 輪詢：" + peek);
+        assertEquals(guoJiaId, game.getCurrentRound().getActivePlayer().getId());
+        List<String> peeked = peek.stream().filter(e -> e instanceof AskSkillEffectEvent)
+                .map(e -> ((AskSkillEffectEvent) e).getDataCardIds()).findFirst().orElseThrow();
+        assertEquals(recipients.length, peeked.size());
+        return game.playerUseSkillEffect(guoJiaId, "遺計", "DISTRIBUTE", peeked, null, List.of(recipients));
+    }
+
     private boolean hasSkillAsk(List<DomainEvent> events, String skillName, String playerId) {
         return events.stream().anyMatch(e -> e instanceof AskSkillEffectEvent ask
                 && ask.getSkillName().equals(skillName) && ask.getPlayerId().equals(playerId));
     }
 
-    @DisplayName("南蠻：b=郭嘉 skip 受傷 → 遺計 ACCEPT 摸兩張 → resume 輪詢問 c")
+    @DisplayName("南蠻：b=郭嘉 skip 受傷 → 遺計觀看兩張交給自己 → resume 輪詢問 c")
     @Test
     public void yiJiAcceptInBarbarianInvasion_thenNextAskedIsC() {
         Game game = createGame(General.甘寧, General.郭嘉, General.甘寧, General.甘寧);
@@ -65,9 +77,9 @@ public class YiJiAoePollingTest extends PassiveSkillTestBase {
         assertEquals(3, b.getHP());
         assertEquals("player-b", game.getCurrentRound().getActivePlayer().getId());
 
-        List<DomainEvent> e3 = game.playerUseSkillEffect("player-b", "遺計", "ACCEPT", null, null);
+        List<DomainEvent> e3 = acceptAndDistribute(game, "player-b", "player-b", "player-b");
 
-        assertEquals(2, b.getHandSize(), "遺計摸兩張");
+        assertEquals(2, b.getHandSize(), "遺計兩張交給自己");
         assertEquals(List.of("player-c"), askKillTargets(e3),
                 "遺計結算後 resume 輪詢問 c — 跳到 d 或卡住即為 bug");
         assertEquals("player-c", game.getCurrentRound().getActivePlayer().getId());
@@ -99,20 +111,22 @@ public class YiJiAoePollingTest extends PassiveSkillTestBase {
         assertTrue(game.getTopBehavior().isEmpty());
     }
 
-    @DisplayName("南蠻：遺計 GIVE 令尚未被問的 d 獲得一張 → resume 輪詢仍問 c")
+    @DisplayName("南蠻：遺計一張給尚未被問的 d、一張給自己 → resume 輪詢仍問 c")
     @Test
-    public void yiJiGiveInBarbarianInvasion_thenNextAskedIsStillC() {
+    public void yiJiSplitInBarbarianInvasion_thenNextAskedIsStillC() {
         Game game = createGame(General.甘寧, General.郭嘉, General.甘寧, General.甘寧);
         game.getPlayer("player-a").getHand().addCardToHand(new BarbarianInvasion(SS7007));
-        game.setDeck(new Deck(List.of(new Peach(BH3029))));
+        game.setDeck(new Deck(List.of(new Peach(BH3029), new Dismantle(SS3003))));
 
         game.playerPlayCard("player-a", SS7007.getCardId(), "player-a", "active");
         game.playerPlayCard("player-b", "", "player-a", PlayType.SKIP.getPlayType());
-        List<DomainEvent> e3 = game.playerUseSkillEffect("player-b", "遺計", "GIVE", null, "player-d");
+        List<DomainEvent> e3 = acceptAndDistribute(game, "player-b", "player-d", "player-b");
 
-        assertEquals(0, game.getPlayer("player-b").getHandSize(), "GIVE 時郭嘉自己不摸牌");
-        assertEquals(1, game.getPlayer("player-d").getHandSize(), "d 從牌堆獲得一張");
-        assertEquals(List.of("player-c"), askKillTargets(e3), "GIVE 結算後仍照座位順序問 c");
+        assertEquals(List.of(BH3029.getCardId()), game.getPlayer("player-b").getHand().getCards().stream()
+                .map(c -> c.getId()).toList(), "第二張（堆頂第 2 張）給郭嘉自己");
+        assertEquals(List.of(SS3003.getCardId()), game.getPlayer("player-d").getHand().getCards().stream()
+                .map(c -> c.getId()).toList(), "堆頂第 1 張給 d");
+        assertEquals(List.of("player-c"), askKillTargets(e3), "分牌結算後仍照座位順序問 c");
 
         List<DomainEvent> e4 = game.playerPlayCard("player-c", "", "player-a", PlayType.SKIP.getPlayType());
         assertEquals(List.of("player-d"), askKillTargets(e4));
@@ -120,7 +134,7 @@ public class YiJiAoePollingTest extends PassiveSkillTestBase {
         assertTrue(game.getTopBehavior().isEmpty());
     }
 
-    @DisplayName("萬箭：b=郭嘉 skip 受傷 → 遺計 ACCEPT → resume 輪詢問 c 出閃")
+    @DisplayName("萬箭：b=郭嘉 skip 受傷 → 遺計觀看並分牌 → resume 輪詢問 c 出閃")
     @Test
     public void yiJiAcceptInArrowBarrage_thenNextAskedIsC() {
         Game game = createGame(General.甘寧, General.郭嘉, General.甘寧, General.甘寧);
@@ -133,7 +147,7 @@ public class YiJiAoePollingTest extends PassiveSkillTestBase {
         assertTrue(hasSkillAsk(e2, "遺計", "player-b"), "萬箭詢問輪中受傷後應詢問遺計");
         assertTrue(askDodgeTargets(e2).isEmpty(), "遺計詢問中，不應先問下一個 reactor");
 
-        List<DomainEvent> e3 = game.playerUseSkillEffect("player-b", "遺計", "ACCEPT", null, null);
+        List<DomainEvent> e3 = acceptAndDistribute(game, "player-b", "player-b", "player-b");
 
         assertEquals(2, game.getPlayer("player-b").getHandSize());
         assertEquals(List.of("player-c"), askDodgeTargets(e3), "遺計結算後 resume 問 c 出閃");
@@ -144,7 +158,7 @@ public class YiJiAoePollingTest extends PassiveSkillTestBase {
         assertTrue(game.getTopBehavior().isEmpty());
     }
 
-    @DisplayName("南蠻：最後一個 reactor d=郭嘉 → 遺計 ACCEPT → 輪詢乾淨收尾、activePlayer 回出牌者")
+    @DisplayName("南蠻：最後一個 reactor d=郭嘉 → 遺計分牌 → 輪詢乾淨收尾、activePlayer 回出牌者")
     @Test
     public void yiJiOnLastReactor_pollingEndsCleanly() {
         Game game = createGame(General.甘寧, General.甘寧, General.甘寧, General.郭嘉);
@@ -159,9 +173,10 @@ public class YiJiAoePollingTest extends PassiveSkillTestBase {
         assertTrue(hasSkillAsk(e4, "遺計", "player-d"), "最後一個 reactor 受傷也應詢問遺計");
         assertFalse(game.getTopBehavior().isEmpty(), "遺計詢問中，南蠻 behavior 需保留");
 
-        game.playerUseSkillEffect("player-d", "遺計", "ACCEPT", null, null);
+        acceptAndDistribute(game, "player-d", "player-d", "player-a");
 
-        assertEquals(2, game.getPlayer("player-d").getHandSize());
+        assertEquals(1, game.getPlayer("player-d").getHandSize());
+        assertEquals(1, game.getPlayer("player-a").getHandSize(), "分給出牌者的一張");
         assertTrue(game.getTopBehavior().isEmpty(), "遺計結算後輪詢結束、stack 清空");
         assertEquals("player-a", game.getCurrentRound().getActivePlayer().getId(),
                 "輪詢結束 activePlayer 回到出牌者");
@@ -177,7 +192,7 @@ public class YiJiAoePollingTest extends PassiveSkillTestBase {
 
         game.playerPlayCard("player-a", SS7007.getCardId(), "player-a", "active");
         game.playerPlayCard("player-b", "", "player-a", PlayType.SKIP.getPlayType());
-        List<DomainEvent> e3 = game.playerUseSkillEffect("player-b", "遺計", "ACCEPT", null, null);
+        List<DomainEvent> e3 = acceptAndDistribute(game, "player-b", "player-b", "player-b");
         assertEquals(List.of("player-c"), askKillTargets(e3), "b 的遺計收鏈後問 c");
 
         List<DomainEvent> e4 = game.playerPlayCard("player-c", "", "player-a", PlayType.SKIP.getPlayType());

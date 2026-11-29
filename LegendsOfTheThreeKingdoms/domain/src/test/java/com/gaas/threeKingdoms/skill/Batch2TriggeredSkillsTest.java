@@ -206,32 +206,44 @@ public class Batch2TriggeredSkillsTest extends PassiveSkillTestBase {
 
     // ===== 遺計 =====
 
-    @DisplayName("郭嘉受傷 → 遺計 ACCEPT 摸兩張")
+    @DisplayName("郭嘉受傷 → 遺計 ACCEPT 觀看堆頂兩張 → DISTRIBUTE 全部交給自己")
     @Test
-    public void yiJiAcceptDrawsTwo() {
+    public void yiJiAcceptThenDistributeToSelf() {
         Game game = createGame(General.劉備, General.郭嘉, General.孫權, General.孫權);
         game.getPlayer("player-a").getHand().addCardToHand(new Kill(BS8008));
+        game.setDeck(new com.gaas.threeKingdoms.handcard.Deck(List.of(new Peach(BH3029), new Dodge(BH2028))));
 
         List<DomainEvent> events = killAndSkip(game, "player-a", "player-b");
         assertTrue(events.stream().anyMatch(e -> e instanceof AskSkillEffectEvent
                 && ((AskSkillEffectEvent) e).getSkillName().equals("遺計")));
 
-        game.playerUseSkillEffect("player-b", "遺計", "ACCEPT", null, null);
+        List<DomainEvent> peek = game.playerUseSkillEffect("player-b", "遺計", "ACCEPT", null, null);
+        AskSkillEffectEvent distributeAsk = peek.stream().filter(e -> e instanceof AskSkillEffectEvent)
+                .map(e -> (AskSkillEffectEvent) e).findFirst().orElseThrow();
+        assertEquals(List.of(BH2028.getCardId(), BH3029.getCardId()), distributeAsk.getDataCardIds());
+        assertEquals(0, game.getPlayer("player-b").getHandSize(), "第 1 段只觀看，尚未拿牌");
+
+        game.playerUseSkillEffect("player-b", "遺計", "DISTRIBUTE",
+                List.of(BH2028.getCardId(), BH3029.getCardId()), null, List.of("player-b", "player-b"));
 
         assertEquals(2, game.getPlayer("player-b").getHandSize());
+        assertTrue(game.isTopBehaviorEmpty());
     }
 
-    @DisplayName("郭嘉受傷 → 遺計 GIVE 令另一角色獲得一張")
+    @DisplayName("郭嘉受傷 → 遺計兩張都交給另一角色")
     @Test
-    public void yiJiGiveLetsAnotherPlayerDraw() {
+    public void yiJiDistributeBothToAnotherPlayer() {
         Game game = createGame(General.劉備, General.郭嘉, General.孫權, General.孫權);
         game.getPlayer("player-a").getHand().addCardToHand(new Kill(BS8008));
+        game.setDeck(new com.gaas.threeKingdoms.handcard.Deck(List.of(new Peach(BH3029), new Dodge(BH2028))));
 
         killAndSkip(game, "player-a", "player-b");
-        game.playerUseSkillEffect("player-b", "遺計", "GIVE", null, "player-c");
+        game.playerUseSkillEffect("player-b", "遺計", "ACCEPT", null, null);
+        game.playerUseSkillEffect("player-b", "遺計", "DISTRIBUTE",
+                List.of(BH3029.getCardId(), BH2028.getCardId()), "player-c");
 
         assertEquals(0, game.getPlayer("player-b").getHandSize());
-        assertEquals(1, game.getPlayer("player-c").getHandSize());
+        assertEquals(2, game.getPlayer("player-c").getHandSize());
     }
 
     // ===== 剛烈 =====

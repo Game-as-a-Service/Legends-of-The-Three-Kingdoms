@@ -393,6 +393,15 @@ public class Game {
         return Math.max(0, 2 + SkillEngine.drawPhaseDelta(this, player));
     }
 
+    /**
+     * 觀看牌堆頂 n 張（不移除；遺計用）。牌堆不足 n 張時先把棄牌堆洗回（同摸牌），
+     * 洗回後仍不足則回傳現有張數。
+     */
+    public List<HandCard> peekDeckTop(int n) {
+        refreshDeckWhenCardsNumLessThen(n);
+        return deck.peekTop(n);
+    }
+
     private void refreshDeckWhenCardsNumLessThen(int requiredCardNumber) {
         if (isDeckLessThanCardNum(requiredCardNumber)) deck.add(graveyard.getGraveYardCards());
     }
@@ -1232,8 +1241,9 @@ public class Game {
     }
 
     /**
-     * @param targetPlayerIds 選填：與 cardIds 逐張對應的接收者（目前僅出牌階段主動技使用，如仁德一次分給多人）；
-     *                        其他技能帶了會被拒絕
+     * @param targetPlayerIds 選填：與 cardIds 逐張對應的接收者（出牌階段主動技如仁德一次分給多人；
+     *                        WaitingSkillEffect 詢問交給 ChoiceResolvableSkill 決定，如遺計分牌）；
+     *                        其他分支帶了會被拒絕
      */
     public List<DomainEvent> playerUseSkillEffect(String playerId, String skillName, String choice,
                                                   List<String> cardIds, String targetPlayerId,
@@ -1248,8 +1258,11 @@ public class Game {
             }
             return activatePhaseSkill(playerId, skillName, choice, cardIds, targetPlayerId, targetPlayerIds);
         }
-        rejectPerCardTargets(hasPerCardTargets, skillName);
         Behavior behavior = topBehavior.peek();
+        if (!(behavior instanceof com.gaas.threeKingdoms.behavior.behavior.WaitingSkillEffectBehavior)) {
+            // 逐張接收者只開放給出牌階段主動技與 ChoiceResolvableSkill（遺計分牌）；其餘回應分支一律拒絕
+            rejectPerCardTargets(hasPerCardTargets, skillName);
+        }
         if (behavior instanceof com.gaas.threeKingdoms.behavior.behavior.WaitingJiJiangResponseBehavior jiJiang) {
             List<DomainEvent> events = jiJiang.resolveChoice(playerId, choice, cardIds);
             removeCompletedBehaviors();
@@ -1280,7 +1293,7 @@ public class Game {
             throw new IllegalStateException(String.format(
                     "Waiting skill is %s, not %s", waiting.getSkillName(), skillName));
         }
-        List<DomainEvent> events = waiting.resolveChoice(playerId, choice, cardIds, targetPlayerId);
+        List<DomainEvent> events = waiting.resolveChoice(playerId, choice, cardIds, targetPlayerId, targetPlayerIds);
         removeCompletedBehaviors();
         return events;
     }

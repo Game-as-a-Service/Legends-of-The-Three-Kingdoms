@@ -322,7 +322,7 @@ public class SkillEffectTest extends AbstractBaseIntegrationTest {
         Player playerD = createPlayer("player-d", 4, General.孫權, HealthStatus.ALIVE, Role.MINISTER);
         Game game = initGame(gameId, Arrays.asList(playerA, playerB, playerC, playerD), playerA);
         Deck deck = new Deck();
-        deck.add(List.of(new Peach(BH4030), new Kill(BS8008), new Peach(BH3029))); // 遺計摸牌用
+        deck.add(List.of(new Peach(BH4030), new Kill(BS8008), new Peach(BH3029))); // 遺計觀看堆頂 BH3029、BS8008
         game.setDeck(deck);
         repository.save(game);
 
@@ -337,7 +337,7 @@ public class SkillEffectTest extends AbstractBaseIntegrationTest {
         assertEquals(2, paused.getTopBehavior().size(), "南蠻 behavior + 遺計 waiting");
         assertEquals(3, paused.getPlayer("player-b").getHP());
 
-        // B ACCEPT 遺計 → 摸兩張 → 詢問收鏈 → resume 輪詢問 C
+        // B ACCEPT 遺計 → 觀看堆頂兩張，還在等分牌：輪詢不可 resume
         mockMvc.perform(post("/api/games/" + gameId + "/player:useSkillEffect")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -347,8 +347,18 @@ public class SkillEffectTest extends AbstractBaseIntegrationTest {
                                 }"""))
                 .andExpect(status().isOk());
 
+        Game peeking = repository.findById(gameId).orElseThrow();
+        assertEquals("player-b", peeking.getCurrentRound().getActivePlayer().getId(), "分牌前不 resume");
+        assertEquals(2, peeking.getTopBehavior().size(), "南蠻 behavior + 遺計分牌 waiting");
+        assertEquals(3, peeking.getDeck().size(), "只觀看，牌仍在牌堆");
+
+        // B DISTRIBUTE 兩張都給自己 → 詢問收鏈 → resume 輪詢問 C
+        mockMvcUtil.useSkillEffectWithTargets(gameId, "player-b", "遺計", "DISTRIBUTE",
+                        List.of("BH3029", "BS8008"), List.of("player-b", "player-b"))
+                .andExpect(status().isOk());
+
         Game resumed = repository.findById(gameId).orElseThrow();
-        assertEquals(2, resumed.getPlayer("player-b").getHandSize(), "遺計摸兩張");
+        assertEquals(2, resumed.getPlayer("player-b").getHandSize(), "遺計兩張交給自己");
         assertEquals("player-c", resumed.getCurrentRound().getActivePlayer().getId(),
                 "遺計結算後 resume 輪詢問 C — 跳人或卡住即為 bug");
         assertEquals(1, resumed.getTopBehavior().size(), "遺計 waiting 已收掉，南蠻 behavior 續存");
@@ -368,9 +378,9 @@ public class SkillEffectTest extends AbstractBaseIntegrationTest {
     }
 
     @Test
-    public void testYiJiGiveInArrowBarragePollingAcrossRequests() throws Exception {
-        // Given：A 出萬箭，B（郭嘉）無閃 skip 受傷 → 遺計 GIVE 指定尚未被問的 D 獲得一張
-        // （驗證 targetPlayerId 經 HTTP 傳遞 + 結算後仍照座位順序 resume 問 C）
+    public void testYiJiDistributeInArrowBarragePollingAcrossRequests() throws Exception {
+        // Given：A 出萬箭，B（郭嘉）無閃 skip 受傷 → 遺計把兩張都交給尚未被問的 D
+        // （驗證 targetPlayerIds 經 HTTP 傳遞 + 結算後仍照座位順序 resume 問 C）
         Player playerA = createPlayer("player-a", 4, General.劉備, HealthStatus.ALIVE, Role.MONARCH,
                 new com.gaas.threeKingdoms.handcard.scrollcard.ArrowBarrage(SHA040));
         Player playerB = createPlayer("player-b", 4, General.郭嘉, HealthStatus.ALIVE, Role.MINISTER);
@@ -396,16 +406,18 @@ public class SkillEffectTest extends AbstractBaseIntegrationTest {
                         .content("""
                                 { "playerId": "player-b",
                                   "skillName": "遺計",
-                                  "choice": "GIVE",
-                                  "targetPlayerId": "player-d"
+                                  "choice": "ACCEPT"
                                 }"""))
+                .andExpect(status().isOk());
+        mockMvcUtil.useSkillEffectWithTargets(gameId, "player-b", "遺計", "DISTRIBUTE",
+                        List.of("BH3029", "BH4030"), List.of("player-d", "player-d"))
                 .andExpect(status().isOk());
 
         Game resumed = repository.findById(gameId).orElseThrow();
-        assertEquals(0, resumed.getPlayer("player-b").getHandSize(), "GIVE 時郭嘉自己不摸牌");
-        assertEquals(1, resumed.getPlayer("player-d").getHandSize(), "D 從牌堆獲得一張");
+        assertEquals(0, resumed.getPlayer("player-b").getHandSize(), "兩張都給 D，郭嘉自己沒拿");
+        assertEquals(2, resumed.getPlayer("player-d").getHandSize(), "D 獲得兩張");
         assertEquals("player-c", resumed.getCurrentRound().getActivePlayer().getId(),
-                "GIVE 結算後 resume 輪詢問 C");
+                "分牌結算後 resume 輪詢問 C");
 
         mockMvcUtil.playCard(gameId, "player-c", "player-a", "", "skip")
                 .andExpect(status().isOk());
