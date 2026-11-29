@@ -111,7 +111,7 @@ public class Batch3ActiveSkillsTest extends PassiveSkillTestBase {
 
     // ===== 結姻 =====
 
-    @DisplayName("孫尚香結姻：棄 2 手牌，自己與傷最重者各回 1")
+    @DisplayName("孫尚香結姻（不帶目標的舊版前端 fallback）：棄 2 手牌，自己與傷最重的受傷男性各回 1；更多情境見 JieYinSkillTest")
     @Test
     public void jieYinHealsSelfAndMostWounded() {
         Game game = createGame(General.孫尚香, General.劉備, General.劉備, General.劉備);
