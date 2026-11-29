@@ -53,13 +53,14 @@ public class ZhiHengSkill implements ActivePhaseSkill {
             }
         }
         List<DomainEvent> events = new ArrayList<>();
-        events.add(new SkillEffectEvent(SKILL_NAME, self.getId(), true, cardIds, null));
+        events.add(new SkillEffectEvent(SKILL_NAME, self.getId(), true, cardIds, null,
+                String.format("%s 發動制衡，棄 %d 張、摸 %d 張", self.getGeneralName(), cardIds.size(), cardIds.size())));
         events.add(game.drawCardToPlayer(self, false, cardIds.size()));
         // 梟姬：棄到裝備區的牌也算失去裝備 → 制衡摸完再額外摸 2N。
         // 目前沒有武將同時擁有制衡（孫權）與梟姬（孫尚香），此處屬 hook 一致性，
         // 避免日後有第三個武將／換將機制時漏掉；見 XiaoJiSkill javadoc。
         events.addAll(SkillEngine.afterLoseEquipment(game, self, lostEquipmentCount));
-        events.add(game.getGameStatusEvent(self.getId() + " 發動制衡，棄 " + cardIds.size() + " 摸 " + cardIds.size()));
+        events.add(game.getGameStatusEvent(String.format("%s 發動制衡，棄 %d 張、摸 %d 張", self.getGeneralName(), cardIds.size(), cardIds.size())));
         return events;
     }
 }

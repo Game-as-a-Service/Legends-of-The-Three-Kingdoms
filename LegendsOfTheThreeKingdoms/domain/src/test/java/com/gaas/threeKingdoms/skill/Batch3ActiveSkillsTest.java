@@ -34,10 +34,13 @@ public class Batch3ActiveSkillsTest extends PassiveSkillTestBase {
         a.getHand().addCardToHand(new Kill(BS8008));
         a.getEquipment().setWeapon(new QilinBowCard(EH5031));
 
-        game.playerUseSkillEffect("player-a", "制衡", "ACCEPT",
+        List<DomainEvent> events = game.playerUseSkillEffect("player-a", "制衡", "ACCEPT",
                 List.of(BS8008.getCardId(), EH5031.getCardId()), null);
 
         assertEquals(2, a.getHandSize(), "棄 2 摸 2");
+        // 訊息用武將名（原本是「制衡：player-a 發動」）
+        assertTrue(events.stream().anyMatch(e -> e instanceof com.gaas.threeKingdoms.events.SkillEffectEvent se
+                && "孫權 發動制衡，棄 2 張、摸 2 張".equals(se.getMessage())), events.toString());
         assertFalse(a.getEquipment().hasAnyEquipment());
         assertTrue(game.getGraveyard().contains(BS8008.getCardId()));
     }
