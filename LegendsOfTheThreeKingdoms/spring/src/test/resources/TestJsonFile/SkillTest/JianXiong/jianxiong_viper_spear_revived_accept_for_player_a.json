@@ -63,7 +63,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "player-b 發動奸雄",
+  "message" : "曹操 發動奸雄",
   "gameId" : "my-id",
   "playerId" : "player-a"
 }

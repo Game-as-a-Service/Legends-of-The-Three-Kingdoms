@@ -191,7 +191,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "玩家 player-d 需要棄 4 張牌",
+  "message" : "玩家 劉備 需要棄 4 張牌",
   "gameId" : "my-id",
   "playerId" : "player-c"
 }

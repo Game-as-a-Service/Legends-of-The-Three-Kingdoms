@@ -65,7 +65,7 @@ public class JiJiangSkill implements BeforeAskKillSkill, ActivePhaseSkill {
         game.updateTopBehavior(waiting);
         Player first = shuHelpers.get(0);
         game.getCurrentRound().setActivePlayer(first);
-        return Optional.of(List.of(new AskSkillEffectEvent(SKILL_NAME, first.getId(), List.of(), asked.getId())));
+        return Optional.of(List.of(new AskSkillEffectEvent(SKILL_NAME, first, List.of(), asked.getId())));
     }
 
     /** 出牌階段主動發動：劉備「使用」一張殺，由蜀將代出。 */
@@ -145,8 +145,8 @@ public class JiJiangSkill implements BeforeAskKillSkill, ActivePhaseSkill {
         Player first = shuHelpers.get(0);
         game.getCurrentRound().setActivePlayer(first);
         List<DomainEvent> events = new ArrayList<>();
-        events.add(new AskSkillEffectEvent(SKILL_NAME, first.getId(), List.of(), liuBei.getId()));
-        events.add(game.getGameStatusEvent(liuBei.getId() + " 發動激將，詢問蜀勢力是否代出殺"));
+        events.add(new AskSkillEffectEvent(SKILL_NAME, first, List.of(), liuBei.getId()));
+        events.add(game.getGameStatusEvent(liuBei.getGeneralName() + " 發動激將，詢問蜀勢力是否代出殺"));
         return events;
     }
 

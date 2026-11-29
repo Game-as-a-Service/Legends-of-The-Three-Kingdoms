@@ -128,7 +128,7 @@ public class WaitingHuJiaResponseBehavior extends Behavior {
             Player nextWeiPlayer = game.getPlayer(nextWei);
             game.getCurrentRound().setActivePlayer(nextWeiPlayer);
             events.add(new AskHuJiaEffectEvent(nextWei, caoCaoPlayerId, dodgeCardIdsInHand(nextWeiPlayer)));
-            events.add(game.getGameStatusEvent(weiPlayerId + " 拒絕護駕，詢問下一位魏勢力"));
+            events.add(game.getGameStatusEvent(game.getPlayer(weiPlayerId).getGeneralName() + " 拒絕護駕，詢問下一位魏勢力"));
             return events;
         }
 
@@ -136,7 +136,7 @@ public class WaitingHuJiaResponseBehavior extends Behavior {
         isOneRound = true;
         Player caoCao = game.getPlayer(caoCaoPlayerId);
         game.getCurrentRound().setActivePlayer(caoCao);
-        events.add(new AskDodgeEvent(caoCaoPlayerId));
+        events.add(new AskDodgeEvent(game.getPlayer(caoCaoPlayerId)));
         events.add(game.getGameStatusEvent("護駕全部拒絕，回到主公出閃"));
         return events;
     }

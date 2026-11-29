@@ -268,8 +268,8 @@ public class PlayCardPresenter implements PlayCardUseCase.PlayCardPresenter<List
 
     @Data
     public static class AskKillViewModel extends ViewModel<AskKillDataViewModel> {
-        public AskKillViewModel(AskKillDataViewModel data) {
-            super("AskKillEvent", data, String.format("請問 %s 要否要出殺", data.getPlayerId()));
+        public AskKillViewModel(AskKillDataViewModel data, String message) {
+            super("AskKillEvent", data, message);
         }
     }
 
@@ -282,8 +282,8 @@ public class PlayCardPresenter implements PlayCardUseCase.PlayCardPresenter<List
 
     @Data
     public static class AskDodgeViewModel extends ViewModel<AskDodgeDataViewModel> {
-        public AskDodgeViewModel(AskDodgeDataViewModel data) {
-            super("AskDodgeEvent", data, String.format("請問 %s 要否要出閃", data.getPlayerId()));
+        public AskDodgeViewModel(AskDodgeDataViewModel data, String message) {
+            super("AskDodgeEvent", data, message);
         }
     }
 

@@ -88,7 +88,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "玩家 player-c 抽了 2 張牌",
+  "message" : "玩家 劉備 抽了 2 張牌",
   "gameId" : "my-id",
   "playerId" : "player-d"
 }

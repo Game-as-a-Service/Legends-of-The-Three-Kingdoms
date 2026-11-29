@@ -14,7 +14,7 @@
       "borrowedPlayerId" : "player-b",
       "attackTargetPlayerId" : "player-c"
     },
-    "message" : "要求 player-b 對 player-c 出殺"
+    "message" : "要求 張飛 對 關羽 出殺"
   } ],
   "data" : {
     "seats" : [ {
@@ -71,7 +71,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "要求 player-b 出殺",
+  "message" : "要求 張飛 出殺",
   "gameId" : "my-id",
   "playerId" : "player-d"
 }

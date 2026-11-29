@@ -12,7 +12,7 @@
     "data" : {
       "playerId" : "player-c"
     },
-    "message" : "請問 player-c 要否要出殺"
+    "message" : "請問 甘寧 要否要出殺"
   } ],
   "data" : {
     "seats" : [ {
@@ -69,7 +69,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "player-b用丈八蛇矛出殺",
+  "message" : "甘寧用丈八蛇矛出殺",
   "gameId" : "my-id",
   "playerId" : "player-a"
 }

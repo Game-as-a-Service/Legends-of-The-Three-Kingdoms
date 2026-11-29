@@ -79,11 +79,11 @@ public class LuoYiSkill implements DrawPhaseDeltaSkill, DamageBoostSkill, Choice
 
         if ("ACCEPT".equals(choice)) {
             game.getCurrentRound().getUsedOncePerTurnSkills().add(SKILL_NAME);
-            events.add(new SkillEffectEvent(SKILL_NAME, xuChu.getId(), true, List.of(), null));
+            events.add(new SkillEffectEvent(SKILL_NAME, xuChu, true, List.of(), null));
             events.add(game.getGameStatusEvent(
-                    xuChu.getId() + " 發動裸衣：少摸一張，本回合殺與決鬥傷害 +1"));
+                    xuChu.getGeneralName() + " 發動裸衣：少摸一張，本回合殺與決鬥傷害 +1"));
         } else if ("SKIP".equals(choice)) {
-            events.add(new SkillEffectEvent(SKILL_NAME, xuChu.getId(), false, List.of(), null));
+            events.add(new SkillEffectEvent(SKILL_NAME, xuChu, false, List.of(), null));
             events.add(game.getGameStatusEvent("放棄裸衣"));
         } else {
             throw new IllegalArgumentException("Invalid LuoYi choice: " + choice);

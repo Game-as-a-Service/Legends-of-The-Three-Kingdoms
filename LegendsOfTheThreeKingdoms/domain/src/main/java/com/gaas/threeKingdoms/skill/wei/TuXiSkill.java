@@ -52,7 +52,7 @@ public class TuXiSkill implements ChoiceResolvableSkill {
         if ("SKIP".equals(choice)) {
             popWaiting(game, waiting);
             List<DomainEvent> events = new ArrayList<>();
-            events.add(new SkillEffectEvent(SKILL_NAME, zhangLiao.getId(), false, List.of(), null,
+            events.add(new SkillEffectEvent(SKILL_NAME, zhangLiao, false, List.of(), null,
                     String.format("突襲：%s 不發動，照常摸牌", zhangLiao.getGeneralName())));
             game.getCurrentRound().setActivePlayer(zhangLiao);
             events.addAll(game.proceedDrawPhase(zhangLiao, contentmentSuccess));
@@ -96,7 +96,7 @@ public class TuXiSkill implements ChoiceResolvableSkill {
         String message = String.format("突襲：%s 放棄摸牌，獲得 %s 各一張手牌", zhangLiao.getGeneralName(),
                 targets.stream().map(Player::getGeneralName).collect(Collectors.joining("、")));
         List<DomainEvent> events = new ArrayList<>();
-        events.add(new SkillEffectEvent(SKILL_NAME, zhangLiao.getId(), true, takenCardIds,
+        events.add(new SkillEffectEvent(SKILL_NAME, zhangLiao, true, takenCardIds,
                 String.join(",", targetIds), message));
         // 連營：被突襲拿走最後一張手牌 → 摸牌（依張遼選的目標順序結算）
         for (Player target : targets) {

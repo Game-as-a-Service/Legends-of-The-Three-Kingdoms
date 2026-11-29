@@ -78,7 +78,7 @@ public class FanKuiSkill implements OnDamagedSkill, ChoiceResolvableSkill {
         game.getCurrentRound().setActivePlayer(damaged);
 
         // 展示可取的裝備（只列實際存在的裝備 id；手牌隱藏不展示內容）
-        return List.of(new AskSkillEffectEvent(SKILL_NAME, damaged.getId(),
+        return List.of(new AskSkillEffectEvent(SKILL_NAME, damaged,
                 equipmentIds(attacker), attacker.getId()));
     }
 
@@ -116,7 +116,7 @@ public class FanKuiSkill implements OnDamagedSkill, ChoiceResolvableSkill {
             } else {
                 throw new IllegalStateException("attacker has no card to take");
             }
-            events.add(new SkillEffectEvent(SKILL_NAME, simaYi.getId(), true,
+            events.add(new SkillEffectEvent(SKILL_NAME, simaYi, true,
                     List.of(takenCardId), attackerId));
             if (tookEquipment) {
                 // 梟姬：被取走的是裝備區的牌 → 失去者（傷害來源）摸牌；取手牌不算失去裝備
@@ -125,9 +125,9 @@ public class FanKuiSkill implements OnDamagedSkill, ChoiceResolvableSkill {
                 // 連營：被取走最後一張手牌 → 失去者（傷害來源）摸牌
                 events.addAll(SkillEngine.afterLoseHandCard(game, attacker));
             }
-            events.add(game.getGameStatusEvent(simaYi.getId() + " 發動反饋"));
+            events.add(game.getGameStatusEvent(simaYi.getGeneralName() + " 發動反饋"));
         } else if ("SKIP".equals(choice)) {
-            events.add(new SkillEffectEvent(SKILL_NAME, simaYi.getId(), false, List.of(), attackerId));
+            events.add(new SkillEffectEvent(SKILL_NAME, simaYi, false, List.of(), attackerId));
             events.add(game.getGameStatusEvent("放棄反饋"));
         } else {
             throw new IllegalArgumentException("Invalid FanKui choice: " + choice);

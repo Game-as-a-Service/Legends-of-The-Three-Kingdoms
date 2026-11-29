@@ -1,5 +1,6 @@
 package com.gaas.threeKingdoms.events;
 
+import com.gaas.threeKingdoms.player.Player;
 import lombok.Getter;
 
 import java.util.List;
@@ -31,9 +32,28 @@ public class AskSkillEffectEvent extends DomainEvent {
      */
     private final List<String> options;
 
+    /** 「是否發動」型詢問，預設訊息「技能：詢問 武將名 是否發動」。 */
+    public AskSkillEffectEvent(String skillName, Player player, List<String> dataCardIds, String dataPlayerId) {
+        this(skillName, player.getId(), dataCardIds, dataPlayerId, ACCEPT_OR_SKIP,
+                defaultMessage(skillName, player.getGeneralName()));
+    }
+
+    /**
+     * 只有 playerId 時的舊版：訊息會寫成 id。請改用 {@link #AskSkillEffectEvent(String, Player, List, String)}；
+     * 保留給尚未改寫的技能。
+     */
+    @Deprecated
     public AskSkillEffectEvent(String skillName, String playerId, List<String> dataCardIds, String dataPlayerId) {
-        this(skillName, playerId, dataCardIds, dataPlayerId, ACCEPT_OR_SKIP,
-                String.format("%s：詢問 %s 是否發動", skillName, playerId));
+        this(skillName, playerId, dataCardIds, dataPlayerId, ACCEPT_OR_SKIP, defaultMessage(skillName, playerId));
+    }
+
+    private static String defaultMessage(String skillName, String who) {
+        return String.format("%s：詢問 %s 是否發動", skillName, who);
+    }
+
+    public AskSkillEffectEvent(String skillName, Player player, List<String> dataCardIds, String dataPlayerId,
+                               List<String> options, String message) {
+        this(skillName, player.getId(), dataCardIds, dataPlayerId, options, message);
     }
 
     public AskSkillEffectEvent(String skillName, String playerId, List<String> dataCardIds, String dataPlayerId,

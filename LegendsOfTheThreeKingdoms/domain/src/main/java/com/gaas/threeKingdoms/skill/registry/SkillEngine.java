@@ -70,7 +70,7 @@ public final class SkillEngine {
         if (intercepted.isPresent()) {
             return new java.util.ArrayList<>(intercepted.get());
         }
-        return new java.util.ArrayList<>(List.of(new com.gaas.threeKingdoms.events.AskDodgeEvent(target.getId())));
+        return new java.util.ArrayList<>(List.of(new com.gaas.threeKingdoms.events.AskDodgeEvent(target)));
     }
 
     // ===== Batch 1 被動/鎖定技 helper =====
@@ -151,8 +151,8 @@ public final class SkillEngine {
         return List.of(
                 new com.gaas.threeKingdoms.events.AskSkillEffectEvent(
                         com.gaas.threeKingdoms.skill.wei.LuoYiSkill.SKILL_NAME,
-                        roundPlayer.getId(), List.of(), null),
-                game.getGameStatusEvent("裸衣：詢問 " + roundPlayer.getId() + " 是否發動"));
+                        roundPlayer, List.of(), null),
+                game.getGameStatusEvent("裸衣：詢問 " + roundPlayer.getGeneralName() + " 是否發動"));
     }
 
     /**
@@ -181,7 +181,7 @@ public final class SkillEngine {
                 roundPlayer.getGeneralName());
         return List.of(
                 new com.gaas.threeKingdoms.events.AskSkillEffectEvent(
-                        com.gaas.threeKingdoms.skill.wei.TuXiSkill.SKILL_NAME, roundPlayer.getId(),
+                        com.gaas.threeKingdoms.skill.wei.TuXiSkill.SKILL_NAME, roundPlayer,
                         List.of(), null, com.gaas.threeKingdoms.events.AskSkillEffectEvent.ACCEPT_OR_SKIP, message),
                 game.getGameStatusEvent(message));
     }
@@ -373,8 +373,8 @@ public final class SkillEngine {
         return List.of(
                 new com.gaas.threeKingdoms.events.AskSkillEffectEvent(
                         com.gaas.threeKingdoms.skill.wei.LuoShenSkill.SKILL_NAME,
-                        roundPlayer.getId(), List.of(), null),
-                game.getGameStatusEvent("洛神：詢問 " + roundPlayer.getId() + " 是否發動"));
+                        roundPlayer, List.of(), null),
+                game.getGameStatusEvent("洛神：詢問 " + roundPlayer.getGeneralName() + " 是否發動"));
     }
 
     /** 洛神判定 loop 本體（鬼才 resume 後續判亦由此進入）；每張判定牌抽出後先過鬼才暫停點。 */
@@ -407,7 +407,7 @@ public final class SkillEngine {
                 : String.format("洛神判定：%s → 紅色，停止", judgementDesc);
         events.add(new com.gaas.threeKingdoms.events.SkillEffectEvent(
                 com.gaas.threeKingdoms.skill.wei.LuoShenSkill.SKILL_NAME,
-                roundPlayer.getId(), black, List.of(judgement.getId()), null, message));
+                roundPlayer, black, List.of(judgement.getId()), null, message));
         if (black) {
             game.getGraveyard().removeCard(judgement.getId())
                     .ifPresent(card -> roundPlayer.getHand().addCardToHand(card));
@@ -442,7 +442,7 @@ public final class SkillEngine {
                 : String.format("鐵騎判定：%s → 黑色，未生效，照常問閃", judgementDesc);
         events.add(new com.gaas.threeKingdoms.events.SkillEffectEvent(
                 com.gaas.threeKingdoms.skill.shu.TieQiSkill.SKILL_NAME,
-                attacker.getId(), success, List.of(judgement.getId()), target.getId(), message));
+                attacker, success, List.of(judgement.getId()), target.getId(), message));
         events.addAll(afterJudgement(game, attacker, judgement));
         return events;
     }

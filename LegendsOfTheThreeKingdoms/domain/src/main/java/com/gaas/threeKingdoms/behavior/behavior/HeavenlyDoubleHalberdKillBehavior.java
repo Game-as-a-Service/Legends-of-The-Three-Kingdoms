@@ -89,7 +89,7 @@ public class HeavenlyDoubleHalberdKillBehavior extends NormalActiveKillBehavior 
                 advanceToNextTarget();
                 askCurrentTargetDodgeOrEquipmentEffect(events);
             }
-            events.add(game.getGameStatusEvent(playerId + " 出閃"));
+            events.add(game.getGameStatusEvent(game.getPlayer(playerId).getGeneralName() + " 出閃"));
             return events;
         } else {
             // 非閃且非可轉化牌（傾國/龍膽已在 Game.playerPlayCard 攔截）— 明確報錯，
@@ -281,7 +281,7 @@ public class HeavenlyDoubleHalberdKillBehavior extends NormalActiveKillBehavior 
             if (intercepted.isPresent()) {
                 events.addAll(intercepted.get());
             } else {
-                events.add(new AskDodgeEvent(targetPlayer.getId()));
+                events.add(new AskDodgeEvent(targetPlayer));
             }
         }
     }
@@ -332,7 +332,7 @@ public class HeavenlyDoubleHalberdKillBehavior extends NormalActiveKillBehavior 
             advanceToNextTarget();
             askCurrentTargetDodgeOrEquipmentEffect(events);
         }
-        events.add(game.getGameStatusEvent(dodgedPlayerId + " 出閃"));
+        events.add(game.getGameStatusEvent(game.getPlayer(dodgedPlayerId).getGeneralName() + " 出閃"));
         return events;
     }
 }

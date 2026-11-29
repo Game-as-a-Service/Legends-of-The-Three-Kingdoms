@@ -75,7 +75,7 @@ public class WaitingJianXiongResponseBehavior extends Behavior {
                 behaviorPlayer.getHand().addCardToHand(taken.get());
             }
             events.add(new JianXiongEffectEvent(behaviorPlayer.getId(), sourceCardIds, true));
-            events.add(game.getGameStatusEvent(behaviorPlayer.getId() + " 發動奸雄"));
+            events.add(game.getGameStatusEvent(behaviorPlayer.getGeneralName() + " 發動奸雄"));
         } else if (choice == AskJianXiongEffectEvent.Choice.SKIP) {
             events.add(new JianXiongEffectEvent(behaviorPlayer.getId(), sourceCardIds, false));
             events.add(game.getGameStatusEvent("放棄奸雄"));

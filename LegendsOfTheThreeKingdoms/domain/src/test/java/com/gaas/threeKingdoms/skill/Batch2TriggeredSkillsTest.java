@@ -271,7 +271,7 @@ public class Batch2TriggeredSkillsTest extends PassiveSkillTestBase {
 
         List<DomainEvent> damageEvents = game.playerUseSkillEffect("player-a", "剛烈", "DAMAGE", null, null);
         assertEquals(3, a.getHP(), "來源選擇受 1 點傷害");
-        assertEquals("player-a 受剛烈 1 點傷害（4→3）", damageEvents.stream()
+        assertEquals("劉備 受剛烈 1 點傷害（4→3）", damageEvents.stream()
                 .filter(e -> e instanceof SkillEffectEvent se && se.getSkillName().equals("剛烈"))
                 .findFirst().orElseThrow().getMessage());
     }

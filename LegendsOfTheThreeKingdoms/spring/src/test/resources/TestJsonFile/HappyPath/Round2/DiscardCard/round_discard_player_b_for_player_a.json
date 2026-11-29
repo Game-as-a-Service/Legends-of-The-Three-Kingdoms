@@ -5,7 +5,7 @@
       "cardIds" : [ "BD6084", "BCJ076" ],
       "discardPlayerId" : "player-b"
     },
-    "message" : "玩家 player-b 棄牌"
+    "message" : "玩家 趙雲 棄牌"
   }, {
     "event" : "RoundEndEvent",
     "data" : "",
@@ -23,7 +23,7 @@
       "dataPlayerId" : null,
       "options" : [ "ARRANGE", "SKIP" ]
     },
-    "message" : "觀星：player-c 回合開始，觀看牌堆頂 4 張並排列（ARRANGE）或不發動（SKIP）"
+    "message" : "觀星：諸葛亮 回合開始，觀看牌堆頂 4 張並排列（ARRANGE）或不發動（SKIP）"
   } ],
   "data" : {
     "seats" : [ {
@@ -80,7 +80,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "觀星：player-c 回合開始，觀看牌堆頂 4 張並排列（ARRANGE）或不發動（SKIP）",
+  "message" : "觀星：諸葛亮 回合開始，觀看牌堆頂 4 張並排列（ARRANGE）或不發動（SKIP）",
   "gameId" : "my-id",
   "playerId" : "player-a"
 }

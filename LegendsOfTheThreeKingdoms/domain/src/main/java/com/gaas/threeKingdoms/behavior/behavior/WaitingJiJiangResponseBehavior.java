@@ -106,7 +106,7 @@ public class WaitingJiJiangResponseBehavior extends Behavior {
 
         Behavior parent = game.peekTopBehavior();
         List<DomainEvent> events = new ArrayList<>();
-        events.add(new SkillEffectEvent("激將", shuPlayerId, true, List.of(killCardId), liuBeiPlayerId));
+        events.add(new SkillEffectEvent("激將", shu, true, List.of(killCardId), liuBeiPlayerId));
         // 視為劉備打出殺 — 走南蠻/決鬥既有的 virtual kill response 通道（事件為該殺的 PlayCardEvent，出牌者記為劉備）
         events.addAll(parent.acceptVirtualKillResponse(liuBeiPlayerId, null, new VirtualKill(), List.of(killCardId),
                 com.gaas.threeKingdoms.behavior.VirtualKillResponseSource.JI_JIANG));
@@ -136,7 +136,7 @@ public class WaitingJiJiangResponseBehavior extends Behavior {
         game.getCurrentRound().setActivePlayer(liuBei);
 
         List<DomainEvent> events = new ArrayList<>();
-        events.add(new SkillEffectEvent("激將", shu.getId(), true, List.of(killCard.getId()), liuBeiPlayerId));
+        events.add(new SkillEffectEvent("激將", shu, true, List.of(killCard.getId()), liuBeiPlayerId));
         if (mode == Mode.ACTIVE_KILL) {
             // 計入劉備本回合出殺次數（次數已於發動時驗證；連弩 / 咆哮不限次）
             game.getCurrentRound().isPlayedValidCard(killCard.getId());
@@ -154,14 +154,14 @@ public class WaitingJiJiangResponseBehavior extends Behavior {
 
     private List<DomainEvent> resolveDecline(String shuPlayerId) {
         List<DomainEvent> events = new ArrayList<>();
-        events.add(new SkillEffectEvent("激將", shuPlayerId, false, List.of(), liuBeiPlayerId));
+        events.add(new SkillEffectEvent("激將", game.getPlayer(shuPlayerId), false, List.of(), liuBeiPlayerId));
 
         if (currentIndex + 1 < shuOrder.size()) {
             currentIndex++;
             Player next = game.getPlayer(getCurrentShu());
             game.getCurrentRound().setActivePlayer(next);
-            events.add(new AskSkillEffectEvent("激將", next.getId(), List.of(), liuBeiPlayerId));
-            events.add(game.getGameStatusEvent(shuPlayerId + " 拒絕激將，詢問下一位蜀勢力"));
+            events.add(new AskSkillEffectEvent("激將", next, List.of(), liuBeiPlayerId));
+            events.add(game.getGameStatusEvent(game.getPlayer(shuPlayerId).getGeneralName() + " 拒絕激將，詢問下一位蜀勢力"));
             return events;
         }
         isOneRound = true;
@@ -184,11 +184,11 @@ public class WaitingJiJiangResponseBehavior extends Behavior {
                 return events;
             }
             events.add(new com.gaas.threeKingdoms.events.BorrowedSwordEvent(
-                    borrowedSword.getCardId(), liuBeiPlayerId, targetPlayerId));
+                    borrowedSword.getCardId(), liuBei, game.getPlayer(targetPlayerId)));
             events.add(game.getGameStatusEvent("激將全部拒絕，回到劉備自己出殺"));
             return events;
         }
-        events.add(new AskKillEvent(liuBeiPlayerId));
+        events.add(new AskKillEvent(game.getPlayer(liuBeiPlayerId)));
         events.add(game.getGameStatusEvent("激將全部拒絕，回到主公出殺"));
         return events;
     }

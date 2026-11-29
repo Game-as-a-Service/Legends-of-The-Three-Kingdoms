@@ -107,7 +107,7 @@ public class EightDiagramTacticEquipmentEffectHandler extends EquipmentEffectHan
         if (top instanceof HuJiaCompatibleAskDodgeBehavior) {
             return SkillEngine.askDodge(game, target, top);
         }
-        return new ArrayList<>(List.of(new AskDodgeEvent(target.getId())));
+        return new ArrayList<>(List.of(new AskDodgeEvent(target)));
     }
 
     private boolean skipEquipmentEffect(EquipmentPlayType equipmentPlayType) {
