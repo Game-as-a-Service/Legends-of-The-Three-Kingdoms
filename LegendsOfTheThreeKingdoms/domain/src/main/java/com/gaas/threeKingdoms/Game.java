@@ -161,6 +161,7 @@ public class Game {
                         p.getGeneralCard().getGeneralId(),
                         p.getRoleCard().getRole().getRoleName(),
                         p.getHP(),
+                        p.getHealthStatus(),
                         new HandEvent(p.getHandSize(), p.getHand().getCards().stream().map(handCard -> handCard.getId()).collect(Collectors.toList())),
                         p.getEquipment().getAllEquipmentCardIds(),
                         Collections.emptyList())).toList();
@@ -359,6 +360,7 @@ public class Game {
                         p.getGeneralCard().getGeneralId(),
                         p.getRoleCard().getRole().getRoleName(),
                         p.getHP(),
+                        p.getHealthStatus(),
                         new HandEvent(p.getHandSize(), p.getHand().getCards().stream().map(HandCard::getId).collect(Collectors.toList())),
                         p.getEquipment().getAllEquipmentCardIds(),
                         // 判定區要帶實際內容（原本寫死空陣列：拿這份 seats 當遊戲狀態的 presenter 會看到判定區被清空）

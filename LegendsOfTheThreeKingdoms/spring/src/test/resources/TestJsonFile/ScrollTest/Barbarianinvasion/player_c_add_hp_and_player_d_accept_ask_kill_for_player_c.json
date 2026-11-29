@@ -29,6 +29,7 @@
       "generalId" : "WU002",
       "roleId" : "Monarch",
       "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 5,
         "cardIds" : [ ]
@@ -40,6 +41,7 @@
       "generalId" : "WU002",
       "roleId" : "",
       "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
         "cardIds" : [ ]
@@ -51,6 +53,7 @@
       "generalId" : "WU002",
       "roleId" : "Rebel",
       "hp" : 1,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
         "cardIds" : [ "BS8008", "BH3029", "BH2028", "BHK039" ]
@@ -62,6 +65,7 @@
       "generalId" : "WU002",
       "roleId" : "",
       "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 3,
         "cardIds" : [ ]

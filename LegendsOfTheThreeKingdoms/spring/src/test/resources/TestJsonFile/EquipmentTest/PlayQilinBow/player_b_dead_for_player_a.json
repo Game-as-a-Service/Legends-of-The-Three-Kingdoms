@@ -39,6 +39,7 @@
       "generalId" : "SHU001",
       "roleId" : "Monarch",
       "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 3,
         "cardIds" : [ "BS8008", "BS8008", "BH2028" ]
@@ -48,8 +49,9 @@
     }, {
       "id" : "player-b",
       "generalId" : "SHU001",
-      "roleId" : "",
+      "roleId" : "Rebel",
       "hp" : 0,
+      "healthStatus" : "DEATH",
       "hand" : {
         "size" : 0,
         "cardIds" : [ ]
@@ -61,6 +63,7 @@
       "generalId" : "SHU001",
       "roleId" : "",
       "hp" : 1,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 6,
         "cardIds" : [ ]
@@ -72,6 +75,7 @@
       "generalId" : "SHU001",
       "roleId" : "",
       "hp" : 1,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
         "cardIds" : [ ]
