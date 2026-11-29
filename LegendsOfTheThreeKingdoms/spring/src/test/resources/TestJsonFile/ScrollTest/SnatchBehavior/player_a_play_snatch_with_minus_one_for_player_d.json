@@ -8,6 +8,17 @@
       "playType" : "active"
     },
     "message" : "出牌"
+  }, {
+    "event" : "AskChooseSnatchCardEvent",
+    "data" : {
+      "playerId" : "player-a",
+      "targetPlayerId" : "player-c",
+      "cardId" : "SS3016",
+      "handCardCount" : 1,
+      "equipmentCardIds" : [ ],
+      "delayScrollCardIds" : [ ]
+    },
+    "message" : "請 劉備 選擇要拿走 關羽 的哪一張牌"
   } ],
   "data" : {
     "seats" : [ {

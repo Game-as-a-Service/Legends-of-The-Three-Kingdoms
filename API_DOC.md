@@ -172,8 +172,8 @@ POST /api/games/{gameId}/player:playCard
 | 無中生有 | SH7046 | 空字串 | (Ward 詢問) → 摸 2 張牌 |
 | 樂不思蜀 | SS6006 | 目標玩家 ID | 放入目標判定區 → 目標回合判定（Ward 詢問 → 判定紅心跳過/其他跳過出牌） |
 | 五穀豐登 | SH3042 | 空字串 | (Ward Phase1 詢問) → 翻牌 → 逐人選牌（Ward Phase2 每人詢問） |
-| 過河拆橋 | SS3003 | 目標玩家 ID | (Ward 詢問) → 選擇棄目標一張牌（使用 useDismantleEffect API） |
-| 順手牽羊 | SS3016 | 目標玩家 ID | (Ward 詢問) → 選擇拿目標一張牌（使用 useSnatchEffect API） |
+| 過河拆橋 | SS3003 | 目標玩家 ID | (Ward 詢問) → 生效才收到 `AskChooseDismantleCardEvent` → 選擇棄目標一張牌（使用 useDismantleEffect API，見 §12） |
+| 順手牽羊 | SS3016 | 目標玩家 ID | (Ward 詢問) → 生效才收到 `AskChooseSnatchCardEvent` → 選擇拿目標一張牌（使用 useSnatchEffect API，見 §13） |
 | 借刀殺人 | SCQ064 | 目標玩家 ID | (Ward 詢問) → 目標需出殺或交出武器（使用 useBorrowedSwordEffect API） |
 
 #### 裝備牌（透過 playCard API 裝備）
@@ -359,11 +359,42 @@ POST /api/games/{gameId}/player:useDismantleEffect
 | 欄位 | 型別 | 說明 |
 |------|------|------|
 | currentPlayerId | String | 出過河拆橋的玩家 ID |
-| targetPlayerId | String | 目標玩家 ID |
-| cardId | String | 過河拆橋的 cardId |
-| targetCardIndex | Integer | 目標玩家的牌 index（手牌隨機 index / 裝備區 index） |
+| targetPlayerId | String | 目標玩家 ID（必須是這張過河拆橋的目標） |
+| cardId | String | 要拆的**裝備區或判定區**的牌 id（選手牌時不帶 / null） |
+| targetCardIndex | Integer | 要拆的**手牌** index（0-based，對應目標「當下」的手牌；選裝備／判定區時不帶 / null） |
 
-**流程**：出過河拆橋 → (Ward 詢問) → 選擇棄目標一張牌
+`cardId` 與 `targetCardIndex` 至少給一個；兩個都給時以 `targetCardIndex`（手牌）為準。
+
+**流程（標準版：先問無懈，生效後才選牌）**：
+
+1. `player:playCard` 出過河拆橋（或 `useSkillEffect` 奇襲把黑牌當過河拆橋）→ 回 `PlayCardEvent`；
+   - 有人（出牌者以外）持無懈可擊 → 同一批事件帶 `AskPlayWardEvent` / `WaitForWardEvent`，走 §6 無懈流程；
+   - 沒人持無懈 → 同一批事件直接帶 `AskChooseDismantleCardEvent`。
+2. 無懈鏈結算：
+   - 被抵銷（奇數張）→ 過河拆橋（或奇襲的來源牌）進棄牌堆，什麼都不拆，回到出牌階段；之後呼叫本 API → 400。
+   - 生效（偶數張）→ 結算那一批（最後一個 `playWardCard` 的回應）帶 `AskChooseDismantleCardEvent`。
+3. 收到 `AskChooseDismantleCardEvent`（`data.playerId` = 自己）才呼叫本 API。後端以目標**當下**的區域結算：
+   手牌 index 超出、cardId 不在目標裝備區／判定區 → 400（狀態不變，可重選）。
+
+`AskChooseDismantleCardEvent.data`：
+
+| 欄位 | 說明 |
+|------|------|
+| playerId | 要選牌的人（過河拆橋使用者） |
+| targetPlayerId | 目標 |
+| cardId | 過河拆橋（奇襲則為來源黑牌）的 id |
+| handCardCount | 目標當下的手牌數（選 index 0 ~ handCardCount-1） |
+| equipmentCardIds | 目標當下裝備區的牌 id |
+| delayScrollCardIds | 目標當下判定區的牌 id |
+
+等待選牌期間不能出其他牌、不能結束出牌（400）。
+若目標在無懈鏈中把牌全部打光（例如最後一張就是無懈可擊），生效時已無牌可拆 → 不發詢問、直接結束。
+
+**舊版前端相容（過渡期）**：無懈詢問期間（頂端是無懈）收到本 API 時不再回 400，而是**暫存**這個選擇
+（手牌 index / cardId，不是具體的牌），生效時再對目標當下的狀態結算（index 超出就取最後一張；
+cardId 已不在 → 改發 `AskChooseDismantleCardEvent`）。新前端不應在無懈期間呼叫。
+
+**副作用**：拆掉陸遜最後一張手牌 → 連營摸一張；拆掉孫尚香裝備 → 梟姬摸兩張（皆緊接在 `DismantleEvent` 後）。
 
 ---
 
@@ -376,14 +407,16 @@ POST /api/games/{gameId}/player:useSnatchEffect
 | 欄位 | 型別 | 說明 |
 |------|------|------|
 | currentPlayerId | String | 出順手牽羊的玩家 ID |
-| targetPlayerId | String | 目標玩家 ID |
-| cardId | String | 順手牽羊的 cardId |
-| targetCardIndex | Integer | 目標玩家的牌 index |
+| targetPlayerId | String | 目標玩家 ID（必須是這張順手牽羊的目標） |
+| cardId | String | 要拿的**裝備區**的牌 id（選手牌時不帶 / null） |
+| targetCardIndex | Integer | 要拿的**手牌** index（0-based，對應目標「當下」的手牌） |
 
-**流程**：出順手牽羊 → (Ward 詢問) → 選擇拿目標一張牌加入手牌
+**流程**：同 §12（先問無懈，生效後才選牌），詢問事件為 `AskChooseSnatchCardEvent`（欄位同 `AskChooseDismantleCardEvent`）。
+選定的牌收入使用者手牌，廣播 `SnatchEvent`。舊版前端相容規則同 §12。
 
 **目標限制**：距離 1 以內（馬術/奇才可放寬）、目標需有手牌或裝備、
-目標不得具備免疫技（陸遜 謙遜 → 400）。
+目標不得具備免疫技（陸遜 謙遜 → 400）。順手牽羊維持只能選手牌與裝備區
+（`AskChooseSnatchCardEvent.delayScrollCardIds` 固定為空；判定區的 cardId → 400）。
 
 ---
 
@@ -975,7 +1008,7 @@ POST /api/games/{gameId}/player:useSkillEffect
 | 武聖（關羽） | `KILL` | [紅色手牌或裝備區紅色牌 id] | 主動殺必填 | 主動出殺（topBehavior 空）或回應南蠻/決鬥（KILL response） |
 | 龍膽（趙雲） | `KILL` / `DODGE` | [閃 id] / [殺 id] | 主動殺必填 | 殺↔閃雙向；回應問閃用 DODGE、回應需殺用 KILL；問閃時亦可直接以 `player:playCard` 打出殺，後端自動視為發動龍膽（issue #229） |
 | 傾國（甄姬） | `DODGE` | [黑色手牌 id] | — | 被問閃時（被殺/萬箭/方天畫戟）；亦可直接以 `player:playCard` 打出黑牌，後端自動視為發動傾國（issue #229） |
-| 奇襲（甘寧） | `DISMANTLE` | [黑色手牌或裝備區黑色牌 id] | 必填 | 主動；後續走 useDismantleEffect |
+| 奇襲（甘寧） | `DISMANTLE` | [黑色手牌或裝備區黑色牌 id] | 必填 | 主動；同過河拆橋先問無懈，生效收到 `AskChooseDismantleCardEvent` 後走 useDismantleEffect（§12） |
 | 國色（大喬） | `CONTENTMENT` | [方塊手牌或裝備區方塊牌 id] | 必填 | 主動；牌以樂不思蜀身份進判定區 |
 
 轉化殺計入出殺次數限制（咆哮/諸葛連弩豁免照常）；轉化牌的目標免疫限制照常套用
@@ -1245,6 +1278,8 @@ Stack trace 僅記錄於 server log。
 | `AskDodgeEvent` | 需要出閃（萬箭齊發/被殺） | playCard |
 | `AskPeachEvent` | 瀕死需要出桃 | playCard |
 | `BountifulHarvestEvent` | 五穀豐登輪到你選牌 | chooseCardFromBountifulHarvest |
+| `AskChooseSnatchCardEvent` | 順手牽羊生效（無懈結算後）：`data.playerId` 選目標的一張牌（含 `targetPlayerId`、`cardId`、`handCardCount`、`equipmentCardIds`、`delayScrollCardIds`） | useSnatchEffect |
+| `AskChooseDismantleCardEvent` | 過河拆橋／奇襲生效（無懈結算後）：`data.playerId` 選目標的一張牌（欄位同上） | useDismantleEffect |
 | `AskActivateYinYangSwordsEvent` | 雌雄雙股劍：詢問攻擊者是否發動效果 | activateYinYangSwords |
 | `AskYinYangSwordsEffectEvent` | 雌雄雙股劍效果：目標選擇棄牌或讓攻擊者摸牌（攻擊者選 ACTIVATE 後才出現） | useYinYangSwordsEffect |
 | `AskGreenDragonCrescentBladeEffectEvent` | 青龍偃月刀效果：攻擊者選擇是否再出一張殺 | useGreenDragonCrescentBladeEffect |

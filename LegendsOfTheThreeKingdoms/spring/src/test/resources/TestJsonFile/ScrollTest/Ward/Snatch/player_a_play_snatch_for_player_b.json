@@ -1,12 +1,21 @@
 {
   "events" : [ {
-    "event" : "WaitForWardEvent",
+    "event" : "PlayCardEvent",
+    "data" : {
+      "playerId" : "player-a",
+      "targetPlayerId" : "player-b",
+      "cardId" : "SS3016",
+      "playType" : "active"
+    },
+    "message" : "出牌"
+  }, {
+    "event" : "AskPlayWardEvent",
     "data" : {
       "wardTriggerPlayerId" : "player-a",
       "wardTriggerCardId" : "SS3016",
       "targetPlayerIds" : [ "player-b" ]
     },
-    "message" : "等待玩家發動無懈可擊"
+    "message" : "請選擇是否要出無懈可擊"
   } ],
   "data" : {
     "seats" : [ {
@@ -16,7 +25,7 @@
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 4,
+        "size" : 5,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -24,12 +33,12 @@
     }, {
       "id" : "player-b",
       "generalId" : "SHU003",
-      "roleId" : "",
+      "roleId" : "Minister",
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 5,
-        "cardIds" : [ ]
+        "cardIds" : [ "BS8008", "BH3029", "BH2028", "BH2028", "SSJ011" ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
@@ -48,12 +57,12 @@
     }, {
       "id" : "player-d",
       "generalId" : "WEI004",
-      "roleId" : "Traitor",
+      "roleId" : "",
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
-        "cardIds" : [ "BS8008", "BH3029", "BH2028", "BHK039" ]
+        "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
@@ -67,7 +76,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "發動順手牽羊",
+  "message" : "出牌",
   "gameId" : "my-id",
-  "playerId" : "player-d"
+  "playerId" : "player-b"
 }

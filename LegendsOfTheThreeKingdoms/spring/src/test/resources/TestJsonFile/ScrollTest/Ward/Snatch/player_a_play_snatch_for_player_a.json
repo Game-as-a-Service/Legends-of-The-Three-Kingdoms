@@ -1,12 +1,21 @@
 {
   "events" : [ {
-    "event" : "AskPlayWardEvent",
+    "event" : "PlayCardEvent",
+    "data" : {
+      "playerId" : "player-a",
+      "targetPlayerId" : "player-b",
+      "cardId" : "SS3016",
+      "playType" : "active"
+    },
+    "message" : "出牌"
+  }, {
+    "event" : "WaitForWardEvent",
     "data" : {
       "wardTriggerPlayerId" : "player-a",
       "wardTriggerCardId" : "SS3016",
       "targetPlayerIds" : [ "player-b" ]
     },
-    "message" : "請選擇是否要出無懈可擊"
+    "message" : "等待玩家發動無懈可擊"
   } ],
   "data" : {
     "seats" : [ {
@@ -16,8 +25,8 @@
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 4,
-        "cardIds" : [ ]
+        "size" : 5,
+        "cardIds" : [ "BS8008", "BH3029", "BH2028", "SS3003", "SSJ011" ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
@@ -36,12 +45,12 @@
     }, {
       "id" : "player-c",
       "generalId" : "SHU002",
-      "roleId" : "Rebel",
+      "roleId" : "",
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 5,
-        "cardIds" : [ "BS8008", "BH3029", "BH2028", "BHK039", "SSJ011" ]
+        "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
@@ -67,7 +76,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "發動順手牽羊",
+  "message" : "出牌",
   "gameId" : "my-id",
-  "playerId" : "player-c"
+  "playerId" : "player-a"
 }

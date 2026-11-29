@@ -1876,28 +1876,8 @@ public class Game {
     }
 
     public List<DomainEvent> useDismantleEffect(String currentPlayerId, String targetPlayerId, String cardId, Integer targetCardIndex) {
-        checkGameIsNotOver();
-        Behavior behavior = topBehavior.peek();
-        List<HandCard> cards = getPlayer(targetPlayerId).getHand().getCards();
-        HandCard handCard = null;
-        if (targetCardIndex != null && targetCardIndex >= cards.size()) {
-            throw new IllegalArgumentException("Hand card index over size");
-        } else if (targetCardIndex != null) {
-            handCard = cards.get(targetCardIndex);
-        }
-
-        if (behavior instanceof DismantleBehavior &&
-            currentRound.getActivePlayer().getId().equals(currentPlayerId)
-        ) {
-            behavior.putParam(UserCommand.CHOOSE_HAND_CARD.name(), Optional.ofNullable(handCard).map(HandCard::getId).orElse(null));
-            behavior.putParam(UserCommand.DISMANTLE_BEHAVIOR_USE_DISMANTLE_EFFECT_CARD_ID.name(), cardId);
-            behavior.putParam(UserCommand.DISMANTLE_BEHAVIOR_PLAYER_ID.name(), currentPlayerId);
-            behavior.putParam(UserCommand.DISMANTLE_BEHAVIOR_TARGET_PLAYER_ID.name(), targetPlayerId);
-            List<DomainEvent> acceptedEvent = behavior.responseToPlayerAction(currentPlayerId, targetPlayerId, cardId, PlayType.ACTIVE.getPlayType());
-            removeCompletedBehaviors();
-            return acceptedEvent;
-        }
-        throw new IllegalStateException("UseDismantleEffect error.");
+        return useTargetAreaCardScrollEffect(DismantleBehavior.class, "UseDismantleEffect",
+                currentPlayerId, targetPlayerId, cardId, targetCardIndex);
     }
 
     public List<DomainEvent> playWardCard(String playerId, String cardId, String playType) {
@@ -1993,28 +1973,44 @@ public class Game {
     }
 
     public List<DomainEvent> useSnatchEffect(String currentPlayerId, String targetPlayerId, String cardId, Integer targetCardIndex) {
-        checkGameIsNotOver();
-        Behavior behavior = topBehavior.peek();
-        List<HandCard> cards = getPlayer(targetPlayerId).getHand().getCards();
-        HandCard handCard = null;
-        if (targetCardIndex != null && targetCardIndex >= cards.size()) {
-            throw new IllegalArgumentException("Hand card index over size");
-        } else if (targetCardIndex != null) {
-            handCard = cards.get(targetCardIndex);
-        }
+        return useTargetAreaCardScrollEffect(SnatchBehavior.class, "useSnatchEffect",
+                currentPlayerId, targetPlayerId, cardId, targetCardIndex);
+    }
 
-        if (behavior instanceof SnatchBehavior &&
-                currentRound.getActivePlayer().getId().equals(currentPlayerId)
-        ) {
-            behavior.putParam(UserCommand.CHOOSE_HAND_CARD.name(), Optional.ofNullable(handCard).map(HandCard::getId).orElse(null));
-            behavior.putParam(UserCommand.SNATCH_BEHAVIOR_USE_DISMANTLE_EFFECT_CARD_ID.name(), cardId);
-            behavior.putParam(UserCommand.SNATCH_BEHAVIOR_PLAYER_ID.name(), currentPlayerId);
-            behavior.putParam(UserCommand.SNATCH_BEHAVIOR_TARGET_PLAYER_ID.name(), targetPlayerId);
-            List<DomainEvent> acceptedEvent = behavior.responseToPlayerAction(currentPlayerId, targetPlayerId, cardId, PlayType.ACTIVE.getPlayType());
-            removeCompletedBehaviors();
-            return acceptedEvent;
+    /**
+     * 順手牽羊／過河拆橋選牌（標準版：先問無懈，生效後才選）。
+     * 錦囊已生效、behavior 在頂端 → 以目標當下的區域結算。
+     * 無懈詢問中（頂端是 WardBehavior）→ 舊版前端相容：暫存選擇，生效時再對當下狀態結算。
+     */
+    private List<DomainEvent> useTargetAreaCardScrollEffect(Class<? extends TargetAreaCardScrollBehavior> type, String apiName,
+                                                           String currentPlayerId, String targetPlayerId,
+                                                           String cardId, Integer targetCardIndex) {
+        checkGameIsNotOver();
+        if (topBehavior.isEmpty()) {
+            throw new IllegalStateException(apiName + " error.");
         }
-        throw new IllegalStateException("useSnatchEffect error.");
+        Behavior behavior = topBehavior.peek();
+        if (type.isInstance(behavior)) {
+            if (!currentRound.getActivePlayer().getId().equals(currentPlayerId)) {
+                throw new IllegalStateException(apiName + " error: active player is not " + currentPlayerId);
+            }
+            List<DomainEvent> events = type.cast(behavior).chooseTargetCard(currentPlayerId, targetPlayerId, cardId, targetCardIndex);
+            removeCompletedBehaviors();
+            return events;
+        }
+        if (behavior instanceof WardBehavior) {
+            Behavior wardedBehavior = null;
+            for (int i = topBehavior.size() - 1; i >= 0; i--) {
+                if (!(topBehavior.get(i) instanceof WardBehavior)) {
+                    wardedBehavior = topBehavior.get(i);
+                    break;
+                }
+            }
+            if (type.isInstance(wardedBehavior)) {
+                return type.cast(wardedBehavior).preselectTargetCard(currentPlayerId, targetPlayerId, cardId, targetCardIndex);
+            }
+        }
+        throw new IllegalStateException(apiName + " error.");
     }
 }
 

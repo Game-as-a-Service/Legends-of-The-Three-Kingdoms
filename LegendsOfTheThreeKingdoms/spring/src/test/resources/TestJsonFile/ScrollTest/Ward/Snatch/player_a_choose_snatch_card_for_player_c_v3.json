@@ -1,12 +1,12 @@
 {
   "events" : [ {
-    "event" : "WaitForWardEvent",
+    "event" : " UseSnatchEvent",
     "data" : {
-      "wardTriggerPlayerId" : "player-a",
-      "wardTriggerCardId" : "SS3016",
-      "targetPlayerIds" : [ "player-b" ]
+      "playerId" : "player-a",
+      "targetPlayerId" : "player-b",
+      "cardId" : "BS8008"
     },
-    "message" : "等待玩家發動無懈可擊"
+    "message" : "劉備 偷走了 張飛 的手牌 殺"
   } ],
   "data" : {
     "seats" : [ {
@@ -16,8 +16,8 @@
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 4,
-        "cardIds" : [ "BS8008", "BH3029", "BH2028", "SS3003" ]
+        "size" : 5,
+        "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
@@ -28,7 +28,7 @@
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 5,
+        "size" : 3,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -36,12 +36,12 @@
     }, {
       "id" : "player-c",
       "generalId" : "SHU002",
-      "roleId" : "",
+      "roleId" : "Rebel",
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
-        "cardIds" : [ ]
+        "cardIds" : [ "BS8008", "BH3029", "BH2028", "BHK039" ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
@@ -67,7 +67,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "發動順手牽羊",
+  "message" : "順手牽羊效果",
   "gameId" : "my-id",
-  "playerId" : "player-a"
+  "playerId" : "player-c"
 }

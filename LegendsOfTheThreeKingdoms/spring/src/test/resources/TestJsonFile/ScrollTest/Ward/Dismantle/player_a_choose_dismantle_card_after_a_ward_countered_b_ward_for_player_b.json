@@ -1,12 +1,12 @@
 {
   "events" : [ {
-    "event" : "WaitForWardEvent",
+    "event" : "UseDismantleEvent",
     "data" : {
-      "wardTriggerPlayerId" : "player-a",
-      "wardTriggerCardId" : "SS3016",
-      "targetPlayerIds" : [ "player-b" ]
+      "playerId" : "player-a",
+      "targetPlayerId" : "player-b",
+      "cardId" : "BH4030"
     },
-    "message" : "等待玩家發動無懈可擊"
+    "message" : "劉備 拆掉了 張飛 的手牌 桃"
   } ],
   "data" : {
     "seats" : [ {
@@ -16,7 +16,7 @@
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 5,
+        "size" : 2,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -24,11 +24,11 @@
     }, {
       "id" : "player-b",
       "generalId" : "SHU003",
-      "roleId" : "",
+      "roleId" : "Traitor",
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 5,
+        "size" : 0,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -40,7 +40,7 @@
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 5,
+        "size" : 1,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -48,12 +48,12 @@
     }, {
       "id" : "player-d",
       "generalId" : "WEI004",
-      "roleId" : "Traitor",
+      "roleId" : "",
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 4,
-        "cardIds" : [ "BS8008", "BH3029", "BH2028", "BHK039" ]
+        "size" : 0,
+        "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
@@ -67,7 +67,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "發動順手牽羊",
+  "message" : "過河拆橋效果",
   "gameId" : "my-id",
-  "playerId" : "player-d"
+  "playerId" : "player-b"
 }

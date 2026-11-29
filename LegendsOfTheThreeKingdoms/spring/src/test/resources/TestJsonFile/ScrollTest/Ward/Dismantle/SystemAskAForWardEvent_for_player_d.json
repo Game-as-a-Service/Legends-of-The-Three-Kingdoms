@@ -1,9 +1,18 @@
 {
   "events" : [ {
+    "event" : "PlayCardEvent",
+    "data" : {
+      "playerId" : "player-b",
+      "targetPlayerId" : "player-c",
+      "cardId" : "SS3003",
+      "playType" : "active"
+    },
+    "message" : "出牌"
+  }, {
     "event" : "WaitForWardEvent",
     "data" : {
       "wardTriggerPlayerId" : "player-b",
-      "wardTriggerCardId" : "",
+      "wardTriggerCardId" : "SS3003",
       "targetPlayerIds" : [ "player-c" ]
     },
     "message" : "等待玩家發動無懈可擊"
@@ -67,7 +76,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "發動過河拆橋",
+  "message" : "出牌",
   "gameId" : "my-id",
   "playerId" : "player-d"
 }

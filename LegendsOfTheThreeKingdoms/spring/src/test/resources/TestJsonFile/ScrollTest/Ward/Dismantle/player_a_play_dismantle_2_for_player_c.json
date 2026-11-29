@@ -1,12 +1,15 @@
 {
   "events" : [ {
-    "event" : "WaitForWardEvent",
+    "event" : "AskChooseDismantleCardEvent",
     "data" : {
-      "wardTriggerPlayerId" : "player-a",
-      "wardTriggerCardId" : null,
-      "targetPlayerIds" : [ "player-b" ]
+      "playerId" : "player-a",
+      "targetPlayerId" : "player-b",
+      "cardId" : "SS3003",
+      "handCardCount" : 1,
+      "equipmentCardIds" : [ ],
+      "delayScrollCardIds" : [ ]
     },
-    "message" : "等待玩家發動無懈可擊"
+    "message" : "請 劉備 選擇要拆掉 劉備 的哪一張牌"
   } ],
   "data" : {
     "seats" : [ {
@@ -67,7 +70,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "發動過河拆橋",
+  "message" : "出無懈可擊",
   "gameId" : "my-id",
   "playerId" : "player-c"
 }

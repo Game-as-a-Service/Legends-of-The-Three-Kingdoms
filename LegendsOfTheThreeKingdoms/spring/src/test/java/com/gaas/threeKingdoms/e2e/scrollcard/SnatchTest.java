@@ -106,6 +106,7 @@ public class SnatchTest extends AbstractBaseIntegrationTest {
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
         String filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/SnatchBehavior/player_a_play_snatch_for_%s.json";
         for (String testPlayerId : playerIds) {
+//            String testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
             String testPlayerJson = websocketUtil.getValue(testPlayerId);
             testPlayerId = testPlayerId.replace("-", "_");
             Path path = Paths.get(String.format(filePathTemplate, testPlayerId));

@@ -8,6 +8,17 @@
       "playType" : "active"
     },
     "message" : "出牌"
+  }, {
+    "event" : "AskChooseDismantleCardEvent",
+    "data" : {
+      "playerId" : "player-a",
+      "targetPlayerId" : "player-b",
+      "cardId" : "SS3003",
+      "handCardCount" : 5,
+      "equipmentCardIds" : [ ],
+      "delayScrollCardIds" : [ ]
+    },
+    "message" : "請 劉備 選擇要拆掉 劉備 的哪一張牌"
   } ],
   "data" : {
     "seats" : [ {
