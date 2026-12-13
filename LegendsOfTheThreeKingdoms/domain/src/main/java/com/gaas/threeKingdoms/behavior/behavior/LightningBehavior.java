@@ -33,7 +33,8 @@ public class LightningBehavior extends Behavior {
         events.add(new LightningTransferredEvent(
                 behaviorPlayer.getId(),
                 currentReactionPlayerId,
-                cardId, String.format("閃電從 %s 轉移至 %s", behaviorPlayer.getGeneralName(), behaviorPlayer.getGeneralName())));
+                // 出閃電是放進自己的判定區（沿用 LightningTransferredEvent 讓前端把牌畫進判定區），不是「轉移」
+                cardId, String.format("%s 將 閃電 放入自己的判定區", behaviorPlayer.getGeneralName())));
         events.add(game.getGameStatusEvent("發動閃電"));
         return events;
     }
