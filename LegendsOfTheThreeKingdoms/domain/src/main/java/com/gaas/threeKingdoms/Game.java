@@ -477,10 +477,10 @@ public class Game {
         removeCompletedBehaviors();
         // 集智：使用非延時錦囊 → 摸牌（在連營檢查之前摸，補回的牌會讓連營不觸發 — 符合時序：摸牌先發生）
         if (isScrollPlay) {
-            int jiZhiDraw = SkillEngine.drawCountAfterScrollUsed(actingPlayer);
-            if (jiZhiDraw > 0) {
+            List<DomainEvent> jiZhiEvents = SkillEngine.afterScrollUsedDrawEvents(this, actingPlayer);
+            if (!jiZhiEvents.isEmpty()) {
                 events = new ArrayList<>(events);
-                events.add(drawCardToPlayer(actingPlayer, false, jiZhiDraw));
+                events.addAll(jiZhiEvents);
             }
         }
         // 連營：出牌用掉最後一張手牌 → 摸牌
