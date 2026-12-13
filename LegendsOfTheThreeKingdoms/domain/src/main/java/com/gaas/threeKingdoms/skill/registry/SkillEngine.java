@@ -215,6 +215,29 @@ public final class SkillEngine {
         return count;
     }
 
+    /**
+     * 集智等：使用（非延時）錦囊後的摸牌事件。每個觸發的技能先發一則 SkillEffectEvent
+     * （「黃月英 發動集智，摸 1 張牌」，前端戰報看得到是哪個技能），再接摸牌事件。
+     * 原本只發 DrawCardEvent（訊息只有「玩家摸牌」），看不出是集智。
+     */
+    public static List<DomainEvent> afterScrollUsedDrawEvents(Game game, Player player) {
+        List<DomainEvent> events = new ArrayList<>();
+        for (Skill skill : skillsOf(player)) {
+            if (skill instanceof com.gaas.threeKingdoms.skill.trigger.AfterScrollUsedSkill a) {
+                int n = a.drawCountAfterScrollUsed();
+                if (n <= 0) continue;
+                events.add(skillDrawAnnouncement(skill, player, n));
+                events.add(game.drawCardToPlayer(player, false, n));
+            }
+        }
+        return events;
+    }
+
+    private static com.gaas.threeKingdoms.events.SkillEffectEvent skillDrawAnnouncement(Skill skill, Player player, int n) {
+        return new com.gaas.threeKingdoms.events.SkillEffectEvent(skill.getSkillName(), player, true, List.of(), null,
+                String.format("%s 發動%s，摸 %d 張牌", player.getGeneralName(), skill.getSkillName(), n));
+    }
+
     /** 奇才等：使用錦囊是否無距離限制。 */
     public static boolean isScrollRangeUnlimited(Player player) {
         return skillsOf(player).stream()
@@ -238,10 +261,16 @@ public final class SkillEngine {
      */
     public static List<DomainEvent> afterLoseHandCard(Game game, Player player) {
         if (player.getHandSize() != 0) return List.of();
-        int drawCount = drawCountAfterLoseLastHandCard(player);
-        if (drawCount <= 0) return List.of();
+        // 連營等：每個觸發的技能先發 SkillEffectEvent（「陸遜 發動連營，摸 1 張牌」）再摸牌
         List<DomainEvent> events = new ArrayList<>();
-        events.add(game.drawCardToPlayer(player, false, drawCount));
+        for (Skill skill : skillsOf(player)) {
+            if (skill instanceof com.gaas.threeKingdoms.skill.trigger.AfterLoseLastHandCardSkill a) {
+                int n = a.drawCountAfterLoseLastHandCard();
+                if (n <= 0) continue;
+                events.add(skillDrawAnnouncement(skill, player, n));
+                events.add(game.drawCardToPlayer(player, false, n));
+            }
+        }
         return events;
     }
 
