@@ -108,6 +108,8 @@ public class LightningTest {
         assertEquals("player-a", lightningTransferredEvent.getSourcePlayerId());
         assertEquals("player-a", lightningTransferredEvent.getTargetPlayerId());
         assertEquals("SSA014", lightningTransferredEvent.getCardId());
+        // 出閃電是放進自己的判定區，不是「從自己轉移到自己」
+        assertEquals(playerA.getGeneralName() + " 將 閃電 放入自己的判定區", lightningTransferredEvent.getMessage());
     }
 
     @DisplayName("""
