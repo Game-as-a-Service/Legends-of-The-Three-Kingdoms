@@ -28,6 +28,7 @@ import static com.gaas.threeKingdoms.e2e.MockUtil.createPlayer;
 import static com.gaas.threeKingdoms.e2e.MockUtil.initGame;
 import static com.gaas.threeKingdoms.handcard.PlayCard.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class BorrowedSwordTest extends AbstractBaseIntegrationTest {
@@ -109,13 +110,14 @@ public class BorrowedSwordTest extends AbstractBaseIntegrationTest {
 
         //When
         //A 出借刀殺人，指定 B
-        mockMvcUtil.playCard(gameId, "player-a", "player-b", borrowedSwordCardId, PlayType.ACTIVE.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-
         //Then
-        //拋出錯誤404
-        mockMvcUtil.useBorrowedSwordEffect(gameId, "player-a", "player-b", "player-c")
-                .andExpect(status().is4xxClientError());
+        //出牌當下就拋出錯誤 400（B 攻擊範圍內沒有人可以殺，借刀殺人沒有合法目標），借刀殺人不消耗、不會卡在等待選殺目標
+        mockMvcUtil.playCard(gameId, "player-a", "player-b", borrowedSwordCardId, PlayType.ACTIVE.getPlayType())
+                .andExpect(status().isBadRequest());
+
+        Game game = repository.findById(gameId).get();
+        assertTrue(game.getPlayer("player-a").getHand().getCard(borrowedSwordCardId).isPresent());
+        assertTrue(game.getTopBehavior().isEmpty());
 
     }
 
@@ -131,13 +133,14 @@ public class BorrowedSwordTest extends AbstractBaseIntegrationTest {
 
         //When
         //A 出借刀殺人，指定 B
-        mockMvcUtil.playCard(gameId, "player-a", "player-b", borrowedSwordCardId, PlayType.ACTIVE.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-
         //Then
-        //拋出錯誤404
-        mockMvcUtil.useBorrowedSwordEffect(gameId, "player-a", "player-b", "player-c")
-                .andExpect(status().is4xxClientError());
+        //出牌當下就拋出錯誤 400（B 沒有武器，借刀殺人沒有合法目標），借刀殺人不消耗、不會卡在等待選殺目標
+        mockMvcUtil.playCard(gameId, "player-a", "player-b", borrowedSwordCardId, PlayType.ACTIVE.getPlayType())
+                .andExpect(status().isBadRequest());
+
+        Game game = repository.findById(gameId).get();
+        assertTrue(game.getPlayer("player-a").getHand().getCard(borrowedSwordCardId).isPresent());
+        assertTrue(game.getTopBehavior().isEmpty());
 
     }
 

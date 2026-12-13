@@ -174,7 +174,7 @@ POST /api/games/{gameId}/player:playCard
 | 五穀豐登 | SH3042 | 空字串 | (Ward Phase1 詢問) → 翻牌 → 逐人選牌（Ward Phase2 每人詢問） |
 | 過河拆橋 | SS3003 | 目標玩家 ID | (Ward 詢問) → 生效才收到 `AskChooseDismantleCardEvent` → 選擇棄目標一張牌（使用 useDismantleEffect API，見 §12） |
 | 順手牽羊 | SS3016 | 目標玩家 ID | (Ward 詢問) → 生效才收到 `AskChooseSnatchCardEvent` → 選擇拿目標一張牌（使用 useSnatchEffect API，見 §13） |
-| 借刀殺人 | SCQ064 | 目標玩家 ID | (Ward 詢問) → 目標需出殺或交出武器（使用 useBorrowedSwordEffect API） |
+| 借刀殺人 | SCQ064 | 目標玩家 ID（被借刀者 B） | (Ward 詢問) → 目標需出殺或交出武器（使用 useBorrowedSwordEffect API）。B 必須是存活的其他角色、裝備區有武器、且攻擊範圍內至少有一名可被殺的角色，否則 400 且牌不消耗（見 §11） |
 
 #### 裝備牌（透過 playCard API 裝備）
 
@@ -294,6 +294,12 @@ POST /api/games/{gameId}/player:useBorrowedSwordEffect
 | currentPlayerId | String | 出借刀殺人的玩家 ID |
 | borrowedPlayerId | String | 被借刀的玩家 ID（擁有武器的人） |
 | attackTargetPlayerId | String | 被借刀者需要殺的目標 |
+
+**目標限制**（標準版）：
+- `attackTargetPlayerId`（C）必須存活、不是被借刀者 B 本人，且在 B 的攻擊範圍內（武器範圍、雙方坐騎、馬術都算）。
+  **出借刀者 A 本人可以是 C**（借刀殺人的使用者可以指定自己為殺的目標）。不合法 → 400 `<C> 不在攻擊範圍`，借刀殺人仍等待指定。
+- 出借刀殺人（playCard）時就會檢查 B：B 不能是自己、須存活且裝備區有武器、且攻擊範圍內至少有一名合法的 C；
+  否則 playCard 直接 400（例：`黃蓋 攻擊範圍內沒有可以被殺的角色，不能成為借刀殺人的目標`），**借刀殺人不消耗**、不會卡在等待指定 C。
 
 **流程**：出借刀殺人 → (Ward 詢問) → 出借刀者以本 API 指定被借刀者與攻擊目標 → 被借刀者收到 `BorrowedSwordEvent` 後回應（見下）
 

@@ -148,7 +148,7 @@ public class BorrowedSwordTest {
             A 出借刀殺人，指定 B
                         
             Then
-            拋出錯誤
+            出牌當下拋出錯誤，借刀殺人不消耗
             """)
     @Test
     public void givenPlayerAHasBorrowedSword_WhenPlayerAPlayBorrowedSwordButPlayerBHaveNoPlayer_ThenThrowError() {
@@ -215,12 +215,11 @@ public class BorrowedSwordTest {
         playerC.setEquipment(equipmentC);
 
 
-        //When A 出借刀殺人
-        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SCK065.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-
-        //When A 指定 B
-        //Then 拋出錯誤
-        Assertions.assertThrows(IllegalStateException.class, () -> game.useBorrowedSwordEffect(playerA.getId(), playerB.getId(), playerC.getId()));
+        //When A 出借刀殺人指定 B
+        //Then 出牌當下就拋出錯誤（不能等到選殺目標才失敗，否則牌已消耗、遊戲卡住），借刀殺人留在手上
+        Assertions.assertThrows(IllegalArgumentException.class, () -> game.playerPlayCard(playerA.getId(), SCK065.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType()));
+        assertTrue(playerA.getHand().getCard(SCK065.getCardId()).isPresent());
+        assertTrue(game.getTopBehavior().isEmpty());
 
     }
 
@@ -289,12 +288,11 @@ public class BorrowedSwordTest {
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
 
-        //When A 出借刀殺人
-        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SCK065.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
-
-        //When A 指定 B
-        //Then 拋出錯誤
-        Assertions.assertThrows(IllegalStateException.class, () -> game.useBorrowedSwordEffect(playerA.getId(), playerB.getId(), playerC.getId()));
+        //When A 出借刀殺人指定 B
+        //Then 出牌當下就拋出錯誤（不能等到選殺目標才失敗，否則牌已消耗、遊戲卡住），借刀殺人留在手上
+        Assertions.assertThrows(IllegalArgumentException.class, () -> game.playerPlayCard(playerA.getId(), SCK065.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType()));
+        assertTrue(playerA.getHand().getCard(SCK065.getCardId()).isPresent());
+        assertTrue(game.getTopBehavior().isEmpty());
     }
 
 

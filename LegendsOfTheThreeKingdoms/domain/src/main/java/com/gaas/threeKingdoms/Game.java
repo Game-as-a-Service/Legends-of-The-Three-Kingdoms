@@ -1821,6 +1821,40 @@ public class Game {
         return ordered;
     }
 
+    /**
+     * 借刀殺人的合法殺目標 C：存活、不是 B 本人、在 B 的攻擊範圍內。
+     * 使用者 A 本人也可以是 C（標準版 FAQ：借刀殺人的使用者可以指定自己為殺的目標）。
+     */
+    public List<Player> getBorrowedSwordAttackTargets(Player borrowedPlayer) {
+        return seatingChart.getPlayers().stream()
+                .filter(p -> !p.getId().equals(borrowedPlayer.getId()))
+                .filter(p -> isInAttackRange(borrowedPlayer, p))
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 出借刀殺人（尚未消耗手牌）前檢查 B：必須是存活的其他角色、裝備區有武器、
+     * 且攻擊範圍內至少有一名合法的殺目標；否則借刀殺人沒有合法目標，不能使用。
+     */
+    public void validateBorrowedSwordTarget(Player user, String borrowedPlayerId) {
+        if (borrowedPlayerId == null || borrowedPlayerId.isEmpty()) {
+            throw new IllegalArgumentException("借刀殺人必須指定一名裝備區裡有武器的其他角色");
+        }
+        Player borrowedPlayer = getPlayer(borrowedPlayerId);
+        if (borrowedPlayer.getId().equals(user.getId())) {
+            throw new IllegalArgumentException("借刀殺人只能對其他角色使用");
+        }
+        if (!seatingChart.getPlayers().contains(borrowedPlayer)) {
+            throw new IllegalArgumentException(String.format("%s 已陣亡，不能成為借刀殺人的目標", borrowedPlayer.getGeneralName()));
+        }
+        if (borrowedPlayer.getEquipmentWeaponCard() == null) {
+            throw new IllegalArgumentException(String.format("%s 裝備區裡沒有武器，不能成為借刀殺人的目標", borrowedPlayer.getGeneralName()));
+        }
+        if (getBorrowedSwordAttackTargets(borrowedPlayer).isEmpty()) {
+            throw new IllegalArgumentException(String.format("%s 攻擊範圍內沒有可以被殺的角色，不能成為借刀殺人的目標", borrowedPlayer.getGeneralName()));
+        }
+    }
+
     public List<DomainEvent> useBorrowedSwordEffect(String currentPlayerId, String borrowedPlayerId, String attackTargetPlayerId) {
         checkGameIsNotOver();
         Behavior behavior = topBehavior.peek();
@@ -1829,7 +1863,10 @@ public class Game {
             currentRound.getActivePlayer().getId().equals(currentPlayerId) &&
             isPlayerHasWeapon(borrowedPlayerId)
         ) {
-            if (!isInAttackRange(borrowedPlayer, getPlayer(attackTargetPlayerId))) {
+            // C 必須是 B 攻擊範圍內、存活、不是 B 本人的角色；A 本人可以是 C
+            boolean legalAttackTarget = getBorrowedSwordAttackTargets(borrowedPlayer).stream()
+                    .anyMatch(p -> p.getId().equals(attackTargetPlayerId));
+            if (!legalAttackTarget) {
                 throw new IllegalStateException(String.format("%s 不在攻擊範圍", attackTargetPlayerId));
             }
 

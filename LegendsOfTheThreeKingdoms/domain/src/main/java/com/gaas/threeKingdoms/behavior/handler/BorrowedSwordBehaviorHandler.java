@@ -27,6 +27,7 @@ public class BorrowedSwordBehaviorHandler extends PlayCardBehaviorHandler {
     @Override
     protected Behavior doHandle(String playerId, String cardId, List<String> targetPlayerId, String playType) {
         Player player = game.getPlayer(playerId);
+        game.validateBorrowedSwordTarget(player, targetPlayerId.isEmpty() ? null : targetPlayerId.get(0));
         return new BorrowedSwordBehavior(game, player, targetPlayerId, player,cardId, playType, player.getHand().getCard(cardId).get());
     }
 }
