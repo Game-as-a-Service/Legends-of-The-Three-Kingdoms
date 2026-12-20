@@ -51,7 +51,8 @@ public class FanJianDamageTest extends PassiveSkillTestBase {
         assertTrue(events.stream().anyMatch(e -> e instanceof PlayerDyingEvent));
         assertTrue(events.stream().anyMatch(e -> e instanceof AskPeachEvent));
         assertInstanceOf(DyingAskPeachBehavior.class, game.peekTopBehavior());
-        assertEquals("player-b", game.getCurrentRound().getActivePlayer().getId());
+        // 求桃從當前回合角色（周瑜 player-a）開始
+        assertEquals("player-a", game.getCurrentRound().getActivePlayer().getId());
     }
 
     @DisplayName("瀕死被桃救回 → 回 1 血，回到周瑜的出牌階段")
@@ -62,6 +63,7 @@ public class FanJianDamageTest extends PassiveSkillTestBase {
         game.getPlayer("player-d").getHand().addCardToHand(List.of(new Peach(BH3029)));
         fanJianWrongGuess(game, "player-b");
 
+        game.playerPlayCard("player-a", "", "player-b", SKIP);
         game.playerPlayCard("player-b", "", "player-b", SKIP);
         game.playerPlayCard("player-c", "", "player-b", SKIP);
         game.playerPlayCard("player-d", BH3029.getCardId(), "player-b", PlayType.ACTIVE.getPlayType());
@@ -81,7 +83,7 @@ public class FanJianDamageTest extends PassiveSkillTestBase {
         fanJianWrongGuess(game, "player-c");
         int handBefore = zhouYu.getHandSize();   // 黑桃8 已給出
 
-        for (String p : List.of("player-c", "player-d", "player-a", "player-b")) {
+        for (String p : List.of("player-a", "player-b", "player-c", "player-d")) {
             game.playerPlayCard(p, "", "player-c", SKIP);
         }
 
@@ -99,7 +101,7 @@ public class FanJianDamageTest extends PassiveSkillTestBase {
         game.getPlayer("player-b").getBloodCard().setHp(1);
         fanJianWrongGuess(game, "player-b");
 
-        for (String p : List.of("player-b", "player-c", "player-d", "player-a")) {
+        for (String p : List.of("player-a", "player-b", "player-c", "player-d")) {
             game.playerPlayCard(p, "", "player-b", SKIP);
         }
 

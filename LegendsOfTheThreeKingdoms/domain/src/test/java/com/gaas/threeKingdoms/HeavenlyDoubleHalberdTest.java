@@ -246,13 +246,13 @@ public class HeavenlyDoubleHalberdTest {
         assertTrue(dyingEvents.stream().anyMatch(e -> e instanceof AskPeachEvent));
         assertEquals(0, playerC.getHP());
 
-        // 所有人跳過救桃 → C 死亡 (peach-ask 順序從 dying player 開始: C → D → E → A → B)
+        // 所有人跳過救桃 → C 死亡 (peach-ask 順序從當前回合角色開始: A → B → C → D → E)
+        game.playerPlayCard("player-a", "", "player-c", PlayType.SKIP.getPlayType());
+        game.playerPlayCard("player-b", "", "player-c", PlayType.SKIP.getPlayType());
         game.playerPlayCard("player-c", "", "player-c", PlayType.SKIP.getPlayType());
         game.playerPlayCard("player-d", "", "player-c", PlayType.SKIP.getPlayType());
-        game.playerPlayCard("player-e", "", "player-c", PlayType.SKIP.getPlayType());
-        game.playerPlayCard("player-a", "", "player-c", PlayType.SKIP.getPlayType());
         List<DomainEvent> resumeEvents =
-                game.playerPlayCard("player-b", "", "player-c", PlayType.SKIP.getPlayType());
+                game.playerPlayCard("player-e", "", "player-c", PlayType.SKIP.getPlayType());
 
         // 應該恢復詢問 D 出閃
         assertTrue(resumeEvents.stream().anyMatch(e -> e instanceof AskDodgeEvent
@@ -278,13 +278,13 @@ public class HeavenlyDoubleHalberdTest {
 
         assertEquals(0, playerD.getHP());
 
-        // 所有人跳過桃 → D 永久死亡 (peach-ask: D → E → A → B → C)
-        game.playerPlayCard("player-d", "", "player-d", PlayType.SKIP.getPlayType());
-        game.playerPlayCard("player-e", "", "player-d", PlayType.SKIP.getPlayType());
+        // 所有人跳過桃 → D 永久死亡 (peach-ask 從當前回合角色開始: A → B → C → D → E)
         game.playerPlayCard("player-a", "", "player-d", PlayType.SKIP.getPlayType());
         game.playerPlayCard("player-b", "", "player-d", PlayType.SKIP.getPlayType());
+        game.playerPlayCard("player-c", "", "player-d", PlayType.SKIP.getPlayType());
+        game.playerPlayCard("player-d", "", "player-d", PlayType.SKIP.getPlayType());
         List<DomainEvent> finalEvents =
-                game.playerPlayCard("player-c", "", "player-d", PlayType.SKIP.getPlayType());
+                game.playerPlayCard("player-e", "", "player-d", PlayType.SKIP.getPlayType());
 
         // behavior stack 應為空（halberd 已結束）
         assertEquals(0, game.getTopBehavior().size());

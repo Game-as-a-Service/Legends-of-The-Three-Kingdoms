@@ -46,6 +46,7 @@ public class AoeRevivalFanKuiFlowTest extends AbstractBaseIntegrationTest {
         mockMvcUtil.playCard(gameId, "player-a", "player-a", SS7007.getCardId(), PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk());
         mockMvcUtil.playCard(gameId, "player-b", "player-a", "", skip).andExpect(status().isOk());     // 1 → 0
+        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", skip).andExpect(status().isOk());     // 求桃從當前回合角色 a 開始
         mockMvcUtil.playCard(gameId, "player-b", "player-b", "", skip).andExpect(status().isOk());     // 自己不出桃
         mockMvcUtil.playCard(gameId, "player-c", "player-b", BH3029.getCardId(), PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk());                                                         // c 救回

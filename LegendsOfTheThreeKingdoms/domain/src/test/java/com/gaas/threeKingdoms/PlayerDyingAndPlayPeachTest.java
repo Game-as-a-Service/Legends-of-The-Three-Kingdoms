@@ -30,7 +30,7 @@ public class PlayerDyingAndPlayPeachTest {
             B C D 沒有死亡
             A 玩家被 B 玩家出殺且沒有閃
             A 玩家已瀕臨死亡且狀態是 Dying
-            詢問A玩家是否出桃
+            求桃從當前回合角色 B 開始，B C D 不出桃後詢問A玩家是否出桃
                         
             When
             A 玩家出桃
@@ -102,6 +102,11 @@ public class PlayerDyingAndPlayPeachTest {
         // A玩家出skip
         game.playerPlayCard(playerA.getId(), "", playerB.getId(), "skip");
 
+        // 求桃從當前回合角色 B 開始：B、C、D 不出桃
+        game.playerPlayCard(playerB.getId(), "", playerA.getId(), "skip");
+        game.playerPlayCard(playerC.getId(), "", playerA.getId(), "skip");
+        game.playerPlayCard(playerD.getId(), "", playerA.getId(), "skip");
+
         //When A對A自己出桃
         game.playerPlayCard(playerA.getId(), BH3029.getCardId(), playerA.getId(), "active");
 
@@ -121,7 +126,7 @@ public class PlayerDyingAndPlayPeachTest {
             B C D 沒有死亡
             A 玩家被 B 玩家出殺且沒有閃
             A 玩家已瀕臨死亡且狀態是 Dying
-            詢問A玩家要不要出桃 A玩家沒有桃
+            求桃從當前回合角色 B 開始
             詢問B玩家要不要出桃
                         
             When
@@ -194,9 +199,6 @@ public class PlayerDyingAndPlayPeachTest {
         // A玩家出skip
         game.playerPlayCard(playerA.getId(), "", playerB.getId(), "skip");
 
-        // A玩家沒有桃出 skip
-        game.playerPlayCard(playerA.getId(), "", playerA.getId(), "skip");
-
         //When B對A出桃
         game.playerPlayCard(playerB.getId(), BH3029.getCardId(), playerA.getId(), "active");
 
@@ -217,7 +219,7 @@ public class PlayerDyingAndPlayPeachTest {
             B C D 沒有死亡
             A 玩家被 B 玩家出殺且沒有閃
             A 玩家已瀕臨死亡且狀態是 Dying
-            詢問A玩家要不要出桃 A玩家沒有桃
+            求桃從當前回合角色 B 開始
             詢問B玩家要不要出桃 B玩家沒有桃
             詢問C玩家要不要出桃
                         
@@ -294,9 +296,6 @@ public class PlayerDyingAndPlayPeachTest {
         // A玩家出skip
         game.playerPlayCard(playerA.getId(), "", playerB.getId(), "skip");
 
-        // A玩家沒有桃出 skip
-        game.playerPlayCard(playerA.getId(), "", playerA.getId(), "skip");
-
         // B玩家沒有桃出 skip
         game.playerPlayCard(playerB.getId(), "", playerA.getId(), "skip");
 
@@ -319,7 +318,7 @@ public class PlayerDyingAndPlayPeachTest {
             B C D 沒有死亡
             A 玩家被 B 玩家出殺且沒有閃
             A 玩家已瀕臨死亡且狀態是 Dying
-            詢問A玩家要不要出桃 A玩家沒有桃
+            求桃從當前回合角色 B 開始
             詢問B玩家要不要出桃 B玩家沒有桃
             詢問C玩家要不要出桃 C玩家沒有桃
             詢問D玩家要不要出桃
@@ -398,9 +397,6 @@ public class PlayerDyingAndPlayPeachTest {
 
         // A玩家出skip
         game.playerPlayCard(playerA.getId(), "", playerB.getId(), "skip");
-
-        // A玩家沒有桃出 skip
-        game.playerPlayCard(playerA.getId(), "", playerA.getId(), "skip");
 
         // B玩家沒有桃出 skip
         game.playerPlayCard(playerB.getId(), "", playerA.getId(), "skip");

@@ -58,10 +58,10 @@ public class GameOverBlocksFurtherActionsTest {
         game.playerPlayCard("player-a", BS8008.getCardId(), "player-b", PlayType.ACTIVE.getPlayType());
         game.playerPlayCard("player-b", "", "player-b", PlayType.SKIP.getPlayType()); // 不出閃
         // 依序詢問桃，全部 skip
+        game.playerPlayCard("player-a", "", "player-b", PlayType.SKIP.getPlayType());
         game.playerPlayCard("player-b", "", "player-b", PlayType.SKIP.getPlayType());
         game.playerPlayCard("player-c", "", "player-b", PlayType.SKIP.getPlayType());
-        game.playerPlayCard("player-d", "", "player-b", PlayType.SKIP.getPlayType());
-        List<DomainEvent> events = game.playerPlayCard("player-a", "", "player-b", PlayType.SKIP.getPlayType());
+        List<DomainEvent> events = game.playerPlayCard("player-d", "", "player-b", PlayType.SKIP.getPlayType());
 
         GameOverEvent gameOver = events.stream().filter(e -> e instanceof GameOverEvent)
                 .map(GameOverEvent.class::cast).findFirst().orElseThrow(
