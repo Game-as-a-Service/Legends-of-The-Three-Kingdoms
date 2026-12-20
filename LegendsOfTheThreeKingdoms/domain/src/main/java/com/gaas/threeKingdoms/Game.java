@@ -1666,6 +1666,11 @@ public class Game {
     private List<DomainEvent> playerUseViperSpearKillActive(Player attacker, String targetPlayerId, List<String> discardCardIds) {
         Player target = getPlayer(targetPlayerId);
 
+        // 驗證：殺的目標為「其他角色」
+        if (attacker.getId().equals(target.getId())) {
+            throw new IllegalArgumentException("Cannot target self");
+        }
+
         // 驗證：目標在攻擊範圍
         if (!isInAttackRange(attacker, target)) {
             throw new IllegalStateException(String.format("%s is not in attack range", targetPlayerId));

@@ -38,9 +38,6 @@ public class Round {
         if (handCardOptional.isEmpty()) throw new IllegalStateException("Player " + currentRoundPlayer.getId() + " have no this card: " + cardId);
 
         HandCard handCard = handCardOptional.get();
-        if (handCard instanceof Kill) {
-            killPlayedThisTurn = true;
-        }
         if (handCard instanceof Kill && (currentRoundPlayer.getEquipmentWeaponCard() instanceof RepeatingCrossbowCard
                 || com.gaas.threeKingdoms.skill.registry.SkillEngine.isKillCountUnlimited(currentRoundPlayer))) {
             // 諸葛連弩 / 咆哮：使用殺無次數限制
@@ -49,6 +46,10 @@ public class Round {
             throw new IllegalStateException("Player already played Kill Card");
         } else if (handCard instanceof Kill) {
             isShowKill = true;
+        }
+        if (handCard instanceof Kill) {
+            // 通過次數檢查才標記（被拒絕的出殺不算「使用過殺」）
+            killPlayedThisTurn = true;
         }
         return true;
     }
