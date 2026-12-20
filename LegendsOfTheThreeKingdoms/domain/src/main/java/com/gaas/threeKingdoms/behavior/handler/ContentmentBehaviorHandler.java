@@ -29,6 +29,8 @@ public class ContentmentBehaviorHandler extends PlayCardBehaviorHandler {
     protected Behavior doHandle(String playerId, String cardId, List<String> targetPlayerIdList, String playType) {
         Player player = game.getPlayer(playerId);
         Player currentReactionPlayer = game.getPlayer(targetPlayerIdList.get(0));
+        // 目標必須存活（陣亡者已離開座位表，但 getPlayer 仍查得到）
+        game.requireAliveTarget(currentReactionPlayer);
         HandCard card = player.getHand().getCard(cardId).orElseThrow(NoSuchElementException::new);
 
         String errorMessage1 = "不可以對自己出牌者出樂不思蜀";

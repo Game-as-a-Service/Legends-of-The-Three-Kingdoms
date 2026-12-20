@@ -30,6 +30,8 @@ public class NormalActiveKillBehaviorHandler extends PlayCardBehaviorHandler {
         }
         Player player = game.getPlayer(playerId);
         Player target = game.getPlayer(reactionPlayers.get(0));
+        // 目標必須存活（陣亡者已離開座位表，但 getPlayer 仍查得到）
+        game.requireAliveTarget(target);
         // 殺的目標為「其他角色」
         if (player.getId().equals(target.getId())) {
             throw new IllegalArgumentException("不能對自己使用殺");
