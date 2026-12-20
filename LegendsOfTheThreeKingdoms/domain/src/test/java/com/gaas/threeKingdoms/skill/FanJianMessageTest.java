@@ -38,7 +38,7 @@ public class FanJianMessageTest extends PassiveSkillTestBase {
         AskSkillEffectEvent ask = events.stream().filter(e -> e instanceof AskSkillEffectEvent)
                 .map(e -> (AskSkillEffectEvent) e).findFirst().orElseThrow();
         assertEquals("player-b", ask.getPlayerId());
-        assertEquals("反間：周瑜 對 孫尚香 發動反間，請 孫尚香 選擇一種花色（猜錯受到 1 點傷害）", ask.getMessage());
+        assertEquals("反間：周瑜 對 孫尚香 發動反間，請 孫尚香 選擇一種花色並抽取 周瑜 的一張手牌（花色不符受到 1 點傷害）", ask.getMessage());
         assertEquals(List.of("SPADE", "HEART", "DIAMOND", "CLUB"), ask.getOptions());
     }
 
