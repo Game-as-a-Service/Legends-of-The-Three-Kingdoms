@@ -245,11 +245,18 @@ POST /api/games/{gameId}/player:finishAction
 POST /api/games/{gameId}/player:discardCards
 ```
 
+Body 建議格式：
+
 | 欄位 | 型別 | 說明 |
 |------|------|------|
-| (body) | List\<String\> | 要棄掉的 cardId 列表 |
+| playerId | String | 棄牌玩家 ID（必須是目前回合玩家） |
+| cardIds | List\<String\> | 要棄掉的 cardId 列表 |
+
+舊格式（直接送 `List<String>` cardId 陣列、不帶 playerId）仍相容，但無法檢查呼叫者身分，前端應改送上面的物件格式。
 
 **流程**：棄牌至手牌數 = 體力值上限 → 下一位玩家回合開始
+
+**拒絕（400）**：遊戲已結束 / 目前不是棄牌階段 / playerId 不是回合玩家 / 尚有結算進行中 / 目前不需要棄牌 / 張數不等於需棄張數（不可少棄也不可多棄）/ cardId 重複 / cardId 不在該玩家手牌中。被拒絕時狀態完全不變、不廣播。
 
 ---
 

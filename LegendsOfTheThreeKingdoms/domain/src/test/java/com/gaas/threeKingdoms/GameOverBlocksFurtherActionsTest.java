@@ -133,7 +133,7 @@ public class GameOverBlocksFurtherActionsTest {
         Player a = game.getPlayer("player-a");
         int handSizeBefore = a.getHandSize();
 
-        assertRejectedBecauseGameIsOver(() -> game.playerDiscardCard(List.of(SH7046.getCardId())));
+        assertRejectedBecauseGameIsOver(() -> game.playerDiscardCard("player-a", List.of(SH7046.getCardId())));
 
         assertEquals(handSizeBefore, a.getHandSize());
     }

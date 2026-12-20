@@ -57,19 +57,24 @@ public class LianYingSkillTest extends PassiveSkillTestBase {
         assertEquals(4, b.getHP());
     }
 
-    @DisplayName("陸遜棄牌階段棄光手牌 → 連營摸一張")
+    @DisplayName("陸遜棄牌階段只能棄到手牌上限，不能多棄來棄光手牌觸發連營")
     @Test
-    public void luXunDrawsAfterDiscardingAllHandCards() {
+    public void luXunCannotOverDiscardToTriggerLianYing() {
         Game game = createGame(General.陸遜, General.劉備, General.孫權, General.孫權);
         Player a = game.getPlayer("player-a");
         a.getBloodCard().setHp(1);
         a.getHand().addCardToHand(java.util.Arrays.asList(new Kill(BS8008), new Kill(BS9009)));
         game.getCurrentRound().setRoundPhase(RoundPhase.Discard);
 
-        // 棄光兩張（需棄 1，多棄允許）
-        game.playerDiscardCard(List.of(BS8008.getCardId(), BS9009.getCardId()));
+        // 需棄 1，棄 2 張（棄光）要被拒絕
+        assertThrows(IllegalArgumentException.class,
+                () -> game.playerDiscardCard("player-a", List.of(BS8008.getCardId(), BS9009.getCardId())));
+        assertEquals(2, a.getHandSize());
 
-        assertEquals(1, a.getHandSize(), "棄光手牌 → 連營摸 1");
+        // 剛好棄 1 → 仍剩 1 張，連營不觸發
+        game.playerDiscardCard("player-a", List.of(BS8008.getCardId()));
+        assertEquals(1, a.getHandSize(), "仍有手牌 → 連營不觸發");
+        assertEquals("player-b", game.getCurrentRoundPlayer().getId());
     }
 
     @DisplayName("非陸遜出掉最後一張手牌 → 不摸牌")

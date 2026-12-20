@@ -15,10 +15,13 @@ public class DiscardCardUseCase {
 
     private final GameRepository repository;
 
-    public void execute(String gameId, List<String> cardIds, DiscardPresenter presenter) {
+    /**
+     * @param playerId 棄牌玩家 ID；可為 null（舊前端只送 cardIds 陣列），此時略過回合玩家身分檢查
+     */
+    public void execute(String gameId, String playerId, List<String> cardIds, DiscardPresenter presenter) {
         Game game = repository.findById(gameId)
                 .orElseThrow(() -> new NotFoundException("Game not found"));
-        List<DomainEvent> events = game.playerDiscardCard(cardIds);
+        List<DomainEvent> events = game.playerDiscardCard(playerId, cardIds);
         repository.save(game);
         presenter.renderEvents(events);
     }

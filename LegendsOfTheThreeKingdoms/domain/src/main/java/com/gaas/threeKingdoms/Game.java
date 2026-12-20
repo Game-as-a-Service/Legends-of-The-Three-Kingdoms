@@ -841,15 +841,48 @@ public class Game {
         return Math.max(0, player.getHandSize() - SkillEngine.handCardLimit(player));
     }
 
-    public List<DomainEvent> playerDiscardCard(List<String> cardIds) {
+    /**
+     * 棄牌階段棄牌。所有檢查都在修改狀態之前完成，任何一項不符即拒絕（400）：
+     * 遊戲未結束、目前為棄牌階段、呼叫者是回合玩家、沒有進行中的結算、張數剛好等於需棄張數、每張都是該玩家手牌且不重複。
+     *
+     * @param playerId 呼叫者玩家 ID；為 null 時略過「呼叫者是回合玩家」檢查（相容尚未傳 playerId 的舊前端）
+     */
+    public List<DomainEvent> playerDiscardCard(String playerId, List<String> cardIds) {
         checkGameIsNotOver();
-        Player player = currentRound.getCurrentRoundPlayer();
-        int needToDiscardSize = player.getHandSize() - SkillEngine.handCardLimit(player);
-        if (cardIds.size() < needToDiscardSize) {
-            throw new IllegalArgumentException(
-                    String.format("需棄 %d 張，只給了 %d 張", needToDiscardSize, cardIds.size()));
+        if (!RoundPhase.Discard.equals(currentRound.getRoundPhase())) {
+            throw new IllegalStateException(
+                    String.format("目前不是棄牌階段（目前階段：%s），不能棄牌", currentRound.getRoundPhase()));
         }
-        // todo 判斷這個玩家是否有這些牌
+        Player player = currentRound.getCurrentRoundPlayer();
+        if (playerId != null && !playerId.equals(player.getId())) {
+            throw new IllegalStateException(
+                    String.format("玩家 %s 不是目前回合玩家（%s），不能棄牌", playerId, player.getId()));
+        }
+        if (!topBehavior.isEmpty()) {
+            throw new IllegalStateException(
+                    String.format("尚有結算進行中（topBehavior size[%s]），不能棄牌", topBehavior.size()));
+        }
+        if (cardIds == null) {
+            throw new IllegalArgumentException("cardIds 不可為空");
+        }
+        int needToDiscardSize = getCurrentRoundPlayerDiscardCount();
+        if (needToDiscardSize <= 0) {
+            throw new IllegalStateException(
+                    String.format("玩家 %s 目前不需要棄牌", player.getGeneralName()));
+        }
+        if (cardIds.size() != needToDiscardSize) {
+            throw new IllegalArgumentException(
+                    String.format("需棄 %d 張，卻給了 %d 張", needToDiscardSize, cardIds.size()));
+        }
+        if (new HashSet<>(cardIds).size() != cardIds.size()) {
+            throw new IllegalArgumentException("棄牌不可重複：" + cardIds);
+        }
+        for (String cardId : cardIds) {
+            if (player.getHand().getCard(cardId).isEmpty()) {
+                throw new IllegalArgumentException(
+                        String.format("玩家 %s 手牌中沒有 %s", player.getId(), cardId));
+            }
+        }
         List<HandCard> discardCards = player.discardCards(cardIds);
         graveyard.add(discardCards);
         String message = String.format("玩家 %s 棄牌", player.getGeneralName());

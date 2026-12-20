@@ -201,7 +201,7 @@ public class GangLieAfterResolutionTest {
         assertEquals("player-a", game.getCurrentRoundPlayer().getId());
         assertEquals(RoundPhase.Discard, game.getCurrentRound().getRoundPhase());
 
-        List<DomainEvent> discard = game.playerDiscardCard(List.of(BH3029.getCardId()));
+        List<DomainEvent> discard = game.playerDiscardCard("player-a", List.of(BH3029.getCardId()));
         assertTrue(hasRoundEnd(discard));
         assertEquals(3, a.getHandSize());
         assertEquals("player-b", game.getCurrentRoundPlayer().getId(), "棄完牌換下一位");
