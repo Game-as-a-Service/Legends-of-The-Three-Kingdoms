@@ -588,7 +588,31 @@ public class Game {
         }
     }
 
+    /**
+     * 目標必須是存活角色：陣亡玩家已移出座位表但 getPlayer 仍查得到。
+     * 所有「指定目標」的入口（出牌、轉化技、武器、主動技）在改任何狀態之前呼叫。
+     */
+    public void requireAliveTarget(Player target) {
+        if (target == null) {
+            throw new IllegalArgumentException("目標不存在");
+        }
+        if (target.isAlreadyDeath() || !seatingChart.isSeated(target)) {
+            throw new IllegalArgumentException(String.format("%s 已陣亡，不能成為目標", target.getGeneralName()));
+        }
+    }
+
+    public Player requireAliveTarget(String targetPlayerId) {
+        Player target = players.stream().filter(p -> p.getId().equals(targetPlayerId)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("目標不存在: " + targetPlayerId));
+        requireAliveTarget(target);
+        return target;
+    }
+
     public boolean isInAttackRange(Player player, Player targetPlayer) {
+        // 陣亡玩家不在座位表上 → 一律不在攻擊範圍
+        if (!seatingChart.isSeated(player) || !seatingChart.isSeated(targetPlayer)) {
+            return false;
+        }
         // 攻擊距離 >= 基礎距離(座位表) + 逃走距離 + 技能距離修正（馬術 -1；下限 1）
         int dist = seatingChart.calculateDistance(player, targetPlayer);
         int escapeDist = targetPlayer.judgeEscapeDistance();
@@ -598,6 +622,9 @@ public class Game {
     }
 
     public boolean isInSnatchEffectRange(Player player, Player targetPlayer) {
+        if (!seatingChart.isSeated(player) || !seatingChart.isSeated(targetPlayer)) {
+            return false;
+        }
         // 攻擊距離 不用考慮
         // 基礎距離(座位表) + 使用 順手牽羊 玩家的 -1 馬  + 被使用 順手牽羊 玩家的 +1 馬 + 技能修正（馬術 -1） <= 1
         int dist = seatingChart.calculateDistance(player, targetPlayer);
@@ -1352,7 +1379,7 @@ public class Game {
         if (targetPlayerId == null) {
             throw new IllegalArgumentException("Conversion active play requires targetPlayerId");
         }
-        Player target = getPlayer(targetPlayerId);
+        Player target = requireAliveTarget(targetPlayerId);
 
         // 裝備區來源：先離開裝備區再驗證（攻擊距離、諸葛連弩等以失去該裝備後計算），驗證失敗就裝回去
         com.gaas.threeKingdoms.player.Equipment equipmentBefore = null;
@@ -1682,7 +1709,7 @@ public class Game {
     }
 
     private List<DomainEvent> playerUseViperSpearKillActive(Player attacker, String targetPlayerId, List<String> discardCardIds) {
-        Player target = getPlayer(targetPlayerId);
+        Player target = requireAliveTarget(targetPlayerId);
 
         // 驗證：殺的目標為「其他角色」
         if (attacker.getId().equals(target.getId())) {
@@ -1800,7 +1827,7 @@ public class Game {
 
         // 7. 攻擊範圍 + 目標免疫（空城等）驗證（兩條路徑都套用，避免 short-circuit 隱式依賴下游 handler）
         for (String targetId : targetPlayerIds) {
-            Player hdhTarget = getPlayer(targetId);
+            Player hdhTarget = requireAliveTarget(targetId);
             if (!isInAttackRange(attacker, hdhTarget)) {
                 throw new IllegalStateException(String.format("%s is not in attack range", targetId));
             }
@@ -1885,9 +1912,7 @@ public class Game {
         if (borrowedPlayer.getId().equals(user.getId())) {
             throw new IllegalArgumentException("借刀殺人只能對其他角色使用");
         }
-        if (!seatingChart.getPlayers().contains(borrowedPlayer)) {
-            throw new IllegalArgumentException(String.format("%s 已陣亡，不能成為借刀殺人的目標", borrowedPlayer.getGeneralName()));
-        }
+        requireAliveTarget(borrowedPlayer);
         if (borrowedPlayer.getEquipmentWeaponCard() == null) {
             throw new IllegalArgumentException(String.format("%s 裝備區裡沒有武器，不能成為借刀殺人的目標", borrowedPlayer.getGeneralName()));
         }

@@ -62,7 +62,7 @@ public class FanJianSkill implements ActivePhaseSkill, ChoiceResolvableSkill {
         if (targetPlayerId == null || targetPlayerId.equals(self.getId())) {
             throw new IllegalArgumentException("反間 requires another player as target");
         }
-        Player target = game.getPlayer(targetPlayerId);
+        Player target = game.requireAliveTarget(targetPlayerId);
         game.getCurrentRound().getUsedOncePerTurnSkills().add(SKILL_NAME);
 
         WaitingSkillEffectBehavior waiting = new WaitingSkillEffectBehavior(game, target, SKILL_NAME);
