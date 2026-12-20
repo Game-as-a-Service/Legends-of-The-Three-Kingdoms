@@ -1167,6 +1167,15 @@ public class Game {
         return cards;
     }
 
+    /**
+     * 從牌堆亮出牌到處理區（如五穀豐登）：不進棄牌堆，由呼叫端負責結算後的去向
+     * （被選走進手牌，剩餘的置入棄牌堆）。與 drawCardForCardEffect 不同，後者用於判定牌、會直接入棄牌堆。
+     */
+    public List<HandCard> revealCardsFromDeck(int needCount) {
+        refreshDeckWhenCardsNumLessThen(needCount);
+        return deck.deal(needCount);
+    }
+
     public GameStatusEvent getGameStatusEvent(String message) {
         List<PlayerEvent> playerEvents = getPlayers().stream().map(PlayerEvent::new).toList();
         RoundEvent roundEvent = new RoundEvent(currentRound);

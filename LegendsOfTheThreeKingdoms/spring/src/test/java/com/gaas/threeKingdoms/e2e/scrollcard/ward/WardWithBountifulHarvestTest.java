@@ -27,6 +27,7 @@ import static com.gaas.threeKingdoms.e2e.MockUtil.createPlayer;
 import static com.gaas.threeKingdoms.e2e.MockUtil.initGame;
 import static com.gaas.threeKingdoms.handcard.PlayCard.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class WardWithBountifulHarvestTest extends AbstractBaseIntegrationTest {
@@ -338,6 +339,83 @@ public class WardWithBountifulHarvestTest extends AbstractBaseIntegrationTest {
         deck.add(List.of(new Kill(BS8008), new Peach(BH3029), new Dodge(BH2028), new Dodge(BHK039)));
         game.setDeck(deck);
         repository.save(game);
+    }
+
+    @DisplayName("""
+        Given
+        玩家 A B C D，A 的回合，A 有五穀豐登，B 有無懈可擊
+        A 出五穀豐登，Phase 1 跳過，A 選 BS8008，B 用無懈抵銷自己的選牌
+
+        When
+        C 選 BH3029、D 選 BH2028（跨多個 request，每次都經 MongoDB 存取）
+
+        Then
+        沒被選走的 BHK039 置入棄牌堆，卡牌總數不變
+    """)
+    @Test
+    public void givenBPickCancelledByWard_WhenAllOthersPick_ThenLeftoverCardInGraveyard() throws Exception {
+        givenBountifulHarvestWithWardV1();
+        int before = totalCards(repository.findById(gameId).orElseThrow());
+
+        mockMvcUtil.playCard(gameId, "player-a", "", "SH3042", PlayType.ACTIVE.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        mockMvcUtil.playWardCard(gameId, "player-b", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        mockMvcUtil.playWardCard(gameId, "player-b", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        mockMvcUtil.chooseCardFromBountifulHarvest(gameId, "player-a", "BS8008")
+                .andExpect(status().isOk()).andReturn();
+        mockMvcUtil.playWardCard(gameId, "player-b", "SSJ011", PlayType.ACTIVE.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        mockMvcUtil.chooseCardFromBountifulHarvest(gameId, "player-c", "BH3029")
+                .andExpect(status().isOk()).andReturn();
+        mockMvcUtil.chooseCardFromBountifulHarvest(gameId, "player-d", "BH2028")
+                .andExpect(status().isOk()).andReturn();
+
+        Game game = repository.findById(gameId).orElseThrow();
+        assertTrue(game.getTopBehavior().isEmpty());
+        assertEquals(before, totalCards(game));
+        assertEquals(3, game.getGraveyard().size());
+        assertTrue(game.getGraveyard().contains("BHK039"));
+        assertTrue(game.getGraveyard().contains("SH3042"));
+        assertTrue(game.getGraveyard().contains("SSJ011"));
+    }
+
+    @DisplayName("""
+        Given
+        玩家 A B C D，A 的回合，A 有五穀豐登，B 有無懈可擊
+
+        When
+        A 出五穀豐登（亮出 4 張），B 出無懈抵銷整張五穀豐登
+
+        Then
+        亮出的 4 張全部置入棄牌堆，卡牌總數不變
+    """)
+    @Test
+    public void givenBHCancelledByWard_ThenAllRevealedCardsInGraveyard() throws Exception {
+        givenBountifulHarvestWithWardV1();
+        int before = totalCards(repository.findById(gameId).orElseThrow());
+
+        mockMvcUtil.playCard(gameId, "player-a", "", "SH3042", PlayType.ACTIVE.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        mockMvcUtil.playWardCard(gameId, "player-b", "SSJ011", PlayType.ACTIVE.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+
+        Game game = repository.findById(gameId).orElseThrow();
+        assertTrue(game.getTopBehavior().isEmpty());
+        assertEquals(before, totalCards(game));
+        assertEquals(6, game.getGraveyard().size());
+        for (String id : List.of("BS8008", "BH3029", "BH2028", "BHK039")) {
+            assertTrue(game.getGraveyard().contains(id), id + " should be in graveyard");
+        }
+    }
+
+    private int totalCards(Game game) {
+        int total = game.getDeck().size() + game.getGraveyard().size();
+        for (Player p : game.getPlayers()) {
+            total += p.getHandSize() + p.getEquipment().getAllEquipmentCards().size() + p.getDelayScrollCards().size();
+        }
+        return total;
     }
 
     // V1: A 有五穀豐登, B 有無懈可擊
