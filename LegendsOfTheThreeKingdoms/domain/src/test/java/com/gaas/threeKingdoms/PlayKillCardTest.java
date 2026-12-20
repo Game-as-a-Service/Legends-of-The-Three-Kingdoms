@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.AskDodgeEvent;
 import com.gaas.threeKingdoms.events.DomainEvent;
@@ -87,6 +89,7 @@ public class PlayKillCardTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         assertThrows(DistanceErrorException.class,
                 () -> game.playerPlayCard(playerA.getId(), BS8008.getCardId(), playerC.getId(), "active"));
@@ -160,6 +163,7 @@ public class PlayKillCardTest {
                 playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         //playerA 對 playerB打殺
         game.playerPlayCard(playerA.getId(), BS9009.getCardId(), playerB.getId(), "active");
@@ -241,6 +245,7 @@ public class PlayKillCardTest {
                 playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         //playerA 對 playerB打殺
         game.playerPlayCard(playerA.getId(), BS8008.getCardId(), playerB.getId(), "active");
@@ -330,6 +335,7 @@ public class PlayKillCardTest {
                 playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         //playerA 對 playerB打殺
         game.playerPlayCard(playerA.getId(), BS8008.getCardId(), playerB.getId(), "active");
@@ -418,6 +424,7 @@ public class PlayKillCardTest {
                 playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         //When playerB 對 playerA打殺
@@ -492,6 +499,7 @@ public class PlayKillCardTest {
                 playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         //playerA 對 playerB打殺
         //When

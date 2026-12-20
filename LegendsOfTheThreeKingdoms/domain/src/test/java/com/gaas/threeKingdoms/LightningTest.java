@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.*;
 import com.gaas.threeKingdoms.gamephase.Normal;
@@ -96,6 +98,7 @@ public class LightningTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // When
         List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SSA014.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -181,6 +184,7 @@ public class LightningTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // When
         Assertions.assertThrows(IllegalArgumentException.class, () ->
@@ -262,6 +266,7 @@ public class LightningTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // When: A 打出閃電
         List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SSA014.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -357,6 +362,7 @@ public class LightningTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出閃電
         game.playerPlayCard(playerA.getId(), SSA014.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -469,6 +475,7 @@ public class LightningTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出閃電
         game.playerPlayCard(playerA.getId(), SSA014.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -575,6 +582,7 @@ public class LightningTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出閃電
         game.playerPlayCard(playerA.getId(), SSA014.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -680,6 +688,7 @@ public class LightningTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出閃電
         game.playerPlayCard(playerA.getId(), SSA014.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -797,6 +806,7 @@ public class LightningTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出閃電
         game.playerPlayCard(playerA.getId(), SSA014.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -912,6 +922,7 @@ public class LightningTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出閃電
         game.playerPlayCard(playerA.getId(), SSA014.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -1042,6 +1053,7 @@ public class LightningTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出閃電
         game.playerPlayCard(playerA.getId(), SSA014.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -1177,6 +1189,7 @@ public class LightningTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出閃電
         game.playerPlayCard(playerA.getId(), SSA014.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -1319,6 +1332,7 @@ public class LightningTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出閃電
         game.playerPlayCard(playerA.getId(), SSA014.getCardId(), "", PlayType.ACTIVE.getPlayType());

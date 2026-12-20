@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms.skill;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.AskSkillEffectEvent;
@@ -50,6 +52,7 @@ public class GangLieSourceAskTest {
         Player d = build("player-d", General.甘寧, Role.TRAITOR);
         game.setPlayers(asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         a.getHand().addCardToHand(List.of(new Duel(SSA001), new Peach(BH3029), new Kill(BS8008)));

@@ -108,6 +108,7 @@ public class FinishActionTest {
                 playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         //When
@@ -195,6 +196,7 @@ public class FinishActionTest {
 
         game.setPlayers(asList(playerA, playerB, playerC, playerD));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         //When
@@ -272,6 +274,7 @@ public class FinishActionTest {
 
         game.setPlayers(asList(playerA, playerB, playerC, playerD));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         game.playerPlayCard(playerA.getId(), BS8008.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());

@@ -30,6 +30,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class BorrowedSwordResponseTargetTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private Game givenBAskedToKillC(General generalB, boolean viperSpear) {
         Game game = createGame(General.甘寧, generalB, General.甘寧, General.甘寧);
         Player b = game.getPlayer("player-b");

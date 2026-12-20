@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms.skill;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.events.AskDodgeEvent;
 import com.gaas.threeKingdoms.events.AskKillEvent;
@@ -24,6 +26,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class Batch5SkillsTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     // ===== 激將 =====
 
     @DisplayName("南蠻入侵問主公劉備出殺 → 激將改問蜀將；關羽 ACCEPT 交殺替劉備擋下")
@@ -38,6 +45,7 @@ public class Batch5SkillsTest extends PassiveSkillTestBase {
         Player d = buildPlayer("player-d", General.孫權, com.gaas.threeKingdoms.rolecard.Role.REBEL);
         game.setPlayers(java.util.Arrays.asList(a, b, c, d));
         game.setCurrentRound(new com.gaas.threeKingdoms.round.Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new com.gaas.threeKingdoms.gamephase.Normal(game));
 
         a.getHand().addCardToHand(new BarbarianInvasion(SS7007));
@@ -72,6 +80,7 @@ public class Batch5SkillsTest extends PassiveSkillTestBase {
         Player d = buildPlayer("player-d", General.孫權, com.gaas.threeKingdoms.rolecard.Role.REBEL);
         game.setPlayers(java.util.Arrays.asList(a, b, c, d));
         game.setCurrentRound(new com.gaas.threeKingdoms.round.Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new com.gaas.threeKingdoms.gamephase.Normal(game));
         a.getHand().addCardToHand(new BarbarianInvasion(SS7007));
 

@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.*;
 import com.gaas.threeKingdoms.gamephase.Normal;
@@ -84,6 +86,7 @@ public class BlackPommelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // When: A出青釭劍
         game.playerPlayCard(playerA.getId(), ES6019.getCardId(), playerA.getId(), PlayType.ACTIVE.getPlayType());
@@ -150,6 +153,7 @@ public class BlackPommelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // When: B攻擊A
         List<DomainEvent> events = game.playerPlayCard(playerB.getId(), BS8008.getCardId(), playerA.getId(), PlayType.ACTIVE.getPlayType());
@@ -223,6 +227,7 @@ public class BlackPommelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // When: B攻擊A
         List<DomainEvent> events = game.playerPlayCard(playerB.getId(), BS8008.getCardId(), playerA.getId(), PlayType.ACTIVE.getPlayType());
@@ -289,6 +294,7 @@ public class BlackPommelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A plays BorrowedSword targeting B to kill C
         game.playerPlayCard(playerA.getId(), SCK065.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -360,6 +366,7 @@ public class BlackPommelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // When: A出青釭劍
         game.playerPlayCard(playerA.getId(), ES6019.getCardId(), playerA.getId(), PlayType.ACTIVE.getPlayType());

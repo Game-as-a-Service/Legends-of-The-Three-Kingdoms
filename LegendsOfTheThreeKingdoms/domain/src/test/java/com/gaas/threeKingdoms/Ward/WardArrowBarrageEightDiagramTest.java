@@ -28,6 +28,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class WardArrowBarrageEightDiagramTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private Game givenArrowBarrageToWardHolderWithEightDiagram() {
         Game game = createGame(General.甄姬, General.諸葛亮, General.甘寧, General.甘寧);
         game.getPlayer("player-a").getHand().addCardToHand(List.of(new ArrowBarrage(SHA040)));

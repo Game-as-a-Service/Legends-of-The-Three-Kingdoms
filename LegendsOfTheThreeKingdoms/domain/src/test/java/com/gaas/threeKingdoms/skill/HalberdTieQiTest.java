@@ -29,6 +29,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class HalberdTieQiTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final HandCard RED = new Peach(BH4030);
     private static final HandCard BLACK = new Kill(BS9009);
 

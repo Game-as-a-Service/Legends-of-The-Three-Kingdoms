@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms.skill;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.behavior.behavior.NormalActiveKillBehavior;
 import com.gaas.threeKingdoms.behavior.behavior.ViperSpearKillBehavior;
@@ -35,6 +37,11 @@ import static org.junit.jupiter.api.Assertions.*;
  * 使用者回報：趙雲（沒有丈八蛇矛）龍膽閃當殺回應南蠻，log 出現「YangJun用丈八蛇矛出殺」與「丈八蛇矛發動」。
  */
 public class ConversionKillResponseEventTest extends PassiveSkillTestBase {
+
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
 
     private static PlayCardEvent onlyPlayCardEvent(List<DomainEvent> events) {
         List<PlayCardEvent> plays = events.stream()
@@ -162,6 +169,7 @@ public class ConversionKillResponseEventTest extends PassiveSkillTestBase {
         Player d = buildPlayer("player-d", General.孫權, Role.REBEL);
         game.setPlayers(Arrays.asList(a, b, c, d));
         game.setCurrentRound(new com.gaas.threeKingdoms.round.Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new com.gaas.threeKingdoms.gamephase.Normal(game));
         a.getHand().addCardToHand(new BarbarianInvasion(SS7007));
         c.getHand().addCardToHand(new Kill(BS8008));

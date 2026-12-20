@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.DomainEvent;
 import com.gaas.threeKingdoms.events.GameOverEvent;
@@ -53,6 +55,7 @@ public class GameOverBlocksFurtherActionsTest {
 
         game.setPlayers(Arrays.asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         game.playerPlayCard("player-a", BS8008.getCardId(), "player-b", PlayType.ACTIVE.getPlayType());
@@ -151,6 +154,7 @@ public class GameOverBlocksFurtherActionsTest {
         Player d = build("player-d", General.孫權, Role.MINISTER, 4);
         game.setPlayers(Arrays.asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // 萬箭齊發：b、c 都沒有閃，也沒人出桃 → 兩個反賊陸續死亡

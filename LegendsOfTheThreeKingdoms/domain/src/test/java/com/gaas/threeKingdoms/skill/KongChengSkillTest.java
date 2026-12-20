@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms.skill;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.generalcard.General;
 import com.gaas.threeKingdoms.handcard.basiccard.Kill;
@@ -37,6 +39,11 @@ import static com.gaas.threeKingdoms.handcard.PlayCard.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class KongChengSkillTest extends PassiveSkillTestBase {
+
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
 
     @DisplayName("諸葛亮手牌 0 → 不能被殺指定")
     @Test
@@ -339,6 +346,7 @@ public class KongChengSkillTest extends PassiveSkillTestBase {
         Player d = buildPlayer("player-d", General.甘寧, Role.TRAITOR);
         game.setPlayers(Arrays.asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         a.getHand().addCardToHand(new BorrowedSword(SCK065));
         b.getEquipment().setWeapon(new RepeatingCrossbowCard(ECA066));

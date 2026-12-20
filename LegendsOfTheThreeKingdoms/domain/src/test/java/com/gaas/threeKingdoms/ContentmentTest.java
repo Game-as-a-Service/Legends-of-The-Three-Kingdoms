@@ -96,6 +96,7 @@ public class ContentmentTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
 
         // When & Then
@@ -178,6 +179,7 @@ public class ContentmentTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // When & Then
         Assertions.assertThrows(IllegalArgumentException.class, () ->
@@ -254,6 +256,7 @@ public class ContentmentTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // When 玩家A打出樂不思蜀，指定玩家B
         game.playerPlayCard(playerA.getId(), SH6045.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -339,6 +342,7 @@ public class ContentmentTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // A 出 Contentment 指定 B
@@ -431,6 +435,7 @@ public class ContentmentTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // A 出 Contentment 指定 B

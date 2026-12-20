@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.behavior.behavior.BorrowedSwordBehavior;
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.BorrowedSwordEvent;
@@ -73,6 +75,7 @@ public class BorrowedSwordTargetValidationTest {
         game.setPlayers(asList(scolley, dino, yangJun, tux));
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(dino));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         return game;
     }
 

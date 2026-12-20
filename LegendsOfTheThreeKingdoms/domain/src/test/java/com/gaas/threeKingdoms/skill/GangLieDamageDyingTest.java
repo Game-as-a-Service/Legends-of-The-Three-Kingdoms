@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms.skill;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.behavior.behavior.DyingAskPeachBehavior;
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
@@ -45,6 +47,7 @@ public class GangLieDamageDyingTest {
         Player d = build("player-d", General.甘寧, Role.TRAITOR);
         game.setPlayers(asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         a.getBloodCard().setHp(1);
         a.getHand().addCardToHand(List.of(new Duel(SSA001)));

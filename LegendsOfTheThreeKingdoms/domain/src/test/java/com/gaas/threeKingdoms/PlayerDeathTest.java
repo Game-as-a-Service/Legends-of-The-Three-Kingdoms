@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.*;
 import com.gaas.threeKingdoms.gamephase.Normal;
@@ -105,6 +107,7 @@ public class PlayerDeathTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // When
@@ -203,6 +206,7 @@ public class PlayerDeathTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // When
@@ -296,6 +300,7 @@ public class PlayerDeathTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // When
@@ -388,6 +393,7 @@ public class PlayerDeathTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // When
@@ -511,6 +517,7 @@ public class PlayerDeathTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // When
@@ -632,6 +639,7 @@ public class PlayerDeathTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // When
@@ -742,6 +750,7 @@ public class PlayerDeathTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // When
@@ -857,6 +866,7 @@ public class PlayerDeathTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD, playerE);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // When
@@ -960,6 +970,7 @@ public class PlayerDeathTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // When
@@ -1098,6 +1109,7 @@ public class PlayerDeathTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD, playerE, playerF, playerG);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerD));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // When
@@ -1240,6 +1252,7 @@ public class PlayerDeathTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // When
@@ -1364,6 +1377,7 @@ public class PlayerDeathTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         // A plays Duel and assigns B
@@ -1451,6 +1465,7 @@ public class PlayerDeathTest {
 
         game.setPlayers(Arrays.asList(playerA, playerB, playerC, playerD));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         assertEquals(2, game.getSeatingChart().calculateDistance(playerA, playerC));
@@ -1543,6 +1558,7 @@ public class PlayerDeathTest {
 
         game.setPlayers(Arrays.asList(playerA, playerB, playerC, playerD));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // When：A 結束回合 → B 回合開始閃電判定失敗 → B 瀕死

@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.AskPeachEvent;
 import com.gaas.threeKingdoms.events.DomainEvent;
@@ -37,6 +39,7 @@ public class DyingAskPeachMessageTest {
 
         game.setPlayers(Arrays.asList(playerA, playerB, playerC, playerD));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         // 張飛 對 呂蒙 出殺，呂蒙 不出閃 → 扣血進入瀕死，求桃從當前回合角色 張飛 開始

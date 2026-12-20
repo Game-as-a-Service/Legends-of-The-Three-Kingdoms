@@ -26,6 +26,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class TieQiArmorTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private Game givenMaChaoKillsEightDiagramHolder(com.gaas.threeKingdoms.handcard.HandCard judgement) {
         Game game = createGame(General.馬超, General.張遼, General.甘寧, General.甘寧);
         game.getPlayer("player-a").getHand().addCardToHand(new Kill(BS8008));

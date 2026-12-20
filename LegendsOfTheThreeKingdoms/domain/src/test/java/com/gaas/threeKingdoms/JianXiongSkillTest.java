@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.behavior.Behavior;
 import com.gaas.threeKingdoms.behavior.behavior.DyingAskPeachBehavior;
 import com.gaas.threeKingdoms.behavior.behavior.WaitingJianXiongResponseBehavior;
@@ -91,6 +93,7 @@ public class JianXiongSkillTest {
         List<Player> players = asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         return game;
     }
@@ -496,6 +499,7 @@ public class JianXiongSkillTest {
         Player playerB = game.getPlayer("player-b");
         // 改成 B 為當前回合
         game.setCurrentRound(new com.gaas.threeKingdoms.round.Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         // B (曹操) 加決鬥
         playerB.getHand().addCardToHand(new Duel(SSA001));
         // A 已有 BS8008 殺；B 沒殺
@@ -985,6 +989,7 @@ public class JianXiongSkillTest {
 
         // 閃電於 B 自己的回合判定 → 求桃從當前回合角色 B 開始
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         // 直接觸發 Lightning damage（HP 1 → -2）
         game.getDamagedEvent(
                 playerB.getId(),

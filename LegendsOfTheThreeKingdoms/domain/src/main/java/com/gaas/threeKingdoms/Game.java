@@ -472,6 +472,9 @@ public class Game {
             }
             return acceptedEvent;
         }
+        // 沒有待回應的 behavior → 這是「主動使用」，只能在自己的出牌階段（棄牌階段 stack 也是空的，
+        // 沒這道檢查就能在棄牌階段出殺/錦囊/桃/裝備來縮手牌）。回應（閃/殺/桃/無懈）走上面的 stack 分支，不受影響。
+        checkIsActionPhase("主動出牌");
         // 集智判定要在 handler 之前取牌型（出牌後牌已離手）；只算非延時錦囊（樂不思蜀、閃電不觸發）
         boolean isScrollPlay = actingPlayer.getHand().getCard(cardId)
                 .map(c -> c instanceof ScrollCard scroll && !scroll.isDelayScroll())
@@ -479,6 +482,10 @@ public class Game {
         List<String> reActionPlayer = new ArrayList<>();
         reActionPlayer.add(targetPlayerId);
         Behavior behavior = playCardHandler.handle(playerId, cardId, reActionPlayer, playType);
+        if (behavior == null) {
+            // 閃 / 無懈可擊等只能用來回應的牌沒有主動出牌 handler；原本會 NPE
+            throw new IllegalArgumentException(String.format("Card [%s] cannot be played actively (playType=%s)", cardId, playType));
+        }
         if (behavior.isTargetPlayerNeedToResponse()) {
             updateTopBehavior(behavior);
         }
@@ -1737,6 +1744,7 @@ public class Game {
 
         // 分流：top behavior 決定是 active 還是 passive
         if (topBehavior.isEmpty()) {
+            checkIsActionPhase("丈八蛇矛主動出殺");
             return playerUseViperSpearKillActive(attacker, targetPlayerId, discardCardIds);
         }
         Behavior top = topBehavior.peek();
@@ -1848,6 +1856,7 @@ public class Game {
         if (!topBehavior.isEmpty()) {
             throw new IllegalStateException("Cannot use halberd kill while another behavior is pending");
         }
+        checkIsActionPhase("方天畫戟出殺");
 
         // 3. 裝備方天畫戟
         if (!(attacker.getEquipmentWeaponCard() instanceof HeavenlyDoubleHalberdCard)) {

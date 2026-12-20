@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms.Ward;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.behavior.behavior.WardBehavior;
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
@@ -100,6 +102,7 @@ public class WardWithDuelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SSA001.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -183,6 +186,7 @@ public class WardWithDuelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // When
         List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SSA001.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -268,6 +272,7 @@ public class WardWithDuelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerA.getId(), SSA001.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
 
@@ -353,6 +358,7 @@ public class WardWithDuelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerA.getId(), SSA001.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
 
@@ -443,6 +449,7 @@ public class WardWithDuelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出決鬥
         game.playerPlayCard(playerA.getId(), SSA001.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -538,6 +545,7 @@ public class WardWithDuelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出決鬥
         List<DomainEvent> event1 = game.playerPlayCard(playerA.getId(), SSA001.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -646,6 +654,7 @@ public class WardWithDuelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出決鬥
         List<DomainEvent> event1 = game.playerPlayCard(playerA.getId(), SSA001.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -737,6 +746,7 @@ public class WardWithDuelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出決鬥
         List<DomainEvent> event1 = game.playerPlayCard(playerA.getId(), SSA001.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -827,6 +837,7 @@ public class WardWithDuelTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA)); // Sets current player to A
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game)); // Ensure the game is in a phase where cards can be played
 
         game.playerPlayCard(playerA.getId(), duelCard.getId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -913,6 +924,7 @@ public class WardWithDuelTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerA)); // Sets current player to A
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game)); // Ensure the game is in a phase where cards can be played
 
         game.playerPlayCard(playerA.getId(), duelCard.getId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -992,6 +1004,7 @@ public class WardWithDuelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB)); // B 的回合
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // B 對 A 出決鬥
         game.playerPlayCard(playerB.getId(), SSA001.getCardId(), playerA.getId(), PlayType.ACTIVE.getPlayType());
@@ -1076,6 +1089,7 @@ public class WardWithDuelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // B plays Duel targeting A → WaitForWardEvent (C has Ward, B excluded as caster)
         List<DomainEvent> playEvents = game.playerPlayCard(playerB.getId(), SSA001.getCardId(), playerA.getId(), PlayType.ACTIVE.getPlayType());
@@ -1153,6 +1167,7 @@ public class WardWithDuelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A plays Duel targeting B → WaitForWardEvent (C, D have Ward)
         List<DomainEvent> playEvents = game.playerPlayCard(playerA.getId(), SSA001.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -1246,6 +1261,7 @@ public class WardWithDuelTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // B plays Duel targeting A → WaitForWardEvent (C has Ward, B excluded)
         game.playerPlayCard(playerB.getId(), SSA001.getCardId(), playerA.getId(), PlayType.ACTIVE.getPlayType());

@@ -23,6 +23,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class LiuLiDiscardEquipmentTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private Game givenAKillsDaQiao() {
         Game game = createGame(General.甘寧, General.大喬, General.甘寧, General.甘寧);
         game.getPlayer("player-a").getHand().addCardToHand(new Kill(BS8008));

@@ -65,6 +65,7 @@ public class GangLieAfterResolutionTest {
         Player d = build("player-d", General.甘寧, Role.TRAITOR);
         game.setPlayers(asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         return game;
     }
@@ -216,6 +217,7 @@ public class GangLieAfterResolutionTest {
         b.getHand().addCardToHand(List.of(new Duel(SSA001), new Kill(BS9009), new Peach(BH3029)));
         a.getHand().addCardToHand(List.of(new Kill(BS8008)));
         game.setCurrentRound(new Round(b));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.setDeck(new Deck(List.of(new Dodge(BHK039), new Dodge(BH2028), new Dismantle(SS3003))));
 
         // b 出決鬥給 a → a 出殺 → b 不出殺受傷（來源 a 不是回合玩家）

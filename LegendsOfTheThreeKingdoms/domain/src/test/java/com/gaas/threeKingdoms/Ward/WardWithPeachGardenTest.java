@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms.Ward;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.*;
@@ -56,6 +58,7 @@ public class WardWithPeachGardenTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(activePlayer));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
     }
 
     // === Test 1: A 出桃園結義，B 有無懈可擊 → WaitForWardEvent ===

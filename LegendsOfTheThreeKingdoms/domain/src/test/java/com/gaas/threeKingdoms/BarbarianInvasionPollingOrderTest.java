@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.AskKillEvent;
 import com.gaas.threeKingdoms.events.AskSkillEffectEvent;
@@ -45,6 +47,7 @@ public class BarbarianInvasionPollingOrderTest {
         Player d = build("player-d", gD, Role.TRAITOR);
         game.setPlayers(asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         return game;
     }
@@ -313,6 +316,7 @@ public class BarbarianInvasionPollingOrderTest {
         Player pd = build("player-d", General.孫權, Role.REBEL);
         game.setPlayers(asList(pa, pb, pc, pd));
         game.setCurrentRound(new Round(pa));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         game.getPlayer("player-a").getHand().addCardToHand(new BarbarianInvasion(SS7007));
         game.getPlayer("player-c").getHand().addCardToHand(new Kill(BS8008));

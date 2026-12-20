@@ -28,6 +28,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class AoeRevivalReplayTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final String SKIP = PlayType.SKIP.getPlayType();
 
     private Game givenSiMaYiAtOneHp() {

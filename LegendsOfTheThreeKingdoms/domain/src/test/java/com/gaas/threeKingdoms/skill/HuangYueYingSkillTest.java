@@ -19,6 +19,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class HuangYueYingSkillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     @DisplayName("黃月英使用錦囊（過河拆橋）→ 集智摸一張")
     @Test
     public void huangYueYingDrawsOneAfterUsingScroll() {

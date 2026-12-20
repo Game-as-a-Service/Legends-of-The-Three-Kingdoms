@@ -22,6 +22,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class AoeResponseTargetTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static PlayCardEvent responseOf(List<DomainEvent> events, String playerId) {
         return events.stream().filter(e -> e instanceof PlayCardEvent p && playerId.equals(p.getPlayerId()))
                 .map(e -> (PlayCardEvent) e).findFirst().orElseThrow(() -> new AssertionError(events.toString()));

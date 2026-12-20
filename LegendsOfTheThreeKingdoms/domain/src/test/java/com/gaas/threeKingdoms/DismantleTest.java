@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.behavior.behavior.DismantleBehavior;
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.*;
@@ -96,6 +98,7 @@ public class DismantleTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         Assertions.assertThrows(IllegalArgumentException.class, () ->  game.playerPlayCard(playerA.getId(), SS4004.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType()));
@@ -166,6 +169,7 @@ public class DismantleTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         List<DomainEvent> events =  game.playerPlayCard(playerA.getId(), SS4004.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -237,6 +241,7 @@ public class DismantleTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         List<DomainEvent> events =  game.playerPlayCard(playerA.getId(), SS4004.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -315,6 +320,7 @@ public class DismantleTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         List<DomainEvent> events =  game.playerPlayCard(playerA.getId(), SS4004.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -386,6 +392,7 @@ public class DismantleTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         List<DomainEvent> events =  game.playerPlayCard(playerA.getId(), SS4004.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -461,6 +468,7 @@ public class DismantleTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // A 出樂不思蜀，指定 C
         game.playerPlayCard(playerA.getId(), SS6006.getCardId(), playerC.getId(), PlayType.ACTIVE.getPlayType());

@@ -22,6 +22,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class LuoYiSkillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private boolean hasLuoYiAsk(List<DomainEvent> events) {
         return events.stream().anyMatch(e -> e instanceof AskSkillEffectEvent
                 && ((AskSkillEffectEvent) e).getSkillName().equals("裸衣"));
@@ -33,7 +38,7 @@ public class LuoYiSkillTest extends PassiveSkillTestBase {
         Game game = createGame(General.許褚, General.劉備, General.孫權, General.孫權);
         Player a = game.getPlayer("player-a");
 
-        List<DomainEvent> events = game.playerTakeTurnStartInJudgement(a);
+        List<DomainEvent> events = game.playerTakeTurn(a);
 
         assertTrue(hasLuoYiAsk(events), "應詢問裸衣");
         assertFalse(events.stream().anyMatch(e -> e instanceof DrawCardEvent), "詢問中尚未摸牌");
@@ -47,7 +52,7 @@ public class LuoYiSkillTest extends PassiveSkillTestBase {
         Game game = createGame(General.許褚, General.劉備, General.孫權, General.孫權);
         Player a = game.getPlayer("player-a");
 
-        game.playerTakeTurnStartInJudgement(a);
+        game.playerTakeTurn(a);
         game.playerUseSkillEffect("player-a", "裸衣", "ACCEPT", null, null);
 
         assertEquals(1, a.getHandSize(), "裸衣：2 - 1 = 1");
@@ -66,7 +71,7 @@ public class LuoYiSkillTest extends PassiveSkillTestBase {
         Game game = createGame(General.許褚, General.劉備, General.孫權, General.孫權);
         Player a = game.getPlayer("player-a");
 
-        game.playerTakeTurnStartInJudgement(a);
+        game.playerTakeTurn(a);
         game.playerUseSkillEffect("player-a", "裸衣", "ACCEPT", null, null);
 
         a.getHand().addCardToHand(new Duel(SSA001));
@@ -82,7 +87,7 @@ public class LuoYiSkillTest extends PassiveSkillTestBase {
         Game game = createGame(General.許褚, General.劉備, General.孫權, General.孫權);
         Player a = game.getPlayer("player-a");
 
-        game.playerTakeTurnStartInJudgement(a);
+        game.playerTakeTurn(a);
         game.playerUseSkillEffect("player-a", "裸衣", "SKIP", null, null);
 
         assertEquals(2, a.getHandSize(), "SKIP：正常摸 2");
@@ -114,7 +119,7 @@ public class LuoYiSkillTest extends PassiveSkillTestBase {
         Game game = createGame(General.劉備, General.許褚, General.孫權, General.孫權);
         Player a = game.getPlayer("player-a");
 
-        List<DomainEvent> events = game.playerTakeTurnStartInJudgement(a);
+        List<DomainEvent> events = game.playerTakeTurn(a);
 
         assertFalse(hasLuoYiAsk(events));
         assertEquals(2, a.getHandSize(), "正常摸 2");

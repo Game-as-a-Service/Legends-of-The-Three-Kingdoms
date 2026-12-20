@@ -48,6 +48,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class Batch2TriggeredSkillsTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private List<DomainEvent> killAndSkip(Game game, String attacker, String target) {
         game.playerPlayCard(attacker, BS8008.getCardId(), target, "active");
         return game.playerPlayCard(target, "", attacker, "skip");
@@ -347,7 +352,7 @@ public class Batch2TriggeredSkillsTest extends PassiveSkillTestBase {
         game.getDeck().add(List.of(new Dodge(BH2028), new Peach(BH4030),
                 new Peach(BH3029), new Kill(BS8008), new Kill(BS9009)));
 
-        List<DomainEvent> askEvents = game.playerTakeTurnStartInJudgement(a);
+        List<DomainEvent> askEvents = game.playerTakeTurn(a);
 
         assertTrue(askEvents.stream().anyMatch(e -> e instanceof AskSkillEffectEvent
                         && ((AskSkillEffectEvent) e).getSkillName().equals("洛神")
@@ -374,7 +379,7 @@ public class Batch2TriggeredSkillsTest extends PassiveSkillTestBase {
         Game game = createGame(General.甄姬, General.劉備, General.孫權, General.孫權);
         Player a = game.getPlayer("player-a");
         int handBefore = a.getHandSize();
-        game.playerTakeTurnStartInJudgement(a);
+        game.playerTakeTurn(a);
 
         List<DomainEvent> events = game.playerUseSkillEffect("player-a", "洛神", "SKIP", null, null);
 
@@ -397,7 +402,7 @@ public class Batch2TriggeredSkillsTest extends PassiveSkillTestBase {
         // 抽序 = BH3029(洛神紅停) → BH4030(閃電判定紅心，不中轉移) → 摸 2 = BD2093 + BD3094
         game.getDeck().add(List.of(new Dodge(BD3094), new Dodge(BD2093), new Peach(BH4030), new Peach(BH3029)));
 
-        game.playerTakeTurnStartInJudgement(a);
+        game.playerTakeTurn(a);
 
         assertTrue(a.getDelayScrollCards().stream().anyMatch(c -> c.getId().equals(SSA014.getCardId())),
                 "洛神詢問期間閃電尚未判定");
@@ -417,7 +422,7 @@ public class Batch2TriggeredSkillsTest extends PassiveSkillTestBase {
         Game game = createGame(General.劉備, General.劉備, General.孫權, General.孫權);
         Player a = game.getPlayer("player-a");
 
-        List<DomainEvent> events = game.playerTakeTurnStartInJudgement(a);
+        List<DomainEvent> events = game.playerTakeTurn(a);
 
         assertFalse(events.stream().anyMatch(e -> e instanceof SkillEffectEvent
                 && ((SkillEffectEvent) e).getSkillName().equals("洛神")));

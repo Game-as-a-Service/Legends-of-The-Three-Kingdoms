@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.behavior.behavior.DyingAskPeachBehavior;
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.AskPeachEvent;
@@ -66,6 +68,7 @@ public class DyingPeachAskOrderTest {
         a.getEquipment().setWeapon(new BlackPommelCard(ES6019)); // 青釭劍：攻擊距離 2，打得到 C
         game.setPlayers(asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         game.playerPlayCard("player-a", BS8008.getCardId(), "player-c", PlayType.ACTIVE.getPlayType());
@@ -108,6 +111,7 @@ public class DyingPeachAskOrderTest {
         Player d = build("player-d", Role.MINISTER, 4);
         game.setPlayers(asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         List<DomainEvent> events = game.finishAction("player-a"); // 輪到 B → 閃電判定 → B 瀕死
@@ -131,6 +135,7 @@ public class DyingPeachAskOrderTest {
         Player d = build("player-d", Role.TRAITOR, 4);
         game.setPlayers(asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         // A 已死亡移出座位表
         game.setSeatingChart(new SeatingChart(new ArrayList<>(List.of(b, c, d))));
 

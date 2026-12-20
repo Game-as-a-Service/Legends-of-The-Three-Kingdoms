@@ -24,6 +24,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class TieQiYinYangSwordsOrderTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     /** a = 馬超（裝雌雄雙股劍、手上一張殺）、b = 黃月英（手上一張閃）；牌堆頂 = 鐵騎判定牌。 */
     private Game givenMaChaoWithYinYangSwords(com.gaas.threeKingdoms.handcard.HandCard judgement, boolean bHasEightDiagram) {
         Game game = createGame(General.馬超, General.黃月英, General.甘寧, General.甘寧);

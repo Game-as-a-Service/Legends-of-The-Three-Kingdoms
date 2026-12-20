@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms.skill;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.behavior.behavior.ArrowBarrageBehavior;
 import com.gaas.threeKingdoms.behavior.behavior.NormalActiveKillBehavior;
@@ -41,6 +43,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class HuJiaSecondaryAskDodgeTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final String ACTIVE = PlayType.ACTIVE.getPlayType();
     private static final String SKIP = PlayType.SKIP.getPlayType();
 
@@ -54,6 +61,7 @@ public class HuJiaSecondaryAskDodgeTest extends PassiveSkillTestBase {
         Player pd = buildPlayer("player-d", d, Role.TRAITOR);
         game.setPlayers(asList(pa, pb, pc, pd));
         game.setCurrentRound(new Round(pa));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         return game;
     }

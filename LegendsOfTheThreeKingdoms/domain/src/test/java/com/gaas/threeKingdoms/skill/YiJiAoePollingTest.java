@@ -34,6 +34,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class YiJiAoePollingTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private List<String> askKillTargets(List<DomainEvent> events) {
         return events.stream().filter(e -> e instanceof AskKillEvent)
                 .map(e -> ((AskKillEvent) e).getPlayerId()).toList();

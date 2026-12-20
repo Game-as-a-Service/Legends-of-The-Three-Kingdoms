@@ -3,6 +3,7 @@ package com.gaas.threeKingdoms.e2e;
 import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.handcard.Deck;
 import com.gaas.threeKingdoms.round.Round;
+import com.gaas.threeKingdoms.round.RoundPhase;
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.gamephase.Normal;
 import com.gaas.threeKingdoms.generalcard.General;
@@ -37,6 +38,8 @@ public class MockUtil {
     public static Game initGame(String gameId, List<Player> players, Player currentRoundPlayer) {
         Game game = new Game(gameId, players);
         game.setCurrentRound(new Round(currentRoundPlayer));
+        // 預設停在回合玩家的出牌階段：主動出牌 / 主動技只能在出牌階段使用（new Round 初始為判定階段）
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         Deck deck = new Deck();
         deck.init();

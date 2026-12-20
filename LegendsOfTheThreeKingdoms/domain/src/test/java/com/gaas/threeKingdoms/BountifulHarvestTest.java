@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.BountifulHarvestChooseCardEvent;
 import com.gaas.threeKingdoms.events.BountifulHarvestEvent;
@@ -88,6 +90,7 @@ public class BountifulHarvestTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SH3042.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -173,6 +176,7 @@ public class BountifulHarvestTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         playerB.getHand().addCardToHand(Arrays.asList(new BountifulHarvest(SH3042)));
 
@@ -263,6 +267,7 @@ public class BountifulHarvestTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         playerB.getHand().addCardToHand(Arrays.asList(new BountifulHarvest(SH3042)));
 

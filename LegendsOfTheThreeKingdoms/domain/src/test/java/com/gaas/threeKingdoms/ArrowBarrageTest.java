@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.*;
 import com.gaas.threeKingdoms.gamephase.Normal;
@@ -97,6 +99,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         List<DomainEvent> events = game.playerPlayCard(playerB.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -179,6 +182,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerB.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
 
@@ -267,6 +271,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerB.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
 
@@ -357,6 +362,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerB.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
@@ -450,6 +456,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerB.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
@@ -542,6 +549,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         List<DomainEvent> playerBEvent = game.playerPlayCard(playerB.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
 
@@ -629,6 +637,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         List<DomainEvent> playerBEvent = game.playerPlayCard(playerB.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
 
@@ -721,6 +730,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         List<DomainEvent> playerBEvent = game.playerPlayCard(playerB.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
 
@@ -828,6 +838,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerB.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
 
@@ -930,6 +941,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerA.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
 
@@ -1033,6 +1045,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
 
         //When
@@ -1128,6 +1141,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // player-a 出萬箭齊發
         game.playerPlayCard(playerA.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -1231,6 +1245,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // player-a 出萬箭齊發
         game.playerPlayCard(playerA.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -1333,6 +1348,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // player-a 出萬箭齊發
         game.playerPlayCard(playerA.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -1430,6 +1446,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // player-a 出萬箭齊發
         game.playerPlayCard(playerA.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -1525,6 +1542,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // player-a 出萬箭齊發
         game.playerPlayCard(playerA.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
@@ -1620,6 +1638,7 @@ public class ArrowBarrageTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         // player-a 出萬箭齊發
         game.playerPlayCard(playerA.getId(), SHA040.getCardId(), "", PlayType.ACTIVE.getPlayType());
