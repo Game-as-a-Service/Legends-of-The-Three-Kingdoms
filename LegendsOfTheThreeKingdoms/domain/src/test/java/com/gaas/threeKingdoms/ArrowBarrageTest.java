@@ -362,6 +362,7 @@ public class ArrowBarrageTest {
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         //When
+        game.playerPlayCard(playerB.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType()); // 求桃從當前回合角色 B 開始
         List<DomainEvent> events = game.playerPlayCard(playerC.getId(), BH3029.getCardId(), playerC.getId(), "active");
 
         //Then
@@ -454,6 +455,7 @@ public class ArrowBarrageTest {
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         //When
+        game.playerPlayCard(playerB.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType()); // 求桃從當前回合角色 B 開始
         List<DomainEvent> eventsOfSkipPlayPeach = game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
 
@@ -934,10 +936,10 @@ public class ArrowBarrageTest {
         //When
         game.playerPlayCard(playerB.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> events = game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
 
         //Then

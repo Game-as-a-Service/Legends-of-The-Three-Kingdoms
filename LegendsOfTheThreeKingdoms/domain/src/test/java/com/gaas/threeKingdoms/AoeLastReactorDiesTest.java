@@ -58,12 +58,12 @@ public class AoeLastReactorDiesTest {
                 .withHand(new Hand()).withEquipment(new Equipment()).build();
     }
 
-    /** 全員（含瀕死者自己）放棄出桃 → 瀕死者死亡；回傳最後一次回應產生的 events。 */
+    /** 全員（含瀕死者 d 自己）放棄出桃 → d 死亡；求桃從當前回合角色 a 開始。回傳最後一次回應產生的 events。 */
     private List<DomainEvent> allDeclinePeach(Game game, String dyingPlayerId) {
-        game.playerPlayCard(dyingPlayerId, "", dyingPlayerId, PlayType.SKIP.getPlayType());
         game.playerPlayCard("player-a", "", dyingPlayerId, PlayType.SKIP.getPlayType());
         game.playerPlayCard("player-b", "", dyingPlayerId, PlayType.SKIP.getPlayType());
-        return game.playerPlayCard("player-c", "", dyingPlayerId, PlayType.SKIP.getPlayType());
+        game.playerPlayCard("player-c", "", dyingPlayerId, PlayType.SKIP.getPlayType());
+        return game.playerPlayCard(dyingPlayerId, "", dyingPlayerId, PlayType.SKIP.getPlayType());
     }
 
     @DisplayName("南蠻最後一位 reactor 被扣死 → 不可再對死者發 AskKill，activePlayer 回到回合玩家")
@@ -80,7 +80,7 @@ public class AoeLastReactorDiesTest {
 
         // d 是最後一位 reactor，沒有殺 → skip → 扣死 → 瀕死
         game.playerPlayCard("player-d", "", "player-a", PlayType.SKIP.getPlayType());
-        assertEquals("player-d", game.getCurrentRound().getActivePlayer().getId(), "瀕死者自己先被問桃");
+        assertEquals("player-a", game.getCurrentRound().getActivePlayer().getId(), "求桃從當前回合角色 a 開始");
 
         List<DomainEvent> deathEvents = allDeclinePeach(game, "player-d");
 
@@ -105,7 +105,7 @@ public class AoeLastReactorDiesTest {
 
         // d 是最後一位 reactor，沒有閃 → skip → 扣死 → 瀕死
         game.playerPlayCard("player-d", "", "player-a", PlayType.SKIP.getPlayType());
-        assertEquals("player-d", game.getCurrentRound().getActivePlayer().getId());
+        assertEquals("player-a", game.getCurrentRound().getActivePlayer().getId());
 
         List<DomainEvent> deathEvents = allDeclinePeach(game, "player-d");
 

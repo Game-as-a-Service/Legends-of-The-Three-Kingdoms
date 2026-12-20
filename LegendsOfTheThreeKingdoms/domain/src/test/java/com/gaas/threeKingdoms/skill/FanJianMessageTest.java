@@ -43,7 +43,7 @@ public class FanJianMessageTest extends PassiveSkillTestBase {
         AskSkillEffectEvent ask = events.stream().filter(e -> e instanceof AskSkillEffectEvent)
                 .map(e -> (AskSkillEffectEvent) e).findFirst().orElseThrow();
         assertEquals("player-b", ask.getPlayerId());
-        assertEquals("反間：周瑜 對 孫尚香 發動反間，請 孫尚香 選擇一種花色（猜錯受到 1 點傷害）", ask.getMessage());
+        assertEquals("反間：周瑜 對 孫尚香 發動反間，請 孫尚香 選擇一種花色並抽取 周瑜 的一張手牌（花色不符受到 1 點傷害）", ask.getMessage());
         assertEquals(List.of("SPADE", "HEART", "DIAMOND", "CLUB"), ask.getOptions());
     }
 
@@ -57,7 +57,7 @@ public class FanJianMessageTest extends PassiveSkillTestBase {
 
         SkillEffectEvent result = events.stream().filter(e -> e instanceof SkillEffectEvent)
                 .map(e -> (SkillEffectEvent) e).findFirst().orElseThrow();
-        assertEquals("反間：孫尚香 選擇紅心，獲得 黑桃8 殺 → 花色不符，受到 1 點傷害", result.getMessage());
+        assertEquals("反間：孫尚香 選擇紅心，獲得 周瑜 的一張手牌 → 花色不符，受到 1 點傷害", result.getMessage());
         assertTrue(result.isAccepted(), "accepted = 反間生效（目標受傷）");
     }
 
@@ -71,7 +71,7 @@ public class FanJianMessageTest extends PassiveSkillTestBase {
 
         SkillEffectEvent result = events.stream().filter(e -> e instanceof SkillEffectEvent)
                 .map(e -> (SkillEffectEvent) e).findFirst().orElseThrow();
-        assertEquals("反間：孫尚香 選擇黑桃，獲得 黑桃8 殺 → 猜中花色，不受傷", result.getMessage());
+        assertEquals("反間：孫尚香 選擇黑桃，獲得 周瑜 的一張手牌 → 猜中花色，不受傷", result.getMessage());
         assertFalse(result.isAccepted());
     }
 }

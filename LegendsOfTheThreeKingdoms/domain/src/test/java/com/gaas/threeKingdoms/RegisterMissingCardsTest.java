@@ -132,9 +132,9 @@ public class RegisterMissingCardsTest {
                 .withRoleCard(new RoleCard(Role.TRAITOR))
                 .build();
 
-        // With -1 mount: attack distance = 0(weapon) + 1(minusOne) + 1(base) = 2
+        // With -1 mount: attack range = 1(no weapon) + 1(minusOne) = 2
         assertEquals(2, playerA.judgeAttackDistance());
-        // Without: attack distance = 0(weapon) + 0(minusOne) + 1(base) = 1
+        // Without: attack range = 1(no weapon)
         assertEquals(1, playerB.judgeAttackDistance());
     }
 

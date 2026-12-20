@@ -186,6 +186,8 @@ POST /api/games/{gameId}/player:playCard
 | 青釭劍 Black Pommel | ES6019 | 空字串 | 裝備武器（range 2） → 殺無視目標防具（觸發時發 BlackPommelEffectEvent） |
 | 青龍偃月刀 Green Dragon Crescent Blade | ES5005 | 空字串 | 裝備武器（range 3） → 殺被閃抵銷時可再出一張殺對同一目標（AskGreenDragonCrescentBladeEffectEvent + GreenDragonCrescentBladeTriggerEvent） |
 | 貫石斧 Stone Piercing Axe | ED5083 | 空字串 | 裝備武器（range 3） → 殺被閃抵銷時可棄兩張牌強制命中（AskStonePiercingAxeEffectEvent + StonePiercingAxeTriggerEvent） |
+| 丈八蛇矛 Eighteen Span Viper Spear | ESQ025 | 空字串 | 裝備武器（range 3） → 可將兩張手牌當殺使用或打出（見第 18 節） |
+| 方天畫戟 Heavenly Double Halberd | EDQ103 | 空字串 | 裝備武器（range 4） → 最後一張手牌為殺時可額外指定至多兩名目標 |
 | 八卦陣 Eight Diagrams | ES2015, EC2067 | 空字串 | 裝備防具 → 需出閃時可判定（紅色=閃） |
 | 絕影 ShadowHorse | ES5018 | 空字串 | 裝備+1馬 → 其他人對你距離+1 |
 | 的盧 HexMark | EC5070 | 空字串 | 裝備+1馬 → 其他人對你距離+1 |
@@ -341,7 +343,9 @@ POST /api/games/{gameId}/player:playCard
 **`targetPlayerId` 在 skip 路徑不影響結算**：收下武器的人由後端從 borrowed sword behavior
 取（= 出借刀者），與請求帶什麼無關；該欄位只會原樣出現在廣播的 `PlayCardEvent.targetPlayerId`。
 所以前端從 `BorrowedSwordEvent` 拿不到出借刀者 id 時，送空字串 `""` 即可（習慣寫法，同其他 skip 請求）。
-出殺（`playType: "active"`）則相反 — `targetPlayerId` 必填且必須是 `attackTargetPlayerId`。
+出殺（`playType: "active"`）則相反 — 殺的目標固定是 `attackTargetPlayerId`：`targetPlayerId` 應帶 `attackTargetPlayerId`；
+帶空字串／不帶時後端自動以 `attackTargetPlayerId` 為目標；帶其他人 → 400（狀態不變、手牌不會被用掉）。
+丈八蛇矛（`player:useViperSpearKill`）、轉化殺（龍膽／武聖 `player:useSkillEffect`）回應借刀殺人同此規則。
 
 **注意**：被借刀者**無法出殺**時，系統不詢問、直接自動交出武器 —
 前端不會收到 `BorrowedSwordEvent`，直接收 `WeaponUsurpationEvent`。「能出殺」包含：手牌有殺、丈八蛇矛（兩張手牌當殺）、
@@ -1001,8 +1005,8 @@ POST /api/games/{gameId}/player:useSkillEffect
 |---|---|---|---|---|
 | 制衡（孫權） | — | `ACCEPT` | 要棄的牌（手牌+裝備 id，≥1）→ 摸等量 | — |
 | 苦肉（黃蓋） | 無次數限制；HP 1 也可（進瀕死，見下方「苦肉」） | `ACCEPT` | — | — |
-| 反間（周瑜）第一段 | 每回合 1 次 | `ACCEPT` | [要給的手牌 id] | 目標玩家 |
-| 反間 第二段（目標回應） | — | `SPADE`/`HEART`/`DIAMOND`/`CLUB` | — | — |
+| 反間（周瑜）第一段 | 每回合 1 次；周瑜須有手牌 | `ACCEPT` | —（**周瑜不選牌**；舊前端帶的牌 id 會被忽略） | 目標玩家 |
+| 反間 第二段（目標回應） | — | `SPADE`/`HEART`/`DIAMOND`/`CLUB`（所選花色） | 可選 1 個值：**周瑜手牌 index**（數字字串，0-based，盲抽；張數見 seats 中周瑜的 handSize，周瑜 id = `AskSkillEffectEvent.dataPlayerId`）；不給 = 伺服器隨機抽一張；index 越界或非數字 → 400 | — |
 | 結姻（孫尚香） | 每回合 1 次；場上須有已受傷的男性角色 | `ACCEPT` | 2 張手牌 id | **必填**：一名已受傷的男性角色（存活、非自己、hp < maxHp），你與其各回復 1 點體力（自己未受傷則不回）。目標不合法 → 400，不棄牌、不消耗次數。`SkillEffectEvent.dataPlayerId` = 目標。向下相容：舊版前端不帶 `targetPlayerId` 時，後端退回「已損失體力最多的受傷男性角色」（平手取座位順序），沒有則 400 |
 | 仁德（劉備） | 回血每回合 1 次；可多次發動 | `ACCEPT` | 要給的手牌 id（≥1；本回合累積 2 張回 1 體力） | 接收者（全部給同一人）；或改帶 `targetPlayerIds` 逐張指定、一次分給多人。全部驗證通過才給牌；每位接收者一則 `SkillEffectEvent`（`dataPlayerId` = 接收者，`dataCardIds` = 給他的牌） |
 | 激將（劉備主公技）主動出殺 | 須為主公、有其他存活蜀將；目標須在**劉備**攻擊範圍內、不能是自己；計入劉備本回合出殺次數（已出過殺且無連弩/咆哮 → 拒絕） | `ACCEPT` | — | 殺的目標 |
@@ -1208,6 +1212,7 @@ POST /api/games/{gameId}/player:useSkillEffect
   v1 自動觸發不詢問（官方為「可以」，摸牌恆有利故不問）
 - 主動換裝被蓋掉的舊裝備會進棄牌堆；`PlayEquipmentCardEvent.deprecatedCardId`
   帶的是**同欄位**被換掉的那張（換武器 → 舊武器；欄位原本為空時為 `""`）
+- 反間（標準版）：由**目標**選花色並盲抽周瑜的一張手牌，周瑜不能決定給哪張。選花色與抽牌在同一個請求送出（兩者之間沒有資訊揭露，等價於先選花色再抽）。抽到的牌在結果 `SkillEffectEvent(反間)` 的 `dataCardIds[0]` 展示；`message` 不寫牌名（「反間：X 選擇紅心，獲得 周瑜 的一張手牌 → 花色不符，受到 1 點傷害」）
 - 反間猜錯的傷害來源為周瑜：目標 HP 歸 0 進瀕死求桃，擊殺獎勵／懲罰歸周瑜；存活或被救回則觸發目標的受傷後技能（反饋／剛烈／遺計）
 - 觀星改為回合開始（準備階段，延遲錦囊判定之前）詢問，不再能於出牌階段主動發動；ARRANGE / SKIP 後接續判定 → 摸牌（觀看的牌會先於判定與摸牌被使用）
 - 觀星觀看的牌（`AskSkillEffectEvent` / ARRANGE 結果 `SkillEffectEvent` 的 `dataCardIds`）與接續摸到的牌只推給諸葛亮本人，其他玩家收到同一個 event 但 id 為 `[]`

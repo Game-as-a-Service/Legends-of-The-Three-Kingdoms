@@ -30,6 +30,11 @@ public class SnatchBehaviorHandler extends PlayCardBehaviorHandler {
         Player player = game.getPlayer(playerId);
         Player currentReactionPlayer = game.getPlayer(targetPlayerIdList.get(0));
 
+        // 順手牽羊的目標為「其他角色」（mirror DuelBehaviorHandler）
+        if (playerId.equals(currentReactionPlayer.getId())) {
+            throw new IllegalArgumentException("不能對自己使用順手牽羊");
+        }
+
         HandCard card = player.getHand().getCard(cardId).orElseThrow(NoSuchElementException::new);
 
         // 謙遜等：目標不能成為順手牽羊的目標（mirror ContentmentBehaviorHandler）

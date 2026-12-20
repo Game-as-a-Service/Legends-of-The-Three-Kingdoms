@@ -581,7 +581,7 @@ public class Game {
     public void judgementHealthStatus(Player targetPlayer) {
         if (targetPlayer.getHP() <= 0) {
             targetPlayer.setHealthStatus(HealthStatus.DYING);
-            currentRound.setActivePlayer(targetPlayer);
+            currentRound.setActivePlayer(DyingAskPeachBehavior.firstPeachAskPlayer(this, targetPlayer));
             currentRound.setDyingPlayer(targetPlayer);
             this.enterPhase(new GeneralDying(this));
             askActivePlayerPlayPeachCard();
@@ -930,10 +930,11 @@ public class Game {
             return events;
         } else {
             PlayerDyingEvent playerDyingEvent = createPlayerDyingEvent(damagedPlayer);
-            AskPeachEvent askPeachEvent = createAskPeachEvent(damagedPlayer, damagedPlayer);
+            Player firstPeachAskPlayer = DyingAskPeachBehavior.firstPeachAskPlayer(this, damagedPlayer);
+            AskPeachEvent askPeachEvent = createAskPeachEvent(firstPeachAskPlayer, damagedPlayer);
             this.enterPhase(new GeneralDying(this));
             currentRound.setDyingPlayer(damagedPlayer);
-            currentRound.setActivePlayer(damagedPlayer);
+            currentRound.setActivePlayer(firstPeachAskPlayer);
             // 判斷要不要產 PlayCardEvent，如果是 playType 是 "qilinBow" 就不產
             if (!PlayType.SYSTEM_INTERNAL.getPlayType().equals(playType)) {
                 PlayCardEvent playCardEvent = new PlayCardEvent("不出牌", damagedPlayerId, attackerPlayerId, cardId, playType);
@@ -978,14 +979,15 @@ public class Game {
         events.add(createPlayerDamagedEvent(originalHp, player));
         this.enterPhase(new GeneralDying(this));
         currentRound.setDyingPlayer(player);
-        currentRound.setActivePlayer(player);
+        Player firstPeachAskPlayer = DyingAskPeachBehavior.firstPeachAskPlayer(this, player);
+        currentRound.setActivePlayer(firstPeachAskPlayer);
         DyingAskPeachBehavior dying = new DyingAskPeachBehavior(this, player,
                 getPlayers().stream().map(Player::getId).toList(), player,
                 null, PlayType.SYSTEM_INTERNAL.getPlayType(), null);
         dying.setPendingDrawOnRevival(drawOnRevival);
         updateTopBehavior(dying);
         events.add(createPlayerDyingEvent(player));
-        events.add(createAskPeachEvent(player, player));
+        events.add(createAskPeachEvent(firstPeachAskPlayer, player));
         return events;
     }
 
@@ -1010,12 +1012,13 @@ public class Game {
         }
         this.enterPhase(new GeneralDying(this));
         currentRound.setDyingPlayer(target);
-        currentRound.setActivePlayer(target);
+        Player firstPeachAskPlayer = DyingAskPeachBehavior.firstPeachAskPlayer(this, target);
+        currentRound.setActivePlayer(firstPeachAskPlayer);
         updateTopBehavior(new DyingAskPeachBehavior(this, target, getPlayers().stream().map(Player::getId).toList(),
                 target, null, PlayType.SYSTEM_INTERNAL.getPlayType(), null,
                 null, source == null ? null : source.getId(), null));
         events.add(createPlayerDyingEvent(target));
-        events.add(createAskPeachEvent(target, target));
+        events.add(createAskPeachEvent(firstPeachAskPlayer, target));
         return events;
     }
 
@@ -1165,6 +1168,15 @@ public class Game {
         List<HandCard> cards = deck.deal(needCount);
         graveyard.add(cards);
         return cards;
+    }
+
+    /**
+     * 從牌堆亮出牌到處理區（如五穀豐登）：不進棄牌堆，由呼叫端負責結算後的去向
+     * （被選走進手牌，剩餘的置入棄牌堆）。與 drawCardForCardEffect 不同，後者用於判定牌、會直接入棄牌堆。
+     */
+    public List<HandCard> revealCardsFromDeck(int needCount) {
+        refreshDeckWhenCardsNumLessThen(needCount);
+        return deck.deal(needCount);
     }
 
     public GameStatusEvent getGameStatusEvent(String message) {
@@ -1522,17 +1534,19 @@ public class Game {
             }
             case com.gaas.threeKingdoms.skill.trigger.CardConversionSkill.AS_KILL -> {
                 // 南蠻入侵 / 決鬥 / 借刀殺人需要殺 — 走 virtual kill response 通道（事件為來源牌的 PlayCardEvent）
+                // 棄牌前先確認目標（借刀殺人只能殺 C；請求空白時補上 C）
+                String killTargetId = top.resolveVirtualKillTarget(playerId, targetPlayerId);
                 List<DomainEvent> events = new ArrayList<>();
                 // 借刀殺人帶攻擊目標 → 「對 X 使用」；南蠻 / 決鬥沒有目標 → 「打出」
-                Player killTarget = targetPlayerId == null ? null : players.stream()
-                        .filter(p -> p.getId().equals(targetPlayerId)).findFirst().orElse(null);
+                Player killTarget = killTargetId == null ? null : players.stream()
+                        .filter(p -> p.getId().equals(killTargetId)).findFirst().orElse(null);
                 events.add(new com.gaas.threeKingdoms.events.SkillEffectEvent(
                         skillName, playerId, true, List.of(sourceId), null,
                         conversionMessage(self, skillName, source, as, killTarget)));
                 events.addAll(discardConversionSource(self, sourceId, equipmentSource));
                 // 轉化殺打出也算「打出過殺」（克己）
                 markKillPlayedIfCurrentRoundPlayer(self);
-                events.addAll(top.acceptVirtualKillResponse(playerId, targetPlayerId, new VirtualKill(), List.of(sourceId),
+                events.addAll(top.acceptVirtualKillResponse(playerId, killTargetId, new VirtualKill(), List.of(sourceId),
                         com.gaas.threeKingdoms.behavior.VirtualKillResponseSource.conversion(skillName)));
                 removeCompletedBehaviors();
                 return events;
@@ -1667,6 +1681,11 @@ public class Game {
 
     private List<DomainEvent> playerUseViperSpearKillActive(Player attacker, String targetPlayerId, List<String> discardCardIds) {
         Player target = getPlayer(targetPlayerId);
+
+        // 驗證：殺的目標為「其他角色」
+        if (attacker.getId().equals(target.getId())) {
+            throw new IllegalArgumentException("Cannot target self");
+        }
 
         // 驗證：目標在攻擊範圍
         if (!isInAttackRange(attacker, target)) {

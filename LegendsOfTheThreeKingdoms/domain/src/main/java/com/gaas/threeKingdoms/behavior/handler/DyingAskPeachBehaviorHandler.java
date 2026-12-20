@@ -30,7 +30,9 @@ public class DyingAskPeachBehaviorHandler extends PlayCardBehaviorHandler {
 
     @Override
     protected Behavior doHandle(String playerId, String cardId, List<String> reactionPlayers, String playType) {
-        Player player = getPlayer(playerId);
+        // 求桃順序從當前回合角色開始，第一位出牌者不一定是瀕死者 → behaviorPlayer 以瀕死者為準
+        Player dyingPlayer = game.getCurrentRound().getDyingPlayer();
+        Player player = dyingPlayer != null ? dyingPlayer : getPlayer(playerId);
 
         List<String> players = game.getSeatingChart().getPlayers().stream()
                 .map(Player::getId)

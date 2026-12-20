@@ -190,6 +190,11 @@ public class BarbarianInvasionTest extends AbstractBaseIntegrationTest {
         expectedJson = Files.readString(path);
         assertEquals(expectedJson, playerCPlayKillJsonForD);
 
+        // B 玩家出skip（求桃從當前回合角色 B 開始）
+        mockMvcUtil.playCard(gameId, "player-b", "player-c", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        popAllPlayerMessage();
+
         // C 玩家出skip
         mockMvcUtil.playCard(gameId, "player-c", "player-c", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
@@ -249,6 +254,8 @@ public class BarbarianInvasionTest extends AbstractBaseIntegrationTest {
         // B玩家出南蠻入侵
         // C 玩家出skip殺 (for 南蠻入侵)
         // C 玩家 hp = 0 ，進入瀕臨死亡
+        // 求桃從當前回合角色 B 開始
+        // B 玩家出skip (for 瀕臨死亡出桃)
         // C 玩家出skip (for 瀕臨死亡出桃)
         // D 玩家出skip (for 瀕臨死亡出桃)
         // A 玩家出skip (for 瀕臨死亡出桃)
@@ -266,23 +273,24 @@ public class BarbarianInvasionTest extends AbstractBaseIntegrationTest {
         // C 玩家 hp = 0 瀕臨死亡
         popAllPlayerMessage();
 
+        // B 玩家出skip
+        mockMvcUtil.playCard(gameId, "player-b", "player-c", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        popAllPlayerMessage();
+
         // C 玩家出skip
         mockMvcUtil.playCard(gameId, "player-c", "player-c", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
 
-        // D 玩家出skip
+        // D 玩家出Skip
         mockMvcUtil.playCard(gameId, "player-d", "player-c", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
 
         // When
-        // A 玩家出Skip
+        // A 玩家出Skip（最後一位）
         mockMvcUtil.playCard(gameId, "player-a", "player-c", "", PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
-
-        mockMvcUtil.playCard(gameId, "player-b", "player-c", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
 
@@ -319,9 +327,12 @@ public class BarbarianInvasionTest extends AbstractBaseIntegrationTest {
         popAllPlayerMessage();
 
         //        B skip 南蠻入侵
-        //        B C D A 被詢問要不要出桃 skip
+        //        A B C D 被詢問要不要出桃 skip（從當前回合角色 A 開始）
         //        B 死亡 A 抽三張卡到手牌
         mockMvcUtil.playCard(gameId, "player-b", "player-a", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        popAllPlayerMessage();
+        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
         mockMvcUtil.playCard(gameId, "player-b", "player-b", "", PlayType.SKIP.getPlayType())
@@ -331,9 +342,6 @@ public class BarbarianInvasionTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
         mockMvcUtil.playCard(gameId, "player-d", "player-b", "", PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
-        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
         String filePathTemplate = "src/test/resources/TestJsonFile/ScrollTest/Barbarianinvasion/player_b_dead_for_%s.json";
@@ -355,14 +363,14 @@ public class BarbarianInvasionTest extends AbstractBaseIntegrationTest {
         mockMvcUtil.playCard(gameId, "player-d", "player-a", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
-        //        D A C 被詢問要不要出桃 skip
-        mockMvcUtil.playCard(gameId, "player-d", "player-d", "", PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
+        //        A C D 被詢問要不要出桃 skip（從當前回合角色 A 開始）
         mockMvcUtil.playCard(gameId, "player-a", "player-d", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
         mockMvcUtil.playCard(gameId, "player-c", "player-d", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        popAllPlayerMessage();
+        mockMvcUtil.playCard(gameId, "player-d", "player-d", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         //        Then
         //        D 死亡

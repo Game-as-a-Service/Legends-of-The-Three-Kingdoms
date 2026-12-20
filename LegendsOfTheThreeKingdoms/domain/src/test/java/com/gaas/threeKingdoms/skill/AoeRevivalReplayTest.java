@@ -42,8 +42,9 @@ public class AoeRevivalReplayTest extends PassiveSkillTestBase {
         return events.stream().anyMatch(e -> e instanceof AskSkillEffectEvent a && "反饋".equals(a.getSkillName()));
     }
 
-    /** 司馬懿瀕死 → 自己不出桃 → c 出桃救回。 */
+    /** 司馬懿瀕死 → 求桃從當前回合角色 a 開始：a、司馬懿自己不出桃 → c 出桃救回。 */
     private List<DomainEvent> rescue(Game game) {
+        game.playerPlayCard("player-a", "", "player-b", SKIP);
         game.playerPlayCard("player-b", "", "player-b", SKIP);
         return game.playerPlayCard("player-c", BH3029.getCardId(), "player-b", PlayType.ACTIVE.getPlayType());
     }

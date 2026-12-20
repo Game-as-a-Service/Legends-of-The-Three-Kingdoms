@@ -1469,27 +1469,27 @@ public class QilinBowTest {
         game.playerUseEquipment(playerA.getId(), EH5031.getCardId(), playerD.getId(), EquipmentPlayType.ACTIVE);
         game.playerChooseHorseForQilinBow(playerA.getId(), "ES5018");
 
-        //when
-        List<DomainEvent> events = game.playerPlayCard(playerD.getId(), "", playerD.getId(), "skip");
+        //when（求桃從當前回合角色 A 開始：A → B → C → D → E → F → G）
+        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), "", playerD.getId(), "skip");
 
         //Then
         assertTrue(events.stream().anyMatch(event -> event instanceof AskPeachEvent));
         assertFalse(events.stream().anyMatch(event -> event instanceof AskPlayEquipmentEffectEvent));
         AskPeachEvent askPeachEvent = (AskPeachEvent) events.stream().filter(event -> event instanceof AskPeachEvent).findFirst().get();
-        assertEquals("player-e", askPeachEvent.getPlayerId());
+        assertEquals("player-b", askPeachEvent.getPlayerId());
 
         //when
-        List<DomainEvent> eventsPlayerE = game.playerPlayCard(playerE.getId(), "", playerD.getId(), "skip");
-        assertTrue(eventsPlayerE.stream().anyMatch(event -> event instanceof AskPeachEvent));
-        assertFalse(eventsPlayerE.stream().anyMatch(event -> event instanceof AskPlayEquipmentEffectEvent));
-        askPeachEvent = (AskPeachEvent) eventsPlayerE.stream().filter(event -> event instanceof AskPeachEvent).findFirst().get();
-        assertEquals("player-f", askPeachEvent.getPlayerId());
+        List<DomainEvent> eventsPlayerB = game.playerPlayCard(playerB.getId(), "", playerD.getId(), "skip");
+        assertTrue(eventsPlayerB.stream().anyMatch(event -> event instanceof AskPeachEvent));
+        assertFalse(eventsPlayerB.stream().anyMatch(event -> event instanceof AskPlayEquipmentEffectEvent));
+        askPeachEvent = (AskPeachEvent) eventsPlayerB.stream().filter(event -> event instanceof AskPeachEvent).findFirst().get();
+        assertEquals("player-c", askPeachEvent.getPlayerId());
 
+        game.playerPlayCard(playerC.getId(), "", playerD.getId(), "skip");
+        game.playerPlayCard(playerD.getId(), "", playerD.getId(), "skip");
+        game.playerPlayCard(playerE.getId(), "", playerD.getId(), "skip");
         game.playerPlayCard(playerF.getId(), "", playerD.getId(), "skip");
-        game.playerPlayCard(playerG.getId(), "", playerD.getId(), "skip");
-        game.playerPlayCard(playerA.getId(), "", playerD.getId(), "skip");
-        game.playerPlayCard(playerB.getId(), "", playerD.getId(), "skip");
-        List<DomainEvent> eventsEnd = game.playerPlayCard(playerC.getId(), "", playerD.getId(), "skip");
+        List<DomainEvent> eventsEnd = game.playerPlayCard(playerG.getId(), "", playerD.getId(), "skip");
         assertFalse(eventsEnd.stream().anyMatch(event -> event instanceof AskPeachEvent));
         assertFalse(eventsEnd.stream().anyMatch(event -> event instanceof AskPlayEquipmentEffectEvent));
     }

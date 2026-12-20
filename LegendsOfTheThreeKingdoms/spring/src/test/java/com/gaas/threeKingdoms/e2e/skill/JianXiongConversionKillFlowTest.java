@@ -88,6 +88,7 @@ public class JianXiongConversionKillFlowTest extends AbstractBaseIntegrationTest
         assertEquals(List.of(BH2028.getCardId()), dyingBehavior.getPendingViperSpearDiscardCardIds(),
                 "轉化殺的來源牌要從 MongoDB 讀回");
 
+        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", SKIP).andExpect(status().isOk()); // 求桃從當前回合角色 a 開始
         mockMvcUtil.playCard(gameId, "player-b", "player-b", "", SKIP).andExpect(status().isOk());
         mockMvcUtil.playCard(gameId, "player-c", "player-b", BH3029.getCardId(), PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk());
