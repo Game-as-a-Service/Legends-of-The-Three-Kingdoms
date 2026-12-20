@@ -9,6 +9,7 @@ import com.gaas.threeKingdoms.player.*;
 import com.gaas.threeKingdoms.rolecard.Role;
 import com.gaas.threeKingdoms.rolecard.RoleCard;
 import com.gaas.threeKingdoms.round.Round;
+import com.gaas.threeKingdoms.round.RoundPhase;
 
 import java.util.List;
 
@@ -41,8 +42,19 @@ public abstract class PassiveSkillTestBase {
         Player d = buildPlayer("player-d", generalD, Role.TRAITOR);
         game.setPlayers(asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        if (startInActionPhase()) {
+            game.getCurrentRound().setRoundPhase(RoundPhase.Action);
+        }
         game.enterPhase(new Normal(game));
         return game;
+    }
+
+    /**
+     * 預設回合停在判定階段（new Round 的初始值，回合開始類技能的測試依賴這點）。
+     * 測主動技 / 主動轉化的 class override 成 true：這些技能只能在出牌階段發動。
+     */
+    protected boolean startInActionPhase() {
+        return false;
     }
 
     protected List<Player> players(Game game) {

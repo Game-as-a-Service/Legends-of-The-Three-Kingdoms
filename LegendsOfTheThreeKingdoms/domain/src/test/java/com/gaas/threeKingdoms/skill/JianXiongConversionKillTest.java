@@ -22,6 +22,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class JianXiongConversionKillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final String SKIP = PlayType.SKIP.getPlayType();
 
     private static Optional<AskJianXiongEffectEvent> jianXiongAsk(List<DomainEvent> events) {

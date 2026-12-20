@@ -38,7 +38,7 @@ public class JiJiangActiveKillFlowTest extends AbstractBaseIntegrationTest {
         Player b = createPlayer("player-b", 4, General.甘寧, HealthStatus.ALIVE, Role.REBEL);
         Player c = createPlayer("player-c", 4, General.關羽, HealthStatus.ALIVE, Role.MINISTER);
         Player d = createPlayer("player-d", 4, General.張飛, HealthStatus.ALIVE, Role.TRAITOR, new Kill(BS8008));
-        repository.save(initGame(gameId, Arrays.asList(a, b, c, d), a));
+        repository.save(inActionPhase(initGame(gameId, Arrays.asList(a, b, c, d), a)));
 
         mockMvcUtil.useSkillEffect(gameId, "player-a", "激將", "ACCEPT", null, "player-b").andExpect(status().isOk());
         Game asking = repository.findById(gameId).orElseThrow();
@@ -80,7 +80,7 @@ public class JiJiangActiveKillFlowTest extends AbstractBaseIntegrationTest {
         b.getEquipment().setWeapon(new RepeatingCrossbowCard(ECA066));
         Player c = createPlayer("player-c", 4, General.關羽, HealthStatus.ALIVE, Role.MINISTER, new Kill(BS8008));
         Player d = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR);
-        repository.save(initGame(gameId, Arrays.asList(a, b, c, d), a));
+        repository.save(inActionPhase(initGame(gameId, Arrays.asList(a, b, c, d), a)));
 
         mockMvcUtil.playCard(gameId, "player-a", "player-b", SCK065.getCardId(), PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk());
@@ -118,7 +118,7 @@ public class JiJiangActiveKillFlowTest extends AbstractBaseIntegrationTest {
         b.getEquipment().setWeapon(new RepeatingCrossbowCard(ECA066));
         Player c = createPlayer("player-c", 4, General.關羽, HealthStatus.ALIVE, Role.MINISTER);
         Player d = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR);
-        repository.save(initGame(gameId, Arrays.asList(a, b, c, d), a));
+        repository.save(inActionPhase(initGame(gameId, Arrays.asList(a, b, c, d), a)));
 
         mockMvcUtil.playCard(gameId, "player-a", "player-b", SCK065.getCardId(), PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk());
@@ -131,5 +131,11 @@ public class JiJiangActiveKillFlowTest extends AbstractBaseIntegrationTest {
         assertTrue(done.getPlayer("player-a").getHand().getCard(ECA066.getCardId()).isPresent());
         assertTrue(done.getTopBehavior().isEmpty());
         assertEquals("player-a", done.getCurrentRound().getActivePlayer().getId());
+    }
+
+    /** 主動技 / 主動轉化只能在出牌階段發動；initGame 的 Round 預設停在判定階段。 */
+    private static Game inActionPhase(Game game) {
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
+        return game;
     }
 }

@@ -24,6 +24,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class RevivalReplayWithoutCardTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final String SKIP = PlayType.SKIP.getPlayType();
 
     private static Optional<AskSkillEffectEvent> fanKuiAsk(List<DomainEvent> events) {

@@ -22,6 +22,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class FanJianBlindPickTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     /** 周瑜手牌：index 0 = 黑桃8 殺、index 1 = 紅心3 桃；目標 = 甘寧 player-b。 */
     private Game givenZhouYuWithSpadeAndHeart() {
         Game game = createGame(General.周瑜, General.甘寧, General.甘寧, General.甘寧);

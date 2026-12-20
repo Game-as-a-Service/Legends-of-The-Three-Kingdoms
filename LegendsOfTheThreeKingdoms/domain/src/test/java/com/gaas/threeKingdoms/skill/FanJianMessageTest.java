@@ -21,6 +21,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class FanJianMessageTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private Game givenZhouYuFanJianOnSunShangXiang() {
         Game game = createGame(General.周瑜, General.孫尚香, General.甘寧, General.甘寧);
         game.getPlayer("player-a").getHand().addCardToHand(new Kill(BS8008)); // 黑桃8 殺

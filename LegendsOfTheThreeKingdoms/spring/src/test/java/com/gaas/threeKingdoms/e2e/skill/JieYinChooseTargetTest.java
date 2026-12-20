@@ -36,7 +36,7 @@ public class JieYinChooseTargetTest extends AbstractBaseIntegrationTest {
         b.getBloodCard().setHp(3);
         c.getBloodCard().setHp(1);
         d.getBloodCard().setHp(1);
-        return initGame(gameId, Arrays.asList(a, b, c, d), a);
+        return inActionPhase(initGame(gameId, Arrays.asList(a, b, c, d), a));
     }
 
     @DisplayName("結姻帶 targetPlayerId → 自己與選擇的受傷男性各回 1，從 MongoDB 讀回後體力正確")
@@ -69,5 +69,11 @@ public class JieYinChooseTargetTest extends AbstractBaseIntegrationTest {
         assertEquals(2, saved.getPlayer("player-a").getHP());
         assertEquals(1, saved.getPlayer("player-c").getHP());
         assertEquals(2, saved.getPlayer("player-a").getHandSize());
+    }
+
+    /** 主動技 / 主動轉化只能在出牌階段發動；initGame 的 Round 預設停在判定階段。 */
+    private static Game inActionPhase(Game game) {
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
+        return game;
     }
 }

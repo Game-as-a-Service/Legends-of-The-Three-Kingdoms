@@ -29,6 +29,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class Batch4ConversionSkillsTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     @DisplayName("關羽武聖：紅色牌（桃）當殺主動使用 → 目標被問閃、skip 扣 1 血")
     @Test
     public void wuShengRedCardAsActiveKill() {

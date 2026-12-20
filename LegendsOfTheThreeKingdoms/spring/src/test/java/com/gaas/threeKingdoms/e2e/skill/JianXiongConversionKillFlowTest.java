@@ -39,7 +39,7 @@ public class JianXiongConversionKillFlowTest extends AbstractBaseIntegrationTest
         Player b = createPlayer("player-b", caoCaoHp, General.曹操, HealthStatus.ALIVE, Role.REBEL);
         Player c = createPlayer("player-c", 4, General.甘寧, HealthStatus.ALIVE, Role.MINISTER, new Peach(BH3029));
         Player d = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR);
-        repository.save(initGame(gameId, Arrays.asList(a, b, c, d), a));
+        repository.save(inActionPhase(initGame(gameId, Arrays.asList(a, b, c, d), a)));
     }
 
     private void wuShengKillOnCaoCao() throws Exception {
@@ -106,5 +106,11 @@ public class JianXiongConversionKillFlowTest extends AbstractBaseIntegrationTest
         assertTrue(done.isTopBehaviorEmpty(), done.getTopBehavior().toString());
         assertEquals("player-a", done.getCurrentRound().getActivePlayer().getId());
         mockMvcUtil.finishAction(gameId, "player-a").andExpect(status().isOk());
+    }
+
+    /** 主動技 / 主動轉化只能在出牌階段發動；initGame 的 Round 預設停在判定階段。 */
+    private static Game inActionPhase(Game game) {
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
+        return game;
     }
 }

@@ -25,6 +25,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class QiXiSkillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private Game createGanNingGame() {
         return createGame(General.甘寧, General.劉備, General.孫權, General.孫權);
     }

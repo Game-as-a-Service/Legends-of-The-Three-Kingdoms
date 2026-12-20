@@ -24,6 +24,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class Batch3ActiveSkillsTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     // ===== 制衡 =====
 
     @DisplayName("孫權制衡：棄 2（手牌+裝備）摸 2")

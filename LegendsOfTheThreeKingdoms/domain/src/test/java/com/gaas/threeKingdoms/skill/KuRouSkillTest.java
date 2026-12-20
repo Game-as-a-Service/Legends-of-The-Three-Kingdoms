@@ -28,6 +28,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class KuRouSkillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final String SKIP = PlayType.SKIP.getPlayType();
 
     /** 黃蓋為反賊、其他人用甘寧（不干擾流程）；輪到黃蓋的出牌階段。 */
@@ -40,6 +45,7 @@ public class KuRouSkillTest extends PassiveSkillTestBase {
         Player d = buildPlayer("player-d", General.甘寧, Role.TRAITOR);
         game.setPlayers(asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
         game.enterPhase(new Normal(game));
         return game;
     }

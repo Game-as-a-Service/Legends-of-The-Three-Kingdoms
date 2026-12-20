@@ -34,7 +34,7 @@ public class ConversionFromEquipmentFlowTest extends AbstractBaseIntegrationTest
     private Game givenGame(Player playerA, Player playerB) {
         Player playerC = createPlayer("player-c", 4, General.甘寧, HealthStatus.ALIVE, Role.MINISTER);
         Player playerD = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR);
-        return initGame(gameId, Arrays.asList(playerA, playerB, playerC, playerD), playerA);
+        return inActionPhase(initGame(gameId, Arrays.asList(playerA, playerB, playerC, playerD), playerA));
     }
 
     @DisplayName("武聖：裝備區麒麟弓當殺 → 讀回後武器已離開、在棄牌堆；下一個請求目標不出閃扣 1 血")
@@ -122,5 +122,11 @@ public class ConversionFromEquipmentFlowTest extends AbstractBaseIntegrationTest
         assertInstanceOf(Contentment.class, delay.get(0));
         assertEquals(EDK104.getCardId(), delay.get(0).getId());
         assertFalse(saved.getGraveyard().contains(EDK104.getCardId()));
+    }
+
+    /** 主動技 / 主動轉化只能在出牌階段發動；initGame 的 Round 預設停在判定階段。 */
+    private static Game inActionPhase(Game game) {
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
+        return game;
     }
 }
