@@ -45,4 +45,20 @@ public class GeneralCardDeckDataTest {
         assertTrue(deckData.getGeneralStack().contains("SHU001"));
         assertTrue(deckData.getGeneralStack().contains("WEI001"));
     }
+
+    @Test
+    public void testMonarchCandidatesSurviveRoundTrip() {
+        // 主公候選要跨請求（MongoDB reload）保留，主公選完才能把沒選的放回將池
+        GeneralCardDeck deck = new GeneralCardDeck();
+        deck.getGeneralStack().push(new GeneralCard(General.甘寧));
+        deck.setMonarchCandidates(new java.util.ArrayList<>(java.util.List.of(
+                new GeneralCard(General.劉備), new GeneralCard(General.曹操))));
+
+        GeneralCardDeck restored = GeneralCardDeckData.fromDomain(deck).toDomain();
+        restored.returnUnchosenMonarchCandidates(General.劉備.getGeneralId());
+
+        assertEquals(2, restored.getGeneralStack().size());
+        assertEquals(General.曹操.getGeneralId(), restored.getGeneralStack().get(0).getGeneralId());
+        assertEquals(General.甘寧.getGeneralId(), restored.getGeneralStack().peek().getGeneralId());
+    }
 }
