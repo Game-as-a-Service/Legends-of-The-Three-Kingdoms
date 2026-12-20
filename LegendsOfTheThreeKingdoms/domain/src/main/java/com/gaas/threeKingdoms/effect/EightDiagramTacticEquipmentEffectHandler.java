@@ -81,6 +81,9 @@ public class EightDiagramTacticEquipmentEffectHandler extends EquipmentEffectHan
                 .map(EffectEvent.class::cast)
                 .allMatch(EffectEvent::isSuccess);
 
+        // 天妒等：判定牌生效後技能（郭嘉自己穿八卦陣的判定牌；鬼才替換後即為最終判定牌）
+        domainEvents.addAll(SkillEngine.afterJudgement(game, player, judgementCard));
+
         Behavior topBehavior = game.peekTopBehavior();
         boolean isOneRoundBehavior = topBehavior.judgeWhetherRemoveTopBehavior();
         topBehavior.setIsOneRound(isOneRoundBehavior && isEightDiagramTacticEffectSuccess);
