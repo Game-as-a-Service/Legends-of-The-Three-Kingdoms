@@ -127,6 +127,14 @@ public class WaitingJiJiangResponseBehavior extends Behavior {
         if (mode == Mode.ACTIVE_KILL && !game.isInAttackRange(liuBei, target)) {
             throw new IllegalStateException(String.format("%s is not in attack range", targetPlayerId));
         }
+        if (mode == Mode.BORROWED_SWORD && shu.getId().equals(targetPlayerId)
+                && wouldBeImmuneToKillAfterGiving(shu, killCard)) {
+            // 借刀殺人的殺在劉備回應時才使用（目標 C = 代出者本人）：諸葛亮交出最後一張殺後即空城，
+            // 這張殺不能指定他 → 拒絕這次代出（牌尚未移動），他可改為拒絕激將
+            throw new IllegalStateException(String.format(
+                    "%s cannot be targeted by Kill after giving away the last hand card (target immunity skill)",
+                    targetPlayerId));
+        }
 
         isOneRound = true;
         game.removeCompletedBehaviors();
@@ -150,6 +158,17 @@ public class WaitingJiJiangResponseBehavior extends Behavior {
         events.addAll(game.playerPlayCard(liuBeiPlayerId, killCard.getId(), targetPlayerId,
                 PlayType.ACTIVE.getPlayType()));
         return events;
+    }
+
+    /** 代出者把 killCard 交出後是否免疫殺（如空城）：暫時移出手牌判斷，判斷完原樣還原（保留手牌順序）。 */
+    private static boolean wouldBeImmuneToKillAfterGiving(Player shu, HandCard killCard) {
+        List<HandCard> original = new ArrayList<>(shu.getHand().getCards());
+        shu.getHand().playCard(killCard.getId());
+        try {
+            return com.gaas.threeKingdoms.skill.registry.SkillEngine.isImmuneToCard(shu, new VirtualKill());
+        } finally {
+            shu.getHand().setCards(original);
+        }
     }
 
     private List<DomainEvent> resolveDecline(String shuPlayerId) {

@@ -14,6 +14,7 @@ import com.gaas.threeKingdoms.events.PlayCardEvent;
 import com.gaas.threeKingdoms.skill.registry.SkillEngine;
 import com.gaas.threeKingdoms.handcard.HandCard;
 import com.gaas.threeKingdoms.handcard.PlayType;
+import com.gaas.threeKingdoms.handcard.basiccard.VirtualKill;
 import com.gaas.threeKingdoms.handcard.equipmentcard.EquipmentCard;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.BlackPommelCard;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.GreenDragonCrescentBladeCard;
@@ -296,7 +297,9 @@ public class NormalActiveKillBehavior extends Behavior
                 "出牌", cardSourcePlayerId, behaviorPlayer.getId(), dodgeCardId, playType);
 
         // 青龍偃月刀效果：攻擊者裝備青龍偃月刀時，可再出一張殺
-        if (behaviorPlayer.getEquipmentWeaponCard() instanceof GreenDragonCrescentBladeCard) {
+        // 目標此時不能成為殺的目標（空城：諸葛亮以最後一張手牌出閃）→ 追殺沒有合法目標，不詢問
+        if (behaviorPlayer.getEquipmentWeaponCard() instanceof GreenDragonCrescentBladeCard
+                && !SkillEngine.isImmuneToCard(game.getPlayer(dodgedPlayerId), new VirtualKill())) {
             isOneRound = false;
             currentRound.setActivePlayer(behaviorPlayer);
             // 使用 this.cardId/this.card（殺的），不是 parameter dodgeCardId（閃的）

@@ -1521,6 +1521,8 @@ public class Game {
             }
             case com.gaas.threeKingdoms.skill.trigger.CardConversionSkill.AS_KILL -> {
                 // 南蠻入侵 / 決鬥 / 借刀殺人需要殺 — 走 virtual kill response 通道（事件為來源牌的 PlayCardEvent）
+                // 場景特定前置驗證（借刀殺人：需帶攻擊目標、目標不能免疫殺）— 必須在棄來源牌之前
+                top.validateBeforeVirtualKillResponse(playerId, targetPlayerId);
                 List<DomainEvent> events = new ArrayList<>();
                 // 借刀殺人帶攻擊目標 → 「對 X 使用」；南蠻 / 決鬥沒有目標 → 「打出」
                 Player killTarget = targetPlayerId == null ? null : players.stream()
