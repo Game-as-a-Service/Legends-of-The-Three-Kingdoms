@@ -151,7 +151,7 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
                     return events;
                 } else if (isMonarch(dyingPlayer)) {
                     SettlementEvent settlementEvent = new SettlementEvent(dyingPlayer);
-                    GameOverEvent gameOverEvent = new GameOverEvent(game.createGameOverMessage(), getWinners(game.getPlayers(), List.of(Role.REBEL)));
+                    GameOverEvent gameOverEvent = new GameOverEvent(game.createGameOverMessage(dyingPlayer), getWinners(game.getPlayers(), List.of(Role.REBEL)));
                     game.enterPhase(new GameOver(game));
                     events.addAll(List.of(settlementEvent, gameOverEvent));
                     events.add(game.getGameStatusEvent("主公死亡"));

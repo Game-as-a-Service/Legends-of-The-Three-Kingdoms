@@ -565,15 +565,6 @@ public class Game {
         return Stream.of(qilingBowEvents, normalKillEvents).flatMap(Collection::stream).collect(Collectors.toList());
     }
 
-    public void playerDeadSettlement() {
-        Player deathPlayer = currentRound.getDyingPlayer();
-        if (deathPlayer.getRoleCard().getRole().equals(Role.MONARCH)) {
-            this.enterPhase(new GameOver(this));
-            gamePhase.execute();
-            // TODO 主動推反賊獲勝訊息給前端
-        }
-    }
-
     public void setGamePhase(GamePhase gamePhase) {
         this.gamePhase = gamePhase;
     }
@@ -903,8 +894,13 @@ public class Game {
         currentRound.setCurrentCard(card);
     }
 
-    public String createGameOverMessage() {
-        Player deadPlayer = players.stream().filter(player -> player.getHP() == 0).findFirst().get();
+    /**
+     * 主公死亡的結算訊息。死者由呼叫端（瀕死求桃結算）直接傳入：
+     * HP 沒有下限（閃電 3 點、裸衣殺 2 點可把 1 HP 打到 -2 / -1），
+     * 不能用 HP == 0 反查死者——會找不到（NoSuchElementException，遊戲卡死），
+     * 或撈到更早死、剛好停在 0 HP 的其他玩家而產生錯誤訊息。
+     */
+    public String createGameOverMessage(Player deadPlayer) {
         String gameOverMessage = "";
         if (deadPlayer.getRoleCard().getRole() == Role.MONARCH) {
             for (Player player : players) {
