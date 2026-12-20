@@ -37,6 +37,8 @@ public class FanJianBlindPickFlowTest extends AbstractBaseIntegrationTest {
         Player playerC = createPlayer("player-c", 4, General.甘寧, HealthStatus.ALIVE, Role.REBEL);
         Player playerD = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR);
         Game game = initGame(gameId, Arrays.asList(zhouYu, playerB, playerC, playerD), zhouYu);
+        // 主動技只能在出牌階段發動；initGame 的 Round 預設停在判定階段
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
         Deck deck = new Deck();
         deck.add(new ArrayList<>(List.of(new Kill(BS9009), new Peach(BH4030), new Peach(BH7033), new Kill(BC0075))));
         game.setDeck(deck);
