@@ -26,6 +26,7 @@ public class RoundData {
     private int renDeGivenCount;
     private boolean renDeHealed;
     private boolean killPlayedThisTurn;
+    private boolean contentmentSucceededThisTurn;
 
     public static RoundData fromDomain(Round round) {
         if (round == null) {
@@ -44,6 +45,7 @@ public class RoundData {
                 .renDeGivenCount(round.getRenDeGivenCount())
                 .renDeHealed(round.isRenDeHealed())
                 .killPlayedThisTurn(round.isKillPlayedThisTurn())
+                .contentmentSucceededThisTurn(round.isContentmentSucceededThisTurn())
                 .build();
     }
 
@@ -61,6 +63,7 @@ public class RoundData {
         round.setRenDeGivenCount(this.renDeGivenCount);
         round.setRenDeHealed(this.renDeHealed);
         round.setKillPlayedThisTurn(this.killPlayedThisTurn);
+        round.setContentmentSucceededThisTurn(this.contentmentSucceededThisTurn);
         return round;
     }
 }

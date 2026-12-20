@@ -70,11 +70,18 @@ public class LightningJudgementBehavior extends Behavior implements com.gaas.thr
         isOneRound = true;
         game.removeCompletedBehaviors();
 
+        // 閃電劈中 → 瀕死求桃：本 behavior 壓在 DyingAskPeachBehavior 之下，直接移除；
+        // 救回後由 DyingAskPeachBehavior 接回剩餘判定與摸牌（此時不可先推進到摸牌階段）
+        if (!game.isTopBehaviorEmpty() && game.peekTopBehavior() instanceof DyingAskPeachBehavior) {
+            game.getTopBehavior().remove(this);
+            return events;
+        }
+
         game.getCurrentRound().setStage(Stage.Normal);
         game.getCurrentRound().setActivePlayer(behaviorPlayer);
 
         // Continue remaining delay scroll judgements and draw phase
-        // Lightning judgement does not cause a Contentment success, so pass false
+        // 先前已生效的樂不思蜀記在 Round（contentmentSucceededThisTurn），continueJudgementAndDraw 會一併採計
         events.addAll(game.continueJudgementAndDraw(behaviorPlayer, false));
 
         return events;

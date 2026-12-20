@@ -26,6 +26,9 @@ public class Round {
     private boolean renDeHealed = false;
     // 克己：本回合是否使用過殺（isShowKill 會被諸葛連弩/咆哮重設，不能拿來判斷）
     private boolean killPlayedThisTurn = false;
+    // 樂不思蜀本回合判定生效（跳過出牌階段）。判定區可能還有閃電等後續判定（無懈詢問、瀕死求桃、鬼才）
+    // 跨請求暫停，續判時不能只靠參數傳遞，否則結果會遺失（需經 RoundData 持久化）
+    private boolean contentmentSucceededThisTurn = false;
 
     public Round (Player currentRoundPlayer) {
         this.roundPhase = RoundPhase.Judgement;
