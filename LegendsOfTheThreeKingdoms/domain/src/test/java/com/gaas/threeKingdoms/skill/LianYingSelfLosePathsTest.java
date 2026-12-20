@@ -11,6 +11,7 @@ import com.gaas.threeKingdoms.handcard.basiccard.Dodge;
 import com.gaas.threeKingdoms.handcard.basiccard.Kill;
 import com.gaas.threeKingdoms.handcard.basiccard.Peach;
 import com.gaas.threeKingdoms.handcard.equipmentcard.mountscard.RedRabbitHorse;
+import com.gaas.threeKingdoms.handcard.equipmentcard.mountscard.ShadowHorse;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.*;
 import com.gaas.threeKingdoms.handcard.scrollcard.BarbarianInvasion;
 import com.gaas.threeKingdoms.handcard.scrollcard.Dismantle;
@@ -181,17 +182,18 @@ public class LianYingSelfLosePathsTest extends PassiveSkillTestBase {
         Player b = game.getPlayer("player-b");
         a.getEquipment().setWeapon(new StonePiercingAxeCard(ED5083));
         a.getEquipment().setMinusOne(new RedRabbitHorse(EH5044));
+        a.getEquipment().setPlusOne(new ShadowHorse(ES5018));
         a.getHand().addCardToHand(List.of(new Kill(BS8008), new Peach(BH3029)));
         b.getHand().addCardToHand(new Dodge(BH2028));
 
         game.playerPlayCard("player-a", BS8008.getCardId(), "player-b", PlayType.ACTIVE.getPlayType());
         game.playerPlayCard("player-b", BH2028.getCardId(), "player-a", PlayType.ACTIVE.getPlayType());
-        // 讓陸遜發動貫石斧時手牌為 0，只能棄裝備區的兩張
+        // 讓陸遜發動貫石斧時手牌為 0，只能棄裝備區的兩張（貫石斧本身不能棄，棄兩匹馬）
         a.playCard(BH3029.getCardId());
         assertEquals(0, a.getHandSize());
         List<DomainEvent> events = game.playerUseStonePiercingAxeEffect("player-a",
                 AskStonePiercingAxeEffectEvent.Choice.DISCARD_TWO,
-                List.of(ED5083.getCardId(), EH5044.getCardId()));
+                List.of(ES5018.getCardId(), EH5044.getCardId()));
 
         assertEquals(3, b.getHP(), "強制命中");
         assertEquals(0, a.getHandSize(), "沒失去手牌 → 連營不摸");
