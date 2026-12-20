@@ -186,6 +186,8 @@ POST /api/games/{gameId}/player:playCard
 | 青釭劍 Black Pommel | ES6019 | 空字串 | 裝備武器（range 2） → 殺無視目標防具（觸發時發 BlackPommelEffectEvent） |
 | 青龍偃月刀 Green Dragon Crescent Blade | ES5005 | 空字串 | 裝備武器（range 3） → 殺被閃抵銷時可再出一張殺對同一目標（AskGreenDragonCrescentBladeEffectEvent + GreenDragonCrescentBladeTriggerEvent） |
 | 貫石斧 Stone Piercing Axe | ED5083 | 空字串 | 裝備武器（range 3） → 殺被閃抵銷時可棄兩張牌強制命中（AskStonePiercingAxeEffectEvent + StonePiercingAxeTriggerEvent） |
+| 丈八蛇矛 Eighteen Span Viper Spear | ESQ025 | 空字串 | 裝備武器（range 3） → 可將兩張手牌當殺使用或打出（見第 18 節） |
+| 方天畫戟 Heavenly Double Halberd | EDQ103 | 空字串 | 裝備武器（range 4） → 最後一張手牌為殺時可額外指定至多兩名目標 |
 | 八卦陣 Eight Diagrams | ES2015, EC2067 | 空字串 | 裝備防具 → 需出閃時可判定（紅色=閃） |
 | 絕影 ShadowHorse | ES5018 | 空字串 | 裝備+1馬 → 其他人對你距離+1 |
 | 的盧 HexMark | EC5070 | 空字串 | 裝備+1馬 → 其他人對你距離+1 |

@@ -5,6 +5,7 @@ import com.gaas.threeKingdoms.handcard.equipmentcard.EquipmentCard;
 import com.gaas.threeKingdoms.player.Player;
 
 public abstract class WeaponCard extends EquipmentCard {
+    /** 武器牌面上的攻擊範圍（標準版：連弩 1、青釭/雌雄 2、青龍/丈八/貫石 3、方天 4、麒麟 5） */
     protected int weaponDistance;
 
     public WeaponCard(PlayCard playCard, int weaponDistance) {

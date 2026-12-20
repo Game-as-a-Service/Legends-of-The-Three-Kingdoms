@@ -24,7 +24,7 @@ import java.util.Optional;
 public class QilinBowCard extends WeaponCard {
 
     public QilinBowCard(PlayCard playCard) {
-        super(playCard, 4);
+        super(playCard, 5);
     }
 
     @Override
