@@ -46,6 +46,7 @@ public class BorrowedSwordBehavior extends Behavior {
         if (isKillCard(cardId)) {
             // 殺的目標固定是出借刀者指定的 C；請求帶的 targetPlayerId 只能空白或等於 C
             String attackTargetPlayerId = resolveVirtualKillTarget(playerId, targetPlayerId);
+            requireKillTargetable(attackTargetPlayerId);
             Behavior behavior = new NormalActiveKillBehavior(game, player, List.of(attackTargetPlayerId), player, cardId, playType, player.getHand().getCard(cardId).get());
             isOneRound = true;
             game.updateTopBehavior(behavior);
@@ -88,7 +89,21 @@ public class BorrowedSwordBehavior extends Behavior {
 
     @Override
     public void validateBeforeVirtualKillResponse(String playerId, String targetPlayerId) {
-        resolveVirtualKillTarget(playerId, targetPlayerId);
+        String attackTargetPlayerId = resolveVirtualKillTarget(playerId, targetPlayerId);
+        requireKillTargetable(attackTargetPlayerId);
+    }
+
+    /**
+     * B 回應出殺時重新檢查目標能否成為殺的目標（空城等）：A 指定 C 之後到 B 回應之前，
+     * C 可能已失去最後一張手牌（如在無懈可擊連鎖中打出最後一張無懈）。必須在移動任何牌之前呼叫。
+     */
+    private void requireKillTargetable(String targetPlayerId) {
+        Player target = game.getPlayers().stream()
+                .filter(p -> p.getId().equals(targetPlayerId)).findFirst().orElse(null);
+        if (target != null && SkillEngine.isImmuneToCard(target, new VirtualKill())) {
+            throw new IllegalStateException(String.format(
+                    "%s cannot be targeted by Kill (target immunity skill)", targetPlayerId));
+        }
     }
 
     @Override
@@ -129,7 +144,11 @@ public class BorrowedSwordBehavior extends Behavior {
 
         // B 無法出殺（殺／丈八蛇矛／激將／龍膽、武聖等轉化技皆不行）→ weapon usurpation
         boolean cannotProduceKill = !SkillEngine.canProduceKill(game, borrowedPlayer);
-        if (cannotProduceKill) {
+        // C 此時已不能成為殺的目標（空城：A 指定後 C 在無懈可擊連鎖中打出最後一張手牌）
+        // → B 沒有合法的殺可出，同樣視為不出殺、武器交給 A
+        Player attackTarget = game.getPlayer(attackTargetPlayerId);
+        boolean targetImmune = attackTarget != null && SkillEngine.isImmuneToCard(attackTarget, new VirtualKill());
+        if (cannotProduceKill || targetImmune) {
             WeaponCard targetWeaponCard = borrowedPlayer.getEquipmentWeaponCard();
             borrowedPlayer.getEquipment().setWeapon(null);
             behaviorPlayer.getHand().addCardToHand(targetWeaponCard);

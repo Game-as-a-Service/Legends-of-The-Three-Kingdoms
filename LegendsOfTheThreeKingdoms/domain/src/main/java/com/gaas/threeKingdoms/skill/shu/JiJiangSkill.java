@@ -115,6 +115,10 @@ public class JiJiangSkill implements BeforeAskKillSkill, ActivePhaseSkill {
                 || !self.getId().equals(game.getCurrentRound().getActivePlayer().getId())) {
             throw new IllegalStateException(self.getId() + " is not being asked to kill by BorrowedSword");
         }
+        if (SkillEngine.isImmuneToCard(game.getPlayer(attackTargetId), new VirtualKill())) {
+            throw new IllegalStateException(String.format(
+                    "%s cannot be targeted by Kill (target immunity skill)", attackTargetId));
+        }
         return startPolling(game, self, WaitingJiJiangResponseBehavior.Mode.BORROWED_SWORD, attackTargetId);
     }
 
