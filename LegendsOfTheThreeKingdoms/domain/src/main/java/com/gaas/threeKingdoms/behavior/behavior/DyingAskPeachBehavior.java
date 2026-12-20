@@ -63,12 +63,64 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
         this.pendingViperSpearDiscardCardIds = pendingViperSpearDiscardCardIds == null
                 ? null
                 : List.copyOf(pendingViperSpearDiscardCardIds);
-        List<Player> players = game.getSeatingChart().getPlayers();
-        int damagedPlayerIndex = players.indexOf(behaviorPlayer);
-        List<Player> reorderedPlayerList = new ArrayList<>();
-        reorderedPlayerList.addAll(players.subList(damagedPlayerIndex, players.size()));
-        reorderedPlayerList.addAll(players.subList(0, damagedPlayerIndex));
-        this.reactionPlayers = reorderedPlayerList.stream().map(Player::getId).toList();
+        this.reactionPlayers = peachAskOrder(game, behaviorPlayer).stream().map(Player::getId).toList();
+    }
+
+    /**
+     * 求桃順序（標準版）：從當前回合角色開始，依座位順序詢問所有存活角色（含瀕死者自己）。
+     * 當前回合角色已死亡（不在座位表）或沒有回合時，從其座位之後第一位存活角色開始；
+     * 完全推算不到時退回從瀕死者開始。
+     */
+    public static List<Player> peachAskOrder(Game game, Player dyingPlayer) {
+        List<Player> seated = game.getSeatingChart().getPlayers();
+        int start = startIndexOfPeachAsk(game, seated);
+        if (start < 0) {
+            start = Math.max(0, seated.indexOf(dyingPlayer));
+        }
+        List<Player> ordered = new ArrayList<>();
+        ordered.addAll(seated.subList(start, seated.size()));
+        ordered.addAll(seated.subList(0, start));
+        return ordered;
+    }
+
+    /** 第一位被問桃的角色。 */
+    public static Player firstPeachAskPlayer(Game game, Player dyingPlayer) {
+        List<Player> ordered = peachAskOrder(game, dyingPlayer);
+        return ordered.isEmpty() ? dyingPlayer : ordered.get(0);
+    }
+
+    private static int startIndexOfPeachAsk(Game game, List<Player> seated) {
+        Round round = game.getCurrentRound();
+        Player roundPlayer = round == null ? null : round.getCurrentRoundPlayer();
+        if (roundPlayer == null) {
+            return -1;
+        }
+        int idx = seated.indexOf(roundPlayer);
+        if (idx >= 0) {
+            return idx;
+        }
+        // 當前回合角色已死亡（已移出座位表）→ 依原始座位順序找其後第一位存活角色
+        List<Player> allPlayers = game.getPlayers();
+        int seat = allPlayers.indexOf(roundPlayer);
+        if (seat < 0) {
+            return -1;
+        }
+        for (int i = 1; i <= allPlayers.size(); i++) {
+            int candidate = seated.indexOf(allPlayers.get((seat + i) % allPlayers.size()));
+            if (candidate >= 0) {
+                return candidate;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * 從 MongoDB 還原時使用：沿用持久化的求桃順序，不依還原當下的狀態重算。
+     */
+    public void restoreReactionPlayers(List<String> persistedReactionPlayers) {
+        if (persistedReactionPlayers != null && !persistedReactionPlayers.isEmpty()) {
+            this.reactionPlayers = List.copyOf(persistedReactionPlayers);
+        }
     }
 
     @Override
@@ -174,8 +226,9 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
                     }
                 }
             } else {
-                events.add(createAskPeachEvent(game.getNextPlayer(currentPlayer), dyingPlayer));
-                currentRound.setActivePlayer(game.getNextPlayer(currentPlayer));
+                Player nextAskPlayer = game.getPlayer(findNextPlayer(reactionPlayers, playerId));
+                events.add(createAskPeachEvent(nextAskPlayer, dyingPlayer));
+                currentRound.setActivePlayer(nextAskPlayer);
             }
             events.add(game.getGameStatusEvent("不出牌"));
             return events;

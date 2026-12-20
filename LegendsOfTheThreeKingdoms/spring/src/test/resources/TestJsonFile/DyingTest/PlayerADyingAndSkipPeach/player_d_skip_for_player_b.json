@@ -2,7 +2,7 @@
   "events" : [ {
     "event" : "PlayCardEvent",
     "data" : {
-      "playerId" : "player-c",
+      "playerId" : "player-d",
       "targetPlayerId" : "player-a",
       "cardId" : "",
       "playType" : "skip"
@@ -11,7 +11,7 @@
   }, {
     "event" : "AskPeachEvent",
     "data" : {
-      "playerId" : "player-d",
+      "playerId" : "player-a",
       "dyingPlayerId" : "player-a"
     },
     "message" : "要求 劉備 出桃（救 劉備）"
@@ -32,24 +32,24 @@
     }, {
       "id" : "player-b",
       "generalId" : "SHU001",
-      "roleId" : "",
+      "roleId" : "Minister",
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 3,
-        "cardIds" : [ ]
+        "cardIds" : [ "BH3029", "BH4030", "BH2028" ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
     }, {
       "id" : "player-c",
       "generalId" : "SHU001",
-      "roleId" : "Rebel",
+      "roleId" : "",
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
-        "cardIds" : [ "BS8008", "BH3029", "BH2028", "BHK039" ]
+        "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
@@ -69,7 +69,7 @@
     "round" : {
       "roundPhase" : "Judgement",
       "currentRoundPlayer" : "player-b",
-      "activePlayer" : "player-d",
+      "activePlayer" : "player-a",
       "dyingPlayer" : "player-a",
       "showKill" : true
     },
@@ -77,5 +77,5 @@
   },
   "message" : "不出牌",
   "gameId" : "dyingTestGame",
-  "playerId" : "player-c"
+  "playerId" : "player-b"
 }

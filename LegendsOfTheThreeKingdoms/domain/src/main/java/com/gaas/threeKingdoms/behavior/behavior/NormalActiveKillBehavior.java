@@ -14,6 +14,7 @@ import com.gaas.threeKingdoms.events.PlayCardEvent;
 import com.gaas.threeKingdoms.skill.registry.SkillEngine;
 import com.gaas.threeKingdoms.handcard.HandCard;
 import com.gaas.threeKingdoms.handcard.PlayType;
+import com.gaas.threeKingdoms.handcard.basiccard.VirtualKill;
 import com.gaas.threeKingdoms.handcard.equipmentcard.EquipmentCard;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.BlackPommelCard;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.GreenDragonCrescentBladeCard;
@@ -296,7 +297,9 @@ public class NormalActiveKillBehavior extends Behavior
                 "出牌", cardSourcePlayerId, behaviorPlayer.getId(), dodgeCardId, playType);
 
         // 青龍偃月刀效果：攻擊者裝備青龍偃月刀時，可再出一張殺
-        if (behaviorPlayer.getEquipmentWeaponCard() instanceof GreenDragonCrescentBladeCard) {
+        // 目標此時不能成為殺的目標（空城：諸葛亮以最後一張手牌出閃）→ 追殺沒有合法目標，不詢問
+        if (behaviorPlayer.getEquipmentWeaponCard() instanceof GreenDragonCrescentBladeCard
+                && !SkillEngine.isImmuneToCard(game.getPlayer(dodgedPlayerId), new VirtualKill())) {
             isOneRound = false;
             currentRound.setActivePlayer(behaviorPlayer);
             // 使用 this.cardId/this.card（殺的），不是 parameter dodgeCardId（閃的）
@@ -308,9 +311,9 @@ public class NormalActiveKillBehavior extends Behavior
                     game.getGameStatusEvent("出牌"));
         }
 
-        // 貫石斧效果：攻擊者裝備貫石斧且可棄牌 ≥2 張時，可棄兩牌強制命中
+        // 貫石斧效果：攻擊者裝備貫石斧且可棄牌（不含貫石斧本身）≥2 張時，可棄兩牌強制命中
         if (behaviorPlayer.getEquipmentWeaponCard() instanceof StonePiercingAxeCard
-                && getDiscardableCardCount(behaviorPlayer) >= 2) {
+                && WaitingStonePiercingAxeResponseBehavior.countDiscardableCards(behaviorPlayer) >= 2) {
             isOneRound = false;
             currentRound.setActivePlayer(behaviorPlayer);
             // 使用 this.cardId/this.card（殺的），不是 parameter dodgeCardId（閃的）
@@ -367,10 +370,6 @@ public class NormalActiveKillBehavior extends Behavior
 
     private boolean isAttackerHasBlackPommel(Player attackPlayer) {
         return attackPlayer.getEquipmentWeaponCard() instanceof BlackPommelCard;
-    }
-
-    private int getDiscardableCardCount(Player player) {
-        return player.getHand().getCards().size() + player.getEquipment().getAllEquipmentCards().size();
     }
 
 }

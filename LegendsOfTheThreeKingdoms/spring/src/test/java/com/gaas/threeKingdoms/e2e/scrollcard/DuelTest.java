@@ -164,7 +164,7 @@ public class DuelTest extends AbstractBaseIntegrationTest {
 //        B 不出殺
 //        A 沒扣血, A 4hp
 //        B 扣血, B 0hp
-//        B C D A 被詢問要不要出桃 skip
+//        A B C D 被詢問要不要出桃 skip（從當前回合角色 A 開始）
 
         // A plays Duel and assigns B
         mockMvcUtil.playCard(gameId, "player-a", "player-b", duelCardId, PlayType.ACTIVE.getPlayType())
@@ -182,7 +182,11 @@ public class DuelTest extends AbstractBaseIntegrationTest {
         mockMvcUtil.playCard(gameId, "player-b", "player-a", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
-        // B C D A are asked if they want to play Peach
+        // A B C D are asked if they want to play Peach (starting from current-turn player A)
+
+        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        popAllPlayerMessage();
 
         mockMvcUtil.playCard(gameId, "player-b", "player-b", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
@@ -193,10 +197,6 @@ public class DuelTest extends AbstractBaseIntegrationTest {
         popAllPlayerMessage();
 
         mockMvcUtil.playCard(gameId, "player-d", "player-b", "", PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
-
-        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
 //        Then
 //        反賊 B 死亡，A 抽三張牌

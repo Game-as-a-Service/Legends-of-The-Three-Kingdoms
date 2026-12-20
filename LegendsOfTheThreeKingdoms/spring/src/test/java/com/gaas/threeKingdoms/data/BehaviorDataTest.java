@@ -4,6 +4,7 @@ import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.behavior.Behavior;
 import com.gaas.threeKingdoms.behavior.behavior.BarbarianInvasionBehavior;
 import com.gaas.threeKingdoms.behavior.behavior.BountifulHarvestBehavior;
+import com.gaas.threeKingdoms.behavior.behavior.DyingAskPeachBehavior;
 import com.gaas.threeKingdoms.behavior.behavior.HeavenlyDoubleHalberdKillBehavior;
 import com.gaas.threeKingdoms.behavior.behavior.ViperSpearKillBehavior;
 import com.gaas.threeKingdoms.e2e.MockUtil;
@@ -320,5 +321,32 @@ public class BehaviorDataTest {
         assertEquals("player-b", restoredHalberd.getCurrentReactionPlayer().getId());
         assertEquals("player-a", restoredHalberd.getBehaviorPlayer().getId());
         assertInstanceOf(Kill.class, restoredHalberd.getCard());
+    }
+
+    @Test
+    public void testDyingAskPeachBehaviorRoundTrip_PreservesPeachAskOrderFromCurrentPlayer() {
+        // Arrange：A 的回合，C 瀕死 → 求桃順序從當前回合角色 A 開始
+        Player playerA = createPlayer("player-a", 4, General.甘寧, HealthStatus.ALIVE, Role.MONARCH);
+        Player playerB = createPlayer("player-b", 4, General.甘寧, HealthStatus.ALIVE, Role.MINISTER);
+        Player playerC = createPlayer("player-c", 0, General.甘寧, HealthStatus.DYING, Role.REBEL);
+        Player playerD = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR);
+        Game game = MockUtil.initGame("123456", List.of(playerA, playerB, playerC, playerD), playerA);
+
+        DyingAskPeachBehavior behavior = new DyingAskPeachBehavior(
+                game, playerC, List.of(), playerC, "BS8008", PlayType.ACTIVE.getPlayType(), null,
+                "BS8008", "player-a", null);
+        List<String> expectedOrder = List.of("player-a", "player-b", "player-c", "player-d");
+        assertEquals(expectedOrder, behavior.getReactionPlayers());
+
+        // Act：持久化後，即使還原時的回合狀態不同，仍沿用持久化的求桃順序
+        BehaviorData behaviorData = BehaviorData.fromDomain(behavior);
+        game.setCurrentRound(new com.gaas.threeKingdoms.round.Round(playerB));
+        Behavior restored = behaviorData.toDomain(game);
+
+        // Assert
+        assertEquals(expectedOrder, behaviorData.getReactionPlayers());
+        assertInstanceOf(DyingAskPeachBehavior.class, restored);
+        assertEquals(expectedOrder, restored.getReactionPlayers());
+        assertEquals("player-c", restored.getBehaviorPlayer().getId());
     }
 }

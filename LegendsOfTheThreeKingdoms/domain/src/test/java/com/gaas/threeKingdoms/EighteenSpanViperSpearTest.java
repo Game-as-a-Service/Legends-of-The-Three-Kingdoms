@@ -364,9 +364,9 @@ public class EighteenSpanViperSpearTest {
         assertEquals("player-c", game.getActivePlayer().getId());
     }
 
-    @DisplayName("被借刀殺人時，B 用 ViperSpear 但未指定 targetPlayerId → 拋例外且手牌不變")
+    @DisplayName("被借刀殺人時，B 用 ViperSpear 指定 C 以外的目標 → 拋例外且手牌不變；未指定 targetPlayerId → 以 C 為目標")
     @Test
-    public void testPassiveViperSpear_BorrowedSword_MissingTargetPlayerId_ThrowsAndHandUnchanged() {
+    public void testPassiveViperSpear_BorrowedSword_WrongOrMissingTargetPlayerId() {
         Game game = createGameWithPlayerAB();
         Player playerA = game.getPlayer("player-a");
         Player playerB = game.getPlayer("player-b");
@@ -382,19 +382,21 @@ public class EighteenSpanViperSpearTest {
 
         int bHandSizeBefore = playerB.getHandSize();
 
-        // B 漏傳 targetPlayerId（null）→ 應拋例外
+        // B 想改殺 A（不是借刀指定的 C）→ 應拋例外
         assertThrows(IllegalArgumentException.class, () ->
-                game.playerUseViperSpearKill(playerB.getId(), null,
-                        List.of(BH3029.getCardId(), BH4030.getCardId())));
-        // 同一個 bug：empty string 也要 throw
-        assertThrows(IllegalArgumentException.class, () ->
-                game.playerUseViperSpearKill(playerB.getId(), "",
+                game.playerUseViperSpearKill(playerB.getId(), playerA.getId(),
                         List.of(BH3029.getCardId(), BH4030.getCardId())));
 
         // 關鍵：手牌**沒有**被棄掉（discard 前已 throw）
         assertEquals(bHandSizeBefore, playerB.getHandSize());
         assertTrue(playerB.getHand().getCard(BH3029.getCardId()).isPresent());
         assertTrue(playerB.getHand().getCard(BH4030.getCardId()).isPresent());
+
+        // 漏傳 targetPlayerId（null）→ 後端以借刀殺人指定的 C 為目標
+        List<DomainEvent> events = game.playerUseViperSpearKill(playerB.getId(), null,
+                List.of(BH3029.getCardId(), BH4030.getCardId()));
+        assertTrue(events.stream().anyMatch(e -> e instanceof AskDodgeEvent));
+        assertEquals(playerC.getId(), game.getActivePlayer().getId());
     }
 
     @DisplayName("VirtualKill 有正確的 id 和 effect")

@@ -309,6 +309,7 @@ public class YiJiStandardRuleTest extends PassiveSkillTestBase {
 
         game.playerPlayCard("player-a", SS7007.getCardId(), "player-a", PlayType.ACTIVE.getPlayType());
         game.playerPlayCard("player-b", "", "player-a", PlayType.SKIP.getPlayType());   // 1 → 0 瀕死
+        game.playerPlayCard("player-a", "", "player-b", PlayType.SKIP.getPlayType());   // 求桃從當前回合角色 a 開始
         game.playerPlayCard("player-b", "", "player-b", PlayType.SKIP.getPlayType());   // 自己不出桃
         List<DomainEvent> revived = game.playerPlayCard("player-c", BH4030.getCardId(), "player-b",
                 PlayType.ACTIVE.getPlayType());

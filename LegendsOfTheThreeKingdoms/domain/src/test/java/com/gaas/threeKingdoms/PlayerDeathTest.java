@@ -111,10 +111,10 @@ public class PlayerDeathTest {
         game.playerPlayCard(playerA.getId(), "BS8008", playerB.getId(), PlayType.ACTIVE.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> events = game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         // Then
         SettlementEvent settlementEvent = getEvent(events, SettlementEvent.class).orElseThrow(RuntimeException::new);
@@ -209,10 +209,10 @@ public class PlayerDeathTest {
         game.playerPlayCard(playerA.getId(), "BS8008", playerB.getId(), PlayType.ACTIVE.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         List<DomainEvent> events = game.finishAction(playerA.getId());
 
         // Then
@@ -304,10 +304,10 @@ public class PlayerDeathTest {
 
         // A 發動麒麟弓效果，移除 B 的赤兔馬
         List<DomainEvent> playerUseEquipmentEvents = game.playerUseEquipment(playerA.getId(), EH5031.getCardId(), playerB.getId(), EquipmentPlayType.ACTIVE);
-        List<DomainEvent> playerUseEquipmentEvents1 = game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> playerUseEquipmentEvents2 = game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> playerUseEquipmentEvents3 = game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> playerUseEquipmentEvents4 = game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> playerUseEquipmentEvents1 = game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> playerUseEquipmentEvents2 = game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> playerUseEquipmentEvents3 = game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> playerUseEquipmentEvents4 = game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         List<DomainEvent> playerUseEquipmentEvents5 = game.finishAction(playerA.getId());
 
         //Then
@@ -394,10 +394,10 @@ public class PlayerDeathTest {
         game.playerPlayCard(playerA.getId(), "BS8008", playerB.getId(), PlayType.ACTIVE.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> events = game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         // Then
         SettlementEvent settlementEvent = getEvent(events, SettlementEvent.class).orElseThrow(RuntimeException::new);
@@ -517,10 +517,10 @@ public class PlayerDeathTest {
         game.playerPlayCard(playerA.getId(), "BS8008", playerB.getId(), PlayType.ACTIVE.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> events = game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         // Then
         SettlementEvent settlementEvent = getEvent(events, SettlementEvent.class).orElseThrow(RuntimeException::new);
@@ -638,18 +638,18 @@ public class PlayerDeathTest {
         // B 跳過萬箭齊發
         game.playerPlayCard(playerB.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> domainEvents1 = game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> domainEvents1 = game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         game.playerPlayCard(playerC.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
         game.playerPlayCard(playerD.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
-        game.playerPlayCard(playerD.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerA.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> events = game.playerPlayCard(playerC.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
+        game.playerPlayCard(playerC.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> events = game.playerPlayCard(playerD.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
 
         // Then
         GameOverEvent gameOverEvent = getEvent(events, GameOverEvent.class).orElseThrow(RuntimeException::new);
@@ -746,18 +746,18 @@ public class PlayerDeathTest {
         // B 跳過南蠻入侵
         game.playerPlayCard(playerB.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> domainEvents1 = game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> domainEvents1 = game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         game.playerPlayCard(playerC.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
         game.playerPlayCard(playerD.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
-        game.playerPlayCard(playerD.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerA.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> events = game.playerPlayCard(playerC.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
+        game.playerPlayCard(playerC.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> events = game.playerPlayCard(playerD.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
 
         // Then
         GameOverEvent gameOverEvent = getEvent(events, GameOverEvent.class).orElseThrow(RuntimeException::new);
@@ -860,12 +860,12 @@ public class PlayerDeathTest {
 
         game.playerPlayCard(playerA.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
-        game.playerPlayCard(playerA.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerD.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
+        game.playerPlayCard(playerE.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
-        List<DomainEvent> events = game.playerPlayCard(playerE.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
         // Then
         SettlementEvent settlementEvent = getEvent(events, SettlementEvent.class).orElseThrow(RuntimeException::new);
@@ -964,10 +964,10 @@ public class PlayerDeathTest {
         // B skip
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> events = game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         // Then
         SettlementEvent settlementEvent = getEvent(events, SettlementEvent.class).orElseThrow(RuntimeException::new);
@@ -1101,51 +1101,51 @@ public class PlayerDeathTest {
         game.playerPlayCard(playerD.getId(), "BS8008", playerB.getId(), PlayType.ACTIVE.getPlayType());
         List<DomainEvent> domainEvents = game.playerPlayCard(playerB.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
 
-        game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerE.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerF.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerG.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         // D 出殺攻擊 C
         game.playerPlayCard(playerD.getId(), "BS8008", playerC.getId(), PlayType.ACTIVE.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
 
-        game.playerPlayCard(playerC.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerD.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerE.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerF.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerG.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerA.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
+        game.playerPlayCard(playerC.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
 
         // D 出殺攻擊 F
         game.playerPlayCard(playerD.getId(), "BS8008", playerF.getId(), PlayType.ACTIVE.getPlayType());
         game.playerPlayCard(playerF.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
 
+        game.playerPlayCard(playerD.getId(), "", playerF.getId(), PlayType.SKIP.getPlayType());
+        game.playerPlayCard(playerE.getId(), "", playerF.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerF.getId(), "", playerF.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerG.getId(), "", playerF.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerA.getId(), "", playerF.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerD.getId(), "", playerF.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerE.getId(), "", playerF.getId(), PlayType.SKIP.getPlayType());
 
         // D 出殺攻擊 E
         game.playerPlayCard(playerD.getId(), "BS8008", playerE.getId(), PlayType.ACTIVE.getPlayType());
         game.playerPlayCard(playerE.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
 
+        game.playerPlayCard(playerD.getId(), "", playerE.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerE.getId(), "", playerE.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerG.getId(), "", playerE.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerA.getId(), "", playerE.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerD.getId(), "", playerE.getId(), PlayType.SKIP.getPlayType());
 
         // D 出殺攻擊 A
         game.playerPlayCard(playerD.getId(), "BS8008", playerA.getId(), PlayType.ACTIVE.getPlayType());
         game.playerPlayCard(playerA.getId(), "", playerD.getId(), PlayType.SKIP.getPlayType());
 
-        game.playerPlayCard(playerA.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerD.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> events = game.playerPlayCard(playerG.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
+        game.playerPlayCard(playerG.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
 
         // Then
         GameOverEvent gameOverEvent = getEvent(events, GameOverEvent.class).orElseThrow(RuntimeException::new);
@@ -1248,10 +1248,10 @@ public class PlayerDeathTest {
         game.playerPlayCard(playerC.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
 
 
-        game.playerPlayCard(playerC.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerD.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerA.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> events = game.playerPlayCard(playerB.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
+        game.playerPlayCard(playerB.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
+        game.playerPlayCard(playerC.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> events = game.playerPlayCard(playerD.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType());
 
         // Then
         SettlementEvent settlementEvent = getEvent(events, SettlementEvent.class).orElseThrow(RuntimeException::new);
@@ -1368,10 +1368,10 @@ public class PlayerDeathTest {
         game.playerPlayCard(playerA.getId(), "BS8008", playerB.getId(), PlayType.ACTIVE.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerA.getId(), PlayType.SKIP.getPlayType());
         // B C D A are asked if they want to play Peach
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        List<DomainEvent> events = game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        List<DomainEvent> events = game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         //Then
         DrawCardEvent drawCardEvent = getEvent(events, DrawCardEvent.class).orElseThrow(RuntimeException::new);
@@ -1455,10 +1455,10 @@ public class PlayerDeathTest {
         // When：A 殺 B，全員 skip 桃 → B 死亡
         game.playerPlayCard(playerA.getId(), "BS8008", playerB.getId(), PlayType.ACTIVE.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
-        game.playerPlayCard(playerA.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         // Then：B 移出座位表，A→C 距離由 2 減為 1，可直接攻擊
         assertTrue(game.getSeatingChart().getPlayers().stream().noneMatch(p -> p.getId().equals("player-b")));
@@ -1545,7 +1545,7 @@ public class PlayerDeathTest {
         game.finishAction(playerA.getId());
         assertEquals(0, playerB.getBloodCard().getHp());
 
-        // 全員 skip 桃（詢問順序從瀕死者 B 開始）
+        // 全員 skip 桃（閃電在 B 自己的回合 → 詢問順序從當前回合角色 B 開始）
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
         game.playerPlayCard(playerD.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());

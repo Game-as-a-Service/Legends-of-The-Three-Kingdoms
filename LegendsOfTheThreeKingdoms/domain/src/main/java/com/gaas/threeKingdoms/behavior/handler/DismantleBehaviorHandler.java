@@ -30,6 +30,11 @@ public class DismantleBehaviorHandler extends PlayCardBehaviorHandler {
         Player player = game.getPlayer(playerId);
         Player currentReactionPlayer = game.getPlayer(targetPlayerIdList.get(0));
 
+        // 過河拆橋的目標為「其他角色」（mirror DuelBehaviorHandler）
+        if (playerId.equals(currentReactionPlayer.getId())) {
+            throw new IllegalArgumentException("不能對自己使用過河拆橋");
+        }
+
         HandCard card = player.getHand().getCard(cardId).orElseThrow(NoSuchElementException::new);
 
         String errorMessage = "對象沒手牌、裝備或者判定區的牌";

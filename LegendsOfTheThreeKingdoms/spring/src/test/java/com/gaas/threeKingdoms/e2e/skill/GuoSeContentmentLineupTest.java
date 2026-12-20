@@ -43,7 +43,7 @@ public class GuoSeContentmentLineupTest extends AbstractBaseIntegrationTest {
         Player zhaoYun = createPlayer("player-c", 4, General.趙雲, HealthStatus.ALIVE, Role.MINISTER,
                 new Peach(BH3029), new Peach(BH4030), new Peach(BH7033), new Peach(BH8034), new Dodge(BH2028));
         Player caoCao = createPlayer("player-d", 4, General.曹操, HealthStatus.ALIVE, Role.MONARCH);
-        Game game = initGame(gameId, Arrays.asList(daQiao, xuChu, zhaoYun, caoCao), daQiao);
+        Game game = inActionPhase(initGame(gameId, Arrays.asList(daQiao, xuChu, zhaoYun, caoCao), daQiao));
         Deck deck = new Deck();
         // Deck 是 Stack：list 最後一張最先被抽。抽牌順序：許褚 2 → 趙雲 2 → 曹操判定 1 → 曹操摸 2 → …
         deck.add(new ArrayList<>(List.of(
@@ -123,7 +123,7 @@ public class GuoSeContentmentLineupTest extends AbstractBaseIntegrationTest {
         Player zhaoYun = createPlayer("player-c", 4, General.趙雲, HealthStatus.ALIVE, Role.MINISTER,
                 new Peach(BH3029), new Peach(BH4030), new Peach(BH7033), new Peach(BH8034), new Dodge(BH2028));
         Player caoCao = createPlayer("player-d", 4, General.曹操, HealthStatus.ALIVE, Role.MONARCH);
-        Game game = initGame(gameId, Arrays.asList(daQiao, xuChu, zhaoYun, caoCao), daQiao);
+        Game game = inActionPhase(initGame(gameId, Arrays.asList(daQiao, xuChu, zhaoYun, caoCao), daQiao));
         Deck deck = new Deck();
         // 抽牌順序：許褚 2 → 趙雲判定 1（紅心 → 樂不思蜀失效，趙雲照常出牌）→ 趙雲 2 → 曹操判定 1（黑桃 → 生效）→ 曹操 2 → …
         deck.add(new ArrayList<>(List.of(
@@ -267,5 +267,11 @@ public class GuoSeContentmentLineupTest extends AbstractBaseIntegrationTest {
     @Test
     public void twoGuoSe_zhaoYunSucceedsWithWardHolder() throws Exception {
         driveUntilCaoCaoJudged(true, true);
+    }
+
+    /** 主動技 / 主動轉化只能在出牌階段發動；initGame 的 Round 預設停在判定階段。 */
+    private static Game inActionPhase(Game game) {
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
+        return game;
     }
 }

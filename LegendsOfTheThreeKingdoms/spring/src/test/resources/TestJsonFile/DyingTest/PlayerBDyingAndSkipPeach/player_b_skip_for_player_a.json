@@ -2,41 +2,41 @@
   "events" : [ {
     "event" : "PlayCardEvent",
     "data" : {
-      "playerId" : "player-c",
-      "targetPlayerId" : "player-a",
+      "playerId" : "player-b",
+      "targetPlayerId" : "player-b",
       "cardId" : "",
       "playType" : "skip"
     },
     "message" : "不出牌"
   }, {
-    "event" : "AskPeachEvent",
+    "event" : "SettlementEvent",
     "data" : {
-      "playerId" : "player-d",
-      "dyingPlayerId" : "player-a"
+      "playerId" : "player-b",
+      "role" : "Minister"
     },
-    "message" : "要求 劉備 出桃（救 劉備）"
+    "message" : "劉備 死亡，身分是 忠臣"
   } ],
   "data" : {
     "seats" : [ {
       "id" : "player-a",
       "generalId" : "SHU001",
       "roleId" : "Monarch",
-      "hp" : 0,
-      "healthStatus" : "DYING",
+      "hp" : 4,
+      "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
-        "cardIds" : [ ]
+        "cardIds" : [ "BS8008", "BH3029", "BH2028", "BHK039" ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
     }, {
       "id" : "player-b",
       "generalId" : "SHU001",
-      "roleId" : "",
-      "hp" : 4,
-      "healthStatus" : "ALIVE",
+      "roleId" : "Minister",
+      "hp" : 0,
+      "healthStatus" : "DEATH",
       "hand" : {
-        "size" : 3,
+        "size" : 0,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -56,26 +56,26 @@
     }, {
       "id" : "player-d",
       "generalId" : "SHU001",
-      "roleId" : "Traitor",
+      "roleId" : "",
       "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
-        "cardIds" : [ "BS8008", "BH3029", "BH2028", "BHK039" ]
+        "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
     } ],
     "round" : {
       "roundPhase" : "Judgement",
-      "currentRoundPlayer" : "player-b",
-      "activePlayer" : "player-d",
-      "dyingPlayer" : "player-a",
+      "currentRoundPlayer" : "player-c",
+      "activePlayer" : "player-c",
+      "dyingPlayer" : "player-b",
       "showKill" : true
     },
-    "gamePhase" : "GeneralDying"
+    "gamePhase" : "Normal"
   },
   "message" : "不出牌",
   "gameId" : "dyingTestGame",
-  "playerId" : "player-d"
+  "playerId" : "player-a"
 }

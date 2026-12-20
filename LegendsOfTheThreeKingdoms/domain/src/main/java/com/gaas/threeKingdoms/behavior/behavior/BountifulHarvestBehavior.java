@@ -95,7 +95,9 @@ public class BountifulHarvestBehavior extends Behavior {
     @Override
     public List<DomainEvent> doWardCancelledAction() {
         if (!pollingStarted) {
-            return null; // Phase 1: 標準移除
+            // Phase 1: 整張五穀豐登被抵銷 → 已亮出的牌全部進棄牌堆，然後標準移除
+            discardRemainingCards();
+            return null;
         }
         // Phase 2: 跳過這個玩家，繼續輪詢
         List<DomainEvent> events = new ArrayList<>();
@@ -103,6 +105,7 @@ public class BountifulHarvestBehavior extends Behavior {
         boolean isLastPlayer = reactionPlayers.get(reactionPlayers.size() - 1).equals(currentId);
 
         if (isLastPlayer) {
+            discardRemainingCards();
             isOneRound = true;
             game.getCurrentRound().setStage(Stage.Normal);
             game.getCurrentRound().setActivePlayer(game.getCurrentRoundPlayer());
@@ -154,6 +157,7 @@ public class BountifulHarvestBehavior extends Behavior {
         game.getCurrentRound().setActivePlayer(currentReactionPlayer);
 
         if (isLastReactionPlayers(playerId)) {
+            discardRemainingCards();
             isOneRound = true;
             game.getCurrentRound().setStage(Stage.Normal);
             game.getCurrentRound().setActivePlayer(game.getCurrentRoundPlayer());
@@ -162,6 +166,23 @@ public class BountifulHarvestBehavior extends Behavior {
         }
         events.add(game.getGameStatusEvent("五穀豐登選牌"));
         return events;
+    }
+
+    /**
+     * 五穀豐登結算結束時，沒被選走的亮出牌（被無懈抵銷的選牌、整張被無懈抵銷）一律置入棄牌堆，
+     * 避免牌從遊戲中消失（標準版規則：剩餘的牌置入棄牌堆）。
+     */
+    private void discardRemainingCards() {
+        List<String> remaining = (List<String>) params.get(BOUNTIFUL_HARVEST_CARDS);
+        if (remaining == null || remaining.isEmpty()) {
+            return;
+        }
+        List<HandCard> leftover = new ArrayList<>();
+        for (String id : remaining) {
+            leftover.add(PlayCard.findById(id));
+        }
+        game.getGraveyard().add(leftover);
+        params.put(BOUNTIFUL_HARVEST_CARDS, new ArrayList<String>());
     }
 
     public boolean isLastReactionPlayers(String playerId) {

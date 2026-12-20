@@ -2,80 +2,80 @@
   "events" : [ {
     "event" : "PlayCardEvent",
     "data" : {
-      "playerId" : "player-a",
-      "targetPlayerId" : "player-b",
+      "playerId" : "player-d",
+      "targetPlayerId" : "player-a",
       "cardId" : "",
       "playType" : "skip"
     },
     "message" : "不出牌"
   }, {
-    "event" : "SettlementEvent",
+    "event" : "AskPeachEvent",
     "data" : {
-      "playerId" : "player-b",
-      "role" : "Minister"
+      "playerId" : "player-a",
+      "dyingPlayerId" : "player-a"
     },
-    "message" : "劉備 死亡，身分是 忠臣"
+    "message" : "要求 劉備 出桃（救 劉備）"
   } ],
   "data" : {
     "seats" : [ {
       "id" : "player-a",
       "generalId" : "SHU001",
       "roleId" : "Monarch",
-      "hp" : 4,
-      "healthStatus" : "ALIVE",
+      "hp" : 0,
+      "healthStatus" : "DYING",
       "hand" : {
-        "size" : 4,
+        "size" : 1,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
     }, {
       "id" : "player-b",
-      "generalId" : "SHU001",
-      "roleId" : "Minister",
-      "hp" : 0,
-      "healthStatus" : "DEATH",
+      "generalId" : "SHU005",
+      "roleId" : "",
+      "hp" : 3,
+      "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 0,
+        "size" : 4,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
     }, {
       "id" : "player-c",
-      "generalId" : "SHU001",
+      "generalId" : "SHU004",
       "roleId" : "",
-      "hp" : 4,
+      "hp" : 3,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 4,
+        "size" : 3,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
     }, {
       "id" : "player-d",
-      "generalId" : "SHU001",
+      "generalId" : "WEI002",
       "roleId" : "Traitor",
-      "hp" : 4,
+      "hp" : 3,
       "healthStatus" : "ALIVE",
       "hand" : {
-        "size" : 4,
-        "cardIds" : [ "BS8008", "BH3029", "BH2028", "BHK039" ]
+        "size" : 3,
+        "cardIds" : [ "BC7059", "BC6058", "BDJ102" ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
     } ],
     "round" : {
-      "roundPhase" : "Judgement",
-      "currentRoundPlayer" : "player-c",
-      "activePlayer" : "player-c",
-      "dyingPlayer" : "player-b",
+      "roundPhase" : "Action",
+      "currentRoundPlayer" : "player-b",
+      "activePlayer" : "player-a",
+      "dyingPlayer" : "player-a",
       "showKill" : true
     },
-    "gamePhase" : "Normal"
+    "gamePhase" : "GeneralDying"
   },
   "message" : "不出牌",
-  "gameId" : "dyingTestGame",
+  "gameId" : "my-id",
   "playerId" : "player-d"
 }

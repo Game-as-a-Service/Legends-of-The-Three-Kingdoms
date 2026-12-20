@@ -62,7 +62,7 @@ public class QilinBowCard extends WeaponCard {
             } else {
                 game.enterPhase(new GeneralDying(game));
                 currentRound.setDyingPlayer(damagedPlayer);
-                currentRound.setActivePlayer(damagedPlayer);
+                currentRound.setActivePlayer(com.gaas.threeKingdoms.behavior.behavior.DyingAskPeachBehavior.firstPeachAskPlayer(game, damagedPlayer));
                 QilinBowCardEffectEvent qilinBowCardEffectEvent = new QilinBowCardEffectEvent(message, true, removeMountCardId);
                 behavior.setIsOneRound(false);
                 GameStatusEvent gameStatusEvent = game.getGameStatusEvent(message);

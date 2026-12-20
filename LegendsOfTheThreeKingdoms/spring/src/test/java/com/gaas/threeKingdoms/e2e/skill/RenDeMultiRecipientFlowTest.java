@@ -31,7 +31,7 @@ public class RenDeMultiRecipientFlowTest extends AbstractBaseIntegrationTest {
         Player b = createPlayer("player-b", 4, General.甘寧, HealthStatus.ALIVE, Role.MINISTER);
         Player c = createPlayer("player-c", 4, General.甘寧, HealthStatus.ALIVE, Role.REBEL);
         Player d = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR);
-        repository.save(initGame(gameId, Arrays.asList(liuBei, b, c, d), liuBei));
+        repository.save(inActionPhase(initGame(gameId, Arrays.asList(liuBei, b, c, d), liuBei)));
     }
 
     @DisplayName("仁德一次把殺給 b、桃給 c → 讀回後 b、c 各拿到對的牌，劉備回 1 體力")
@@ -63,5 +63,11 @@ public class RenDeMultiRecipientFlowTest extends AbstractBaseIntegrationTest {
         Game saved = repository.findById(gameId).orElseThrow();
         assertEquals(3, saved.getPlayer("player-a").getHandSize());
         assertEquals(0, saved.getPlayer("player-b").getHandSize());
+    }
+
+    /** 主動技 / 主動轉化只能在出牌階段發動；initGame 的 Round 預設停在判定階段。 */
+    private static Game inActionPhase(Game game) {
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
+        return game;
     }
 }

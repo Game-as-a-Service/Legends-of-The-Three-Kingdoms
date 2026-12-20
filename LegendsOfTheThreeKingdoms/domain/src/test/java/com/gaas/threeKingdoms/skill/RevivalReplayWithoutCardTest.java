@@ -24,6 +24,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class RevivalReplayWithoutCardTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final String SKIP = PlayType.SKIP.getPlayType();
 
     private static Optional<AskSkillEffectEvent> fanKuiAsk(List<DomainEvent> events) {
@@ -31,8 +36,9 @@ public class RevivalReplayWithoutCardTest extends PassiveSkillTestBase {
                 .map(e -> (AskSkillEffectEvent) e).findFirst();
     }
 
-    /** 司馬懿瀕死：自己不出桃 → player-c 出桃救回，回傳救回那一步的事件。 */
+    /** 司馬懿瀕死：求桃從當前回合角色 player-a 開始，a 與自己不出桃 → player-c 出桃救回，回傳救回那一步的事件。 */
     private List<DomainEvent> rescueSiMaYi(Game game) {
+        game.playerPlayCard("player-a", "", "player-b", SKIP);
         game.playerPlayCard("player-b", "", "player-b", SKIP);
         return game.playerPlayCard("player-c", BH3029.getCardId(), "player-b", PlayType.ACTIVE.getPlayType());
     }
@@ -45,7 +51,7 @@ public class RevivalReplayWithoutCardTest extends PassiveSkillTestBase {
         game.getPlayer("player-b").getBloodCard().setHp(1);
         game.getPlayer("player-c").getHand().addCardToHand(List.of(new Peach(BH3029)));
         game.playerUseSkillEffect("player-a", "反間", "ACCEPT", List.of(BS8008.getCardId()), "player-b");
-        game.playerUseSkillEffect("player-b", "反間", "HEART", null, null);   // 黑桃8 → 猜錯，HP 1 → 0
+        game.playerUseSkillEffect("player-b", "反間", "HEART", List.of("0"), null);   // 盲抽 index 0 = 黑桃8 → 猜錯，HP 1 → 0
 
         List<DomainEvent> events = rescueSiMaYi(game);
 

@@ -62,6 +62,14 @@ public class WaitingGreenDragonCrescentBladeResponseBehavior extends Behavior {
             throw new IllegalArgumentException("KILL choice requires a killCardId");
         }
 
+        // 空城等目標免疫：目標此時不能成為殺的目標（如諸葛亮以最後一張手牌出閃）→ 不能追殺
+        // （正常流程在問青龍前已排除；此處為防呆，須在移動任何牌之前）
+        if (com.gaas.threeKingdoms.skill.registry.SkillEngine.isImmuneToCard(
+                game.getPlayer(targetPlayerId), new com.gaas.threeKingdoms.handcard.basiccard.VirtualKill())) {
+            throw new IllegalStateException(String.format(
+                    "%s cannot be targeted by Kill (target immunity skill)", targetPlayerId));
+        }
+
         // 驗證該 cardId 是殺且在攻擊者手牌中
         HandCard killCard = attackerPlayer.getHand().getCards().stream()
                 .filter(c -> c.getId().equals(killCardId))
