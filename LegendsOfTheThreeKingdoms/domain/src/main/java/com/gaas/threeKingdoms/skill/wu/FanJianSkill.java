@@ -103,8 +103,9 @@ public class FanJianSkill implements ActivePhaseSkill, ChoiceResolvableSkill {
         List<DomainEvent> events = new ArrayList<>();
         boolean suitMatches = given.getSuit() == guessedSuit;
         // 前端 log 只顯示事件的 message：結果要寫在 SkillEffectEvent 上（原本只有預設的「反間：X 發動」）
-        String resultMessage = String.format("反間：%s 選擇%s，獲得 %s → %s",
-                target.getGeneralName(), guessedSuit.getDisplayName(), given.judgementDescription(),
+        // 戰報不寫出抽到哪張牌，只寫「獲得 周瑜 的一張手牌」；牌 id 仍在 dataCardIds 給前端
+        String resultMessage = String.format("反間：%s 選擇%s，獲得 %s 的一張手牌 → %s",
+                target.getGeneralName(), guessedSuit.getDisplayName(), zhouYu.getGeneralName(),
                 suitMatches ? "猜中花色，不受傷" : "花色不符，受到 1 點傷害");
         events.add(new SkillEffectEvent(SKILL_NAME, target, !suitMatches,
                 List.of(cardId), zhouYuId, resultMessage));

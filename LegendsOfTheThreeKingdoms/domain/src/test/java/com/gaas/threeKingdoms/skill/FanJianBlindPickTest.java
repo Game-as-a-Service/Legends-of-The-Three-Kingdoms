@@ -49,7 +49,7 @@ public class FanJianBlindPickTest extends PassiveSkillTestBase {
         SkillEffectEvent result = events.stream().filter(e -> e instanceof SkillEffectEvent)
                 .map(e -> (SkillEffectEvent) e).findFirst().orElseThrow();
         assertEquals(List.of(BH3029.getCardId()), result.getDataCardIds(), "抽到的牌要展示在事件上");
-        assertEquals("反間：甘寧 選擇紅心，獲得 紅心3 桃 → 猜中花色，不受傷", result.getMessage());
+        assertEquals("反間：甘寧 選擇紅心，獲得 周瑜 的一張手牌 → 猜中花色，不受傷", result.getMessage());
     }
 
     @DisplayName("周瑜發動時不必帶牌：目標抽 index 0（黑桃8）猜紅心 → 受 1 傷")
