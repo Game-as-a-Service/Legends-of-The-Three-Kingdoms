@@ -1660,6 +1660,12 @@ public class Game {
             throw new IllegalStateException(String.format("%s is not in attack range", targetPlayerId));
         }
 
+        // 驗證：目標免疫（空城等）——必須在棄牌前，避免被拒時已棄掉兩張手牌
+        if (SkillEngine.isImmuneToCard(target, new VirtualKill())) {
+            throw new IllegalStateException(
+                    String.format("%s cannot be targeted by Kill (target immunity skill)", targetPlayerId));
+        }
+
         // 驗證：殺次數限制（無諸葛連弩時一回合一次）
         // 丈八蛇矛的殺視為一般殺，計入回合限制
         if (currentRound.isShowKill() && !(attacker.getEquipmentWeaponCard() instanceof RepeatingCrossbowCard)
@@ -1822,13 +1828,14 @@ public class Game {
     }
 
     /**
-     * 借刀殺人的合法殺目標 C：存活、不是 B 本人、在 B 的攻擊範圍內。
+     * 借刀殺人的合法殺目標 C：存活、不是 B 本人、在 B 的攻擊範圍內、不能免疫殺（如空城）。
      * 使用者 A 本人也可以是 C（標準版 FAQ：借刀殺人的使用者可以指定自己為殺的目標）。
      */
     public List<Player> getBorrowedSwordAttackTargets(Player borrowedPlayer) {
         return seatingChart.getPlayers().stream()
                 .filter(p -> !p.getId().equals(borrowedPlayer.getId()))
                 .filter(p -> isInAttackRange(borrowedPlayer, p))
+                .filter(p -> !SkillEngine.isImmuneToCard(p, new VirtualKill()))
                 .collect(Collectors.toList());
     }
 
@@ -1863,10 +1870,17 @@ public class Game {
             currentRound.getActivePlayer().getId().equals(currentPlayerId) &&
             isPlayerHasWeapon(borrowedPlayerId)
         ) {
-            // C 必須是 B 攻擊範圍內、存活、不是 B 本人的角色；A 本人可以是 C
+            // C 必須是 B 攻擊範圍內、存活、不是 B 本人、不免疫殺（空城等）的角色；A 本人可以是 C
             boolean legalAttackTarget = getBorrowedSwordAttackTargets(borrowedPlayer).stream()
                     .anyMatch(p -> p.getId().equals(attackTargetPlayerId));
             if (!legalAttackTarget) {
+                boolean immune = seatingChart.getPlayers().stream()
+                        .anyMatch(p -> p.getId().equals(attackTargetPlayerId)
+                                && SkillEngine.isImmuneToCard(p, new VirtualKill()));
+                if (immune) {
+                    throw new IllegalStateException(
+                            String.format("%s cannot be targeted by Kill (target immunity skill)", attackTargetPlayerId));
+                }
                 throw new IllegalStateException(String.format("%s 不在攻擊範圍", attackTargetPlayerId));
             }
 
