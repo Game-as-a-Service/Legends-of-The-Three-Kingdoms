@@ -807,6 +807,8 @@ public class WardWithArrowBarrageTest {
 
         // Phase 2 for C: A skips → C AskDodgeEvent → C skips → C takes damage
         game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        // 萬箭逐人結算：出牌者 B 也可無懈（持有無懈 → 也在名單內）→ B 也要 skip
+        game.playWardCard("player-b", "", PlayType.SKIP.getPlayType());
         game.playerPlayCard("player-c", "", "player-b", PlayType.SKIP.getPlayType());
         assertEquals(3, game.getPlayer("player-c").getBloodCard().getHp());
 
@@ -823,8 +825,11 @@ public class WardWithArrowBarrageTest {
         WaitForWardEvent phase2AWard = getEvent(bSkipEvents, WaitForWardEvent.class).orElseThrow();
         assertTrue(phase2AWard.getPlayerIds().contains("player-a"));
 
-        // A skips self-Ward → AskDodgeEvent for A
-        List<DomainEvent> aSkipEvents = game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        assertTrue(phase2AWard.getPlayerIds().contains("player-b"), "出牌者 B 也可無懈逐人效果");
+
+        // A、B 都 skip → AskDodgeEvent for A
+        game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        List<DomainEvent> aSkipEvents = game.playWardCard("player-b", "", PlayType.SKIP.getPlayType());
         AskDodgeEvent aDodge = getEvent(aSkipEvents, AskDodgeEvent.class).orElseThrow();
         assertEquals("player-a", aDodge.getPlayerId());
     }
@@ -868,6 +873,8 @@ public class WardWithArrowBarrageTest {
 
         // Phase 2 for C: A skips → C skips → C takes damage
         game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        // 萬箭逐人結算：出牌者 B 也可無懈（持有無懈 → 也在名單內）→ B 也要 skip
+        game.playWardCard("player-b", "", PlayType.SKIP.getPlayType());
         game.playerPlayCard("player-c", "", "player-b", PlayType.SKIP.getPlayType());
 
         // Phase 2 for D: A plays Ward → B counters → A counters B

@@ -386,8 +386,11 @@ public class WardWithBarbarianInvasionTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
 
-        // Phase 2 for C: A skips Ward → AskKillEvent for C
+        // Phase 2 for C: A、B 都 skip Ward（逐人結算出牌者 B 也可無懈）→ AskKillEvent for C
         mockMvcUtil.playWardCard(gameId, "player-a", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        popAllPlayerMessage();
+        mockMvcUtil.playWardCard(gameId, "player-b", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
 

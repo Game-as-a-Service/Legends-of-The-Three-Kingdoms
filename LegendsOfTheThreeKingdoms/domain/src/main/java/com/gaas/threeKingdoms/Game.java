@@ -473,15 +473,14 @@ public class Game {
         if (behavior.isTargetPlayerNeedToResponse()) {
             updateTopBehavior(behavior);
         }
+        // 集智：「使用」非延時錦囊時摸牌 → 要在錦囊結算／無懈詢問之前摸（摸到的無懈可立即用於這張錦囊；
+        // 無中生有等即時錦囊也是先集智、後結算）。也在連營檢查之前摸，補回的牌會讓連營不觸發。
+        List<DomainEvent> jiZhiEvents = isScrollPlay
+                ? SkillEngine.afterScrollUsedDrawEvents(this, actingPlayer) : List.of();
         List<DomainEvent> events = behavior.playerAction();
         removeCompletedBehaviors();
-        // 集智：使用非延時錦囊 → 摸牌（在連營檢查之前摸，補回的牌會讓連營不觸發 — 符合時序：摸牌先發生）
-        if (isScrollPlay) {
-            List<DomainEvent> jiZhiEvents = SkillEngine.afterScrollUsedDrawEvents(this, actingPlayer);
-            if (!jiZhiEvents.isEmpty()) {
-                events = new ArrayList<>(events);
-                events.addAll(jiZhiEvents);
-            }
+        if (!jiZhiEvents.isEmpty()) {
+            events = insertAfterPlayCardEvent(events, cardId, jiZhiEvents);
         }
         // 連營：出牌用掉最後一張手牌 → 摸牌
         if (handSizeBefore > 0) {
@@ -489,6 +488,20 @@ public class Game {
             appendDrawIfLostLastHandCard(actingPlayer, events);
         }
         return events;
+    }
+
+    /** 集智事件排在該錦囊的 PlayCardEvent 之後（戰報順序：出牌 → 集智摸牌 → 無懈詢問／結算）；找不到則置前。 */
+    private static List<DomainEvent> insertAfterPlayCardEvent(List<DomainEvent> events, String cardId, List<DomainEvent> inserted) {
+        List<DomainEvent> result = new ArrayList<>(events);
+        int idx = 0;
+        for (int i = 0; i < result.size(); i++) {
+            if (result.get(i) instanceof PlayCardEvent pce && cardId.equals(pce.getCardId())) {
+                idx = i + 1;
+                break;
+            }
+        }
+        result.addAll(idx, inserted);
+        return result;
     }
 
     /** 連營 hook：player 手牌歸零時補摸（量由技能決定，無技能則 no-op）。 */
