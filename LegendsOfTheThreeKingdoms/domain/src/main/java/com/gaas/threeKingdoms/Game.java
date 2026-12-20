@@ -215,7 +215,8 @@ public class Game {
             }
             List<DomainEvent> judgeEvents = judgePlayerShouldDelay();
             events.addAll(judgeEvents);
-            boolean contentmentEventSuccess = judgeEvents.stream()
+            boolean contentmentEventSuccess = currentRound.isContentmentSucceededThisTurn()
+                    || judgeEvents.stream()
                     .filter(event -> event instanceof ContentmentEvent)
                     .map(event -> (ContentmentEvent) event)
                     .anyMatch(ContentmentEvent::isSuccess);
@@ -273,6 +274,10 @@ public class Game {
 
     public List<DomainEvent> continueJudgementAndDraw(Player currentRoundPlayer, boolean contentmentSuccess) {
         List<DomainEvent> events = new ArrayList<>();
+        // 判定（如閃電劈中）讓回合玩家進入瀕死：等求桃結束，由 DyingAskPeachBehavior 救回後再接回判定
+        if (!topBehavior.isEmpty() && topBehavior.peek() instanceof DyingAskPeachBehavior) {
+            return events;
+        }
         if (RoundPhase.Judgement.equals(currentRound.getRoundPhase())) {
             List<DomainEvent> judgeEvents = judgePlayerShouldDelay();
             events.addAll(judgeEvents);
@@ -281,8 +286,10 @@ public class Game {
                 return events;
             }
 
-            // 本次補判的樂不思蜀成功也要跳過出牌階段（洛神 resolve 後才進入延遲錦囊判定的路徑）
-            contentmentSuccess = contentmentSuccess || judgeEvents.stream()
+            // 本次補判的樂不思蜀成功也要跳過出牌階段（洛神 resolve 後才進入延遲錦囊判定的路徑）；
+            // 先前判定（經無懈詢問 / 鬼才 / 瀕死救回等跨請求暫停）已生效的樂不思蜀記在 Round 上
+            contentmentSuccess = contentmentSuccess || currentRound.isContentmentSucceededThisTurn()
+                    || judgeEvents.stream()
                     .filter(event -> event instanceof ContentmentEvent)
                     .map(event -> (ContentmentEvent) event)
                     .anyMatch(ContentmentEvent::isSuccess);
@@ -799,6 +806,10 @@ public class Game {
     public List<DomainEvent> resolveContentmentJudgement(Player player, HandCard drawnCard) {
         // 判定牌的花色（非紅桃 = 生效 → 跳過出牌階段）
         boolean contentmentSuccess = Suit.HEART != drawnCard.getSuit();
+        if (contentmentSuccess && currentRound.getCurrentRoundPlayer() != null
+                && player.getId().equals(currentRound.getCurrentRoundPlayer().getId())) {
+            currentRound.setContentmentSucceededThisTurn(true);
+        }
 
         List<DomainEvent> events = new ArrayList<>();
         events.add(new ContentmentEvent(contentmentSuccess, player.getId(), drawnCard));
