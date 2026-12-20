@@ -341,7 +341,9 @@ POST /api/games/{gameId}/player:playCard
 **`targetPlayerId` 在 skip 路徑不影響結算**：收下武器的人由後端從 borrowed sword behavior
 取（= 出借刀者），與請求帶什麼無關；該欄位只會原樣出現在廣播的 `PlayCardEvent.targetPlayerId`。
 所以前端從 `BorrowedSwordEvent` 拿不到出借刀者 id 時，送空字串 `""` 即可（習慣寫法，同其他 skip 請求）。
-出殺（`playType: "active"`）則相反 — `targetPlayerId` 必填且必須是 `attackTargetPlayerId`。
+出殺（`playType: "active"`）則相反 — 殺的目標固定是 `attackTargetPlayerId`：`targetPlayerId` 應帶 `attackTargetPlayerId`；
+帶空字串／不帶時後端自動以 `attackTargetPlayerId` 為目標；帶其他人 → 400（狀態不變、手牌不會被用掉）。
+丈八蛇矛（`player:useViperSpearKill`）、轉化殺（龍膽／武聖 `player:useSkillEffect`）回應借刀殺人同此規則。
 
 **注意**：被借刀者**無法出殺**時，系統不詢問、直接自動交出武器 —
 前端不會收到 `BorrowedSwordEvent`，直接收 `WeaponUsurpationEvent`。「能出殺」包含：手牌有殺、丈八蛇矛（兩張手牌當殺）、

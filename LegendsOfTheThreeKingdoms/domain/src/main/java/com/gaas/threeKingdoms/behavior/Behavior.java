@@ -75,6 +75,14 @@ public class Behavior {
     }
 
     /**
+     * hook: 被動出殺回應的實際目標。BorrowedSword 固定為攻擊目標 C（請求值不符直接 throw）；
+     * 其他場景原樣回傳（BarbarianInvasion / Duel 可為 null）。必須在棄牌前呼叫。
+     */
+    public String resolveVirtualKillTarget(String playerId, String targetPlayerId) {
+        return targetPlayerId;
+    }
+
+    /**
      * hook: 被動虛擬殺回應（丈八蛇矛 / 轉化技武聖、龍膽 / 激將共用）。
      * 由 BarbarianInvasion / Duel / BorrowedSword 等 ask-Kill behavior override。
      * 棄牌已在 Game 層處理；implementation 只需推進 reaction 狀態。

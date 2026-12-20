@@ -44,7 +44,9 @@ public class BorrowedSwordBehavior extends Behavior {
     protected List<DomainEvent> doResponseToPlayerAction(String playerId, String targetPlayerId, String cardId, String playType) {
         Player player = game.getPlayer(playerId);
         if (isKillCard(cardId)) {
-            Behavior behavior = new NormalActiveKillBehavior(game, player, List.of(targetPlayerId), player, cardId, playType, player.getHand().getCard(cardId).get());
+            // 殺的目標固定是出借刀者指定的 C；請求帶的 targetPlayerId 只能空白或等於 C
+            String attackTargetPlayerId = resolveVirtualKillTarget(playerId, targetPlayerId);
+            Behavior behavior = new NormalActiveKillBehavior(game, player, List.of(attackTargetPlayerId), player, cardId, playType, player.getHand().getCard(cardId).get());
             isOneRound = true;
             game.updateTopBehavior(behavior);
             return behavior.playerAction();
@@ -67,18 +69,33 @@ public class BorrowedSwordBehavior extends Behavior {
         throw new IllegalStateException(String.format("Can't play this card:[%s]", cardId));
     }
 
+    /**
+     * 被借刀者 B 出殺（實體殺 / 丈八蛇矛 / 武聖、龍膽轉化殺）的目標一律是出借刀者指定的攻擊目標 C。
+     * 請求的 targetPlayerId 空白 → 用 C；與 C 不同 → IllegalArgumentException（不得改殺別人）。
+     */
+    @Override
+    public String resolveVirtualKillTarget(String playerId, String targetPlayerId) {
+        String attackTargetPlayerId = (String) getParam(UserCommand.BORROWED_SWORD_ATTACK_TARGET_PLAYER_ID.name());
+        if (attackTargetPlayerId == null) {
+            throw new IllegalStateException("BorrowedSword attack target has not been chosen yet");
+        }
+        if (targetPlayerId != null && !targetPlayerId.isBlank() && !targetPlayerId.equals(attackTargetPlayerId)) {
+            throw new IllegalArgumentException(String.format(
+                    "借刀殺人的殺只能對 %s 使用，不能對 %s 使用", attackTargetPlayerId, targetPlayerId));
+        }
+        return attackTargetPlayerId;
+    }
+
     @Override
     public void validateBeforeVirtualKillResponse(String playerId, String targetPlayerId) {
-        // BorrowedSword 場景需要 targetPlayerId（攻擊目標 C）— 由請求帶入
-        if (targetPlayerId == null || targetPlayerId.isEmpty()) {
-            throw new IllegalArgumentException("BorrowedSword virtual kill response requires targetPlayerId");
-        }
+        resolveVirtualKillTarget(playerId, targetPlayerId);
     }
 
     @Override
     public List<DomainEvent> acceptVirtualKillResponse(String playerId, String targetPlayerId, HandCard virtualKill,
                                                        List<String> discardedCardIds, VirtualKillResponseSource source) {
-        // targetPlayerId 已由 validateBeforeVirtualKillResponse 驗證過
+        // targetPlayerId 已由 validateBeforeVirtualKillResponse 驗證過；空白時補上 C
+        targetPlayerId = resolveVirtualKillTarget(playerId, targetPlayerId);
         Player attacker = game.getPlayer(playerId);
         Player target = game.getPlayer(targetPlayerId);
 

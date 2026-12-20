@@ -1521,17 +1521,19 @@ public class Game {
             }
             case com.gaas.threeKingdoms.skill.trigger.CardConversionSkill.AS_KILL -> {
                 // 南蠻入侵 / 決鬥 / 借刀殺人需要殺 — 走 virtual kill response 通道（事件為來源牌的 PlayCardEvent）
+                // 棄牌前先確認目標（借刀殺人只能殺 C；請求空白時補上 C）
+                String killTargetId = top.resolveVirtualKillTarget(playerId, targetPlayerId);
                 List<DomainEvent> events = new ArrayList<>();
                 // 借刀殺人帶攻擊目標 → 「對 X 使用」；南蠻 / 決鬥沒有目標 → 「打出」
-                Player killTarget = targetPlayerId == null ? null : players.stream()
-                        .filter(p -> p.getId().equals(targetPlayerId)).findFirst().orElse(null);
+                Player killTarget = killTargetId == null ? null : players.stream()
+                        .filter(p -> p.getId().equals(killTargetId)).findFirst().orElse(null);
                 events.add(new com.gaas.threeKingdoms.events.SkillEffectEvent(
                         skillName, playerId, true, List.of(sourceId), null,
                         conversionMessage(self, skillName, source, as, killTarget)));
                 events.addAll(discardConversionSource(self, sourceId, equipmentSource));
                 // 轉化殺打出也算「打出過殺」（克己）
                 markKillPlayedIfCurrentRoundPlayer(self);
-                events.addAll(top.acceptVirtualKillResponse(playerId, targetPlayerId, new VirtualKill(), List.of(sourceId),
+                events.addAll(top.acceptVirtualKillResponse(playerId, killTargetId, new VirtualKill(), List.of(sourceId),
                         com.gaas.threeKingdoms.behavior.VirtualKillResponseSource.conversion(skillName)));
                 removeCompletedBehaviors();
                 return events;
