@@ -757,7 +757,9 @@ public class WardWithBarbarianInvasionTest {
         List<DomainEvent> aSkipPhase1Events = game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
 
         // Step 3: A skips Phase 2 Ward for C → C gets AskKillEvent
-        List<DomainEvent> aSkipPhase2CEvents = game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        // 南蠻逐人結算：出牌者 B 也可無懈（持有無懈 → 也在名單內），A、B 都 skip 才結束
+        game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        List<DomainEvent> aSkipPhase2CEvents = game.playWardCard("player-b", "", PlayType.SKIP.getPlayType());
         AskKillEvent cAskKill = getEvent(aSkipPhase2CEvents, AskKillEvent.class).orElseThrow();
         assertEquals("player-c", cAskKill.getPlayerId());
 
@@ -830,7 +832,9 @@ public class WardWithBarbarianInvasionTest {
         game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
 
         // Step 3: A skips Phase 2 for C → C gets AskKillEvent
-        List<DomainEvent> phase2CEvents = game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        // 南蠻逐人結算：出牌者 B 也可無懈 → B 也要 skip
+        List<DomainEvent> phase2CEvents = game.playWardCard("player-b", "", PlayType.SKIP.getPlayType());
         AskKillEvent cAskKill = getEvent(phase2CEvents, AskKillEvent.class).orElseThrow();
         assertEquals("player-c", cAskKill.getPlayerId());
 
@@ -859,8 +863,11 @@ public class WardWithBarbarianInvasionTest {
         WaitForWardEvent phase2AWard = getEvent(bSkipEvents, WaitForWardEvent.class).orElseThrow();
         assertTrue(phase2AWard.getPlayerIds().contains("player-a"));
 
-        // A skips Ward for themselves → 0 wards → A gets AskKillEvent
-        List<DomainEvent> aSkipSelfWardEvents = game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        assertTrue(phase2AWard.getPlayerIds().contains("player-b"), "出牌者 B 也可無懈逐人效果");
+
+        // A、B 都 skip → 0 wards → A gets AskKillEvent
+        game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        List<DomainEvent> aSkipSelfWardEvents = game.playWardCard("player-b", "", PlayType.SKIP.getPlayType());
         AskKillEvent aAskKill = getEvent(aSkipSelfWardEvents, AskKillEvent.class).orElseThrow();
         assertEquals("player-a", aAskKill.getPlayerId());
     }
@@ -905,7 +912,8 @@ public class WardWithBarbarianInvasionTest {
         game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
 
         // Phase 2 for C: A skips → C AskKillEvent
-        List<DomainEvent> cEvents = game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        List<DomainEvent> cEvents = game.playWardCard("player-b", "", PlayType.SKIP.getPlayType());
         assertEquals("player-c", getEvent(cEvents, AskKillEvent.class).orElseThrow().getPlayerId());
 
         // C skips kill → takes damage → Phase 2 for D
@@ -975,6 +983,7 @@ public class WardWithBarbarianInvasionTest {
 
         // Phase 2 for C: A skips → C AskKillEvent → C plays Kill
         game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        game.playWardCard("player-b", "", PlayType.SKIP.getPlayType());
         game.playerPlayCard("player-c", BS8008.getCardId(), "player-b", PlayType.ACTIVE.getPlayType());
 
         // Phase 2 for D: A plays Ward (protect D) → B counters → A counter-counters
@@ -1036,6 +1045,7 @@ public class WardWithBarbarianInvasionTest {
 
         // Phase 2 for C: A skip → C AskKillEvent → C skip → C takes damage
         game.playWardCard("player-a", "", PlayType.SKIP.getPlayType());
+        game.playWardCard("player-b", "", PlayType.SKIP.getPlayType());
         game.playerPlayCard("player-c", "", "player-b", PlayType.SKIP.getPlayType());
 
         // Phase 2 for D: A plays Ward (SSJ011)

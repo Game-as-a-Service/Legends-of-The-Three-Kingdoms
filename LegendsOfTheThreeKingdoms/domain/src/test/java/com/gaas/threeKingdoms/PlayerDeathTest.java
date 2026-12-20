@@ -585,6 +585,8 @@ public class PlayerDeathTest {
         // Given
         Game game = new Game();
         game.initDeck();
+        // B 死亡 A 摸三張：固定牌堆頂為殺，避免隨機摸到無懈 → 萬箭逐人結算會多問出牌者 A 無懈（造成 flaky）
+        game.getDeck().putBackOnTop(Arrays.asList(new Kill(BS8008), new Kill(BS9009), new Kill(BS0010)));
 
         Player playerA = PlayerBuilder.construct()
                 .withId("player-a")
@@ -693,6 +695,8 @@ public class PlayerDeathTest {
         // Given
         Game game = new Game();
         game.initDeck();
+        // B 死亡 A 摸三張：固定牌堆頂為殺，避免隨機摸到無懈 → 南蠻逐人結算會多問出牌者 A 無懈（造成 flaky）
+        game.getDeck().putBackOnTop(Arrays.asList(new Kill(BS8008), new Kill(BS9009), new Kill(BS0010)));
 
         Player playerA = PlayerBuilder.construct()
                 .withId("player-a")

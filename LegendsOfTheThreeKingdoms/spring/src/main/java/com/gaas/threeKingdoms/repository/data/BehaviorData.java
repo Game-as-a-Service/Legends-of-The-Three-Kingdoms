@@ -380,6 +380,9 @@ public class BehaviorData {
                 if (params != null && params.get(WardBehavior.WARD_TARGET_PLAYER_IDS) != null) {
                     wardBehavior.putParam(WardBehavior.WARD_TARGET_PLAYER_IDS, params.get(WardBehavior.WARD_TARGET_PLAYER_IDS));
                 }
+                if (params != null && params.get(WardBehavior.WARD_INCLUDE_TRIGGER_PLAYER) != null) {
+                    wardBehavior.putParam(WardBehavior.WARD_INCLUDE_TRIGGER_PLAYER, params.get(WardBehavior.WARD_INCLUDE_TRIGGER_PLAYER));
+                }
                 yield wardBehavior;
             }
             case "PeachGardenBehavior" -> new PeachGardenBehavior(

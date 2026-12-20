@@ -113,17 +113,20 @@ public class BarbarianInvasionBehavior extends Behavior implements com.gaas.thre
 
     private List<DomainEvent> askNextPlayerOrWard() {
         List<DomainEvent> events = new ArrayList<>();
-        if (game.doesAnyPlayerHaveWard(behaviorPlayer.getId())) {
+        // Phase 2 是「錦囊對單一目標的效果」逐人結算 — 出牌者也可無懈（如南蠻入侵擋下對隊友的效果；
+        // 集智摸到的無懈也能立即用）。Phase 1（整張牌）維持排除出牌者，不問她無懈自己整張牌。
+        if (game.doesAnyPlayerHaveWard()) {
             game.getCurrentRound().setStage(Stage.Wait_Accept_Ward_Effect);
             setIsOneRound(false);
 
             Behavior wardBehavior = new WardBehavior(
                     game, null,
-                    game.whichPlayersHaveWard(behaviorPlayer.getId()).stream()
+                    game.whichPlayersHaveWard().stream()
                             .map(Player::getId).collect(Collectors.toList()),
                     null, cardId, PlayType.INACTIVE.getPlayType(), card, true
             );
             wardBehavior.putParam(WARD_TRIGGER_PLAYER_ID, behaviorPlayer.getId());
+            wardBehavior.putParam(WardBehavior.WARD_INCLUDE_TRIGGER_PLAYER, "true");
             wardBehavior.putParam(WARD_TARGET_PLAYER_IDS, List.of(currentReactionPlayer.getId()));
             game.updateTopBehavior(wardBehavior);
 
