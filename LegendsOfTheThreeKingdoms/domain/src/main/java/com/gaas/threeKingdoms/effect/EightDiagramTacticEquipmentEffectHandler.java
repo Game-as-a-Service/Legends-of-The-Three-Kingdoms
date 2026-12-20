@@ -163,9 +163,8 @@ public class EightDiagramTacticEquipmentEffectHandler extends EquipmentEffectHan
         if (!(attacker.getEquipmentWeaponCard() instanceof StonePiercingAxeCard)) {
             return;
         }
-        int discardable = attacker.getHand().getCards().size()
-                + attacker.getEquipment().getAllEquipmentCards().size();
-        if (discardable < 2) {
+        // 可棄牌不含貫石斧本身
+        if (WaitingStonePiercingAxeResponseBehavior.countDiscardableCards(attacker) < 2) {
             return;
         }
         String targetPlayerId = killBehavior.getReactionPlayers().get(0);

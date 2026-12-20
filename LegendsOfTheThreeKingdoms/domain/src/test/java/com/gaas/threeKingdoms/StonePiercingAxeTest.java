@@ -306,8 +306,8 @@ public class StonePiercingAxeTest {
         game.setDeck(new Deck(List.of(new RedRabbitHorse(BH3029))));
 
         playerA.getEquipment().setWeapon(new StonePiercingAxeCard(ED5083));
-        // 出完殺後 A 還有 2 張可棄（Peach + 裝備），滿足 >= 2
-        playerA.getHand().addCardToHand(Arrays.asList(new Kill(BS8008), new Peach(BH4030)));
+        // 出完殺後 A 還有 2 張可棄（Peach + Dodge；貫石斧本身不算），滿足 >= 2
+        playerA.getHand().addCardToHand(Arrays.asList(new Kill(BS8008), new Peach(BH4030), new Dodge(BHK039)));
         playerB.getEquipment().setArmor(new EightDiagramTactic(ES2015));
 
         game.playerPlayCard(playerA.getId(), BS8008.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
@@ -358,7 +358,7 @@ public class StonePiercingAxeTest {
         game.setDeck(new Deck(List.of(new RedRabbitHorse(BH3029))));
 
         playerA.getEquipment().setWeapon(new StonePiercingAxeCard(ED5083));
-        playerA.getHand().addCardToHand(Arrays.asList(new Kill(BS8008), new Peach(BH4030)));
+        playerA.getHand().addCardToHand(Arrays.asList(new Kill(BS8008), new Peach(BH4030), new Dodge(BHK039)));
         playerB.getEquipment().setArmor(new EightDiagramTactic(ES2015));
         int playerBHpBefore = playerB.getHP();
 
@@ -407,7 +407,7 @@ public class StonePiercingAxeTest {
         game.setDeck(new Deck(List.of(new Dismantle(SS3003))));
 
         playerA.getEquipment().setWeapon(new StonePiercingAxeCard(ED5083));
-        playerA.getHand().addCardToHand(Arrays.asList(new Kill(BS8008), new Peach(BH4030)));
+        playerA.getHand().addCardToHand(Arrays.asList(new Kill(BS8008), new Peach(BH4030), new Dodge(BHK039)));
         playerB.getEquipment().setArmor(new EightDiagramTactic(ES2015));
         playerB.getHand().addCardToHand(new Dodge(BH2028));
 
