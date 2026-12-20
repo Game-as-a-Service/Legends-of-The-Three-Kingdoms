@@ -1,5 +1,14 @@
 {
   "events" : [ {
+    "event" : "BorrowedSwordTargetEvent",
+    "data" : {
+      "cardId" : "SCK065",
+      "playerId" : "player-a",
+      "borrowedPlayerId" : "player-b",
+      "attackTargetPlayerId" : "player-c"
+    },
+    "message" : "借刀殺人：劉備 令 張飛 對 關羽 出殺"
+  }, {
     "event" : "AskPlayWardEvent",
     "data" : {
       "wardTriggerPlayerId" : "player-a",

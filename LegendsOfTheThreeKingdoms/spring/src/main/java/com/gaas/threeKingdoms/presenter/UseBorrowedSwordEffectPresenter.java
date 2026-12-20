@@ -92,6 +92,22 @@ public class UseBorrowedSwordEffectPresenter implements UseBorrowedSwordEffectUs
         private String attackTargetPlayerId;
     }
 
+    public static class BorrowedSwordTargetViewModel extends ViewModel<UseBorrowedSwordEffectPresenter.BorrowedSwordTargetDataViewModel> {
+        public BorrowedSwordTargetViewModel(UseBorrowedSwordEffectPresenter.BorrowedSwordTargetDataViewModel data, String message) {
+            super("BorrowedSwordTargetEvent", data, message);
+        }
+    }
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class BorrowedSwordTargetDataViewModel {
+        private String cardId;
+        private String playerId;
+        private String borrowedPlayerId;
+        private String attackTargetPlayerId;
+    }
+
     @Data
     @AllArgsConstructor
     @NoArgsConstructor
