@@ -25,11 +25,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * 流離可棄裝備（跨 HTTP 請求，每步經 MongoDB）：
- * 大喬沒手牌、只裝赤兔(-1) → 被殺時仍問流離 → 棄赤兔轉給 d（距離以棄牌前計算）→ d 被問閃。
+ * 大喬沒手牌、只裝赤兔(-1) → 被殺時仍問流離 → 棄赤兔轉給 c（攻擊範圍以棄牌後計算，d 已不在範圍內）→ c 被問閃。
  */
 public class LiuLiDiscardEquipmentFlowTest extends AbstractBaseIntegrationTest {
 
-    @DisplayName("大喬只有 -1 馬：問流離 → 棄 -1 馬轉給 d → 赤兔進棄牌堆、d 被問閃")
+    @DisplayName("大喬只有 -1 馬：問流離 → 棄 -1 馬轉給 c → 赤兔進棄牌堆、c 被問閃")
     @Test
     public void discardMinusHorseToRedirect() throws Exception {
         Player attacker = createPlayer("player-a", 4, General.甘寧, HealthStatus.ALIVE, Role.MONARCH, new Kill(BS8008));
@@ -46,7 +46,7 @@ public class LiuLiDiscardEquipmentFlowTest extends AbstractBaseIntegrationTest {
         WaitingSkillEffectBehavior liuLi = assertInstanceOf(WaitingSkillEffectBehavior.class, asking.peekTopBehavior());
         assertEquals("流離", liuLi.getSkillName(), "沒手牌但有裝備也要問流離");
 
-        mockMvcUtil.useSkillEffect(gameId, "player-b", "流離", "ACCEPT", List.of(EH5044.getCardId()), "player-d")
+        mockMvcUtil.useSkillEffect(gameId, "player-b", "流離", "ACCEPT", List.of(EH5044.getCardId()), "player-c")
                 .andExpect(status().isOk());
 
         Game saved = repository.findById(gameId).orElseThrow();
@@ -55,7 +55,7 @@ public class LiuLiDiscardEquipmentFlowTest extends AbstractBaseIntegrationTest {
         assertTrue(saved.getGraveyard().contains(EH5044.getCardId()), "赤兔進棄牌堆");
         assertEquals(3, savedDaQiao.getHP());
         NormalActiveKillBehavior kill = assertInstanceOf(NormalActiveKillBehavior.class, saved.peekTopBehavior());
-        assertEquals("player-d", kill.getCurrentReactionPlayer().getId(), "殺轉給 d");
-        assertEquals("player-d", saved.getCurrentRound().getActivePlayer().getId());
+        assertEquals("player-c", kill.getCurrentReactionPlayer().getId(), "殺轉給 c");
+        assertEquals("player-c", saved.getCurrentRound().getActivePlayer().getId());
     }
 }
