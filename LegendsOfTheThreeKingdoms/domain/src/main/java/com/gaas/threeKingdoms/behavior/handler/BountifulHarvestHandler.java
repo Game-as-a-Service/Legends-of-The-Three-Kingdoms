@@ -38,7 +38,8 @@ public class BountifulHarvestHandler extends PlayCardBehaviorHandler {
             reactivePlayers.add(tmpPlayer.getId());
             tmpPlayer = game.getNextPlayer(tmpPlayer);
         }
-        List<HandCard> cards = game.drawCardForCardEffect(reactivePlayers.size());
+        // 亮出的牌在處理區，結算結束時才把剩餘的牌置入棄牌堆（BountifulHarvestBehavior#discardRemainingCards）
+        List<HandCard> cards = game.revealCardsFromDeck(reactivePlayers.size());
         List<String> cardIds = cards.stream().map(HandCard::getId).collect(Collectors.toList());
         BountifulHarvestBehavior bountifulHarvestBehavior = new BountifulHarvestBehavior(game, player, reactivePlayers, player, cardId, playType, card);
         bountifulHarvestBehavior.putParam(BOUNTIFUL_HARVEST_CARDS, cardIds);
