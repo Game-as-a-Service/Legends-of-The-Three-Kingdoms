@@ -5,6 +5,7 @@ package com.gaas.threeKingdoms.controller;
 import com.gaas.threeKingdoms.controller.dto.*;
 import com.gaas.threeKingdoms.presenter.*;
 import com.gaas.threeKingdoms.usecase.*;
+import com.fasterxml.jackson.databind.JsonNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -108,9 +109,10 @@ public class GameController {
     }
 
     @PostMapping("/api/games/{gameId}/player:discardCards")
-    public ResponseEntity<?> discardCards(@PathVariable String gameId, @RequestBody List<String> cardIds) {
+    public ResponseEntity<?> discardCards(@PathVariable String gameId, @RequestBody JsonNode body) {
+        DiscardCardRequest request = DiscardCardRequest.from(body);
         DiscardPresenter discardPresenter = new DiscardPresenter();
-        discardCardUseCase.execute(gameId,cardIds,discardPresenter);
+        discardCardUseCase.execute(gameId, request.getPlayerId(), request.getCardIds(), discardPresenter);
         webSocketBroadCast.pushDiscardEvent(discardPresenter);
         return ResponseEntity.ok(HttpStatus.OK);
     }
