@@ -20,8 +20,9 @@ public class Deck {
 
     public void init() {
         Arrays.stream(PlayCard.values())
-                .map(playCard -> PlayCard.findById(playCard.getCardId()))
-                .filter(Objects::nonNull)
+                .map(playCard -> Objects.requireNonNull(
+                        PlayCard.findById(playCard.getCardId()),
+                        () -> "PlayCard " + playCard.getCardId() + " 沒有在 CARD_FACTORY_MAP 註冊，牌堆會少牌"))
                 .forEach(cardDeck::add);
         shuffle();
     }

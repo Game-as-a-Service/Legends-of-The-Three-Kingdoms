@@ -182,13 +182,14 @@ public class Player {
     }
 
     public int judgeAttackDistance() {
-        int weaponDis = getWeaponDistance();
+        // 攻擊範圍 = 武器範圍（無武器為 1） + -1 馬
+        int weaponRange = getWeaponRange();
         int minusOne = getMinusOneDistance();
-        return weaponDis + minusOne + 1; // 初始攻擊距離 1
+        return weaponRange + minusOne;
     }
 
-    private int getWeaponDistance() {
-        if (getEquipmentWeaponCard() == null) return 0;
+    private int getWeaponRange() {
+        if (getEquipmentWeaponCard() == null) return 1; // 初始攻擊範圍 1
         WeaponCard weaponCard = equipment.getWeapon();
         return weaponCard.getWeaponDistance();
     }

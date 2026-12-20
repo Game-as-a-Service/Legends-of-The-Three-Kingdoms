@@ -68,7 +68,8 @@ public class SomethingForNothingBehavior extends Behavior {
     public List<DomainEvent> doBehaviorAction() {
         List<DomainEvent> domainEvents = new ArrayList<>();
         domainEvents.add(new SomethingForNothingEvent(behaviorPlayer.getId()));
-        domainEvents.add(game.drawCardToPlayer(behaviorPlayer, false));
+        // 無中生有固定摸 2 張；不可用 2 參數版（那是摸牌階段張數，會吃到英姿 +1／裸衣 -1）
+        domainEvents.add(game.drawCardToPlayer(behaviorPlayer, false, 2));
         isOneRound = true;
         return domainEvents;
     }
