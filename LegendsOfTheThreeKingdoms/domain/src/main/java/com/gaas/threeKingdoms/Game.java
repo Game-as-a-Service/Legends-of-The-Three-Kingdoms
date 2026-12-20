@@ -1323,6 +1323,7 @@ public class Game {
     private List<DomainEvent> applyConversionActive(String playerId, String skillName, String as,
                                                     List<String> cardIds, String targetPlayerId) {
         checkIsCurrentRoundValid(playerId);
+        checkIsActionPhase(skillName);
         Player self = getPlayer(playerId);
         com.gaas.threeKingdoms.skill.trigger.CardConversionSkill skill = findConversionSkill(playerId, skillName);
         if (cardIds == null || cardIds.size() != 1) {
@@ -1555,6 +1556,17 @@ public class Game {
         return SkillEngine.afterLoseEquipment(this, self, 1);
     }
 
+    /**
+     * 出牌階段主動技（制衡 / 苦肉 / 反間 / 結姻 / 仁德 / 激將）與主動轉化（武聖 / 奇襲 / 國色...）只能在
+     * 自己的出牌階段發動。棄牌階段 topBehavior 也是空的，沒有這道檢查就能在棄牌階段制衡、苦肉。
+     */
+    private void checkIsActionPhase(String skillName) {
+        if (!RoundPhase.Action.equals(currentRound.getRoundPhase())) {
+            throw new IllegalStateException(String.format("%s 只能在出牌階段發動（目前階段：%s）",
+                    skillName, currentRound.getRoundPhase()));
+        }
+    }
+
     private static void rejectPerCardTargets(boolean hasPerCardTargets, String skillName) {
         if (hasPerCardTargets) {
             throw new IllegalArgumentException(skillName + " 不支援 targetPlayerIds（逐張指定接收者）");
@@ -1565,6 +1577,7 @@ public class Game {
                                                  List<String> cardIds, String targetPlayerId,
                                                  List<String> targetPlayerIds) {
         checkIsCurrentRoundValid(playerId);
+        checkIsActionPhase(skillName);
         Player self = getPlayer(playerId);
         com.gaas.threeKingdoms.skill.trigger.ActivePhaseSkill skill =
                 com.gaas.threeKingdoms.skill.registry.SkillRegistry.of(self.getGeneralCard().getGeneralId()).stream()

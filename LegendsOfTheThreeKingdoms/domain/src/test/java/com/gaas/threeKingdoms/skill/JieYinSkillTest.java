@@ -24,6 +24,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class JieYinSkillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final List<String> CARDS = List.of(BS8008.getCardId(), BH3029.getCardId());
 
     private Game givenGame() {

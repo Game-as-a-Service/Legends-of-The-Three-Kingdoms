@@ -33,6 +33,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class JiJiangActiveKillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     /** a = 劉備（主公、回合玩家），b = 關羽（蜀），c / d = 甘寧。 */
     private Game liuBeiTurnGame() {
         return createGame(General.劉備, General.關羽, General.甘寧, General.甘寧);
@@ -138,6 +143,7 @@ public class JiJiangActiveKillTest extends PassiveSkillTestBase {
         Player d = buildPlayer("player-d", General.甘寧, Role.TRAITOR);
         notMonarch.setPlayers(Arrays.asList(a, b, c, d));
         notMonarch.setCurrentRound(new Round(a));
+        notMonarch.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
         notMonarch.enterPhase(new Normal(notMonarch));
         assertThrows(IllegalStateException.class, () ->
                 notMonarch.playerUseSkillEffect("player-a", "激將", "ACCEPT", null, "player-d"));

@@ -28,6 +28,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class FanJianDamageTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final String SKIP = PlayType.SKIP.getPlayType();
 
     /** 周瑜（主公）把黑桃8 殺給 targetId，目標猜紅心 → 花色不符受 1 點傷害。 */

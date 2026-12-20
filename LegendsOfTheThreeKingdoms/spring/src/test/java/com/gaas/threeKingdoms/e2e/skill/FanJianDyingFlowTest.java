@@ -38,7 +38,7 @@ public class FanJianDyingFlowTest extends AbstractBaseIntegrationTest {
         Player playerB = createPlayer("player-b", 4, General.甘寧, HealthStatus.ALIVE, Role.MINISTER);
         Player rebel = createPlayer("player-c", 1, General.甘寧, HealthStatus.ALIVE, Role.REBEL);
         Player playerD = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR, new Peach(BH3029));
-        Game game = initGame(gameId, Arrays.asList(zhouYu, playerB, rebel, playerD), zhouYu);
+        Game game = inActionPhase(initGame(gameId, Arrays.asList(zhouYu, playerB, rebel, playerD), zhouYu));
         Deck deck = new Deck();
         deck.add(new ArrayList<>(List.of(new Kill(BS9009), new Peach(BH4030), new Peach(BH7033), new Kill(BC0075))));
         game.setDeck(deck);
@@ -89,5 +89,11 @@ public class FanJianDyingFlowTest extends AbstractBaseIntegrationTest {
         assertTrue(saved.isTopBehaviorEmpty());
         assertEquals("player-a", saved.getCurrentRound().getActivePlayer().getId());
         mockMvcUtil.finishAction(gameId, "player-a").andExpect(status().isOk());
+    }
+
+    /** 主動技 / 主動轉化只能在出牌階段發動；initGame 的 Round 預設停在判定階段。 */
+    private static Game inActionPhase(Game game) {
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
+        return game;
     }
 }

@@ -40,7 +40,7 @@ public class KuRouDyingFlowTest extends AbstractBaseIntegrationTest {
                 new Peach(BH3029));
         Player playerC = createPlayer("player-c", 4, General.甘寧, HealthStatus.ALIVE, Role.MINISTER);
         Player playerD = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR);
-        Game game = initGame(gameId, Arrays.asList(playerA, playerB, playerC, playerD), playerA);
+        Game game = inActionPhase(initGame(gameId, Arrays.asList(playerA, playerB, playerC, playerD), playerA));
         Deck deck = new Deck();
         deck.add(List.of(new Kill(BS8008), new Kill(BS9009), new Peach(BH4030), new Peach(BH7033),
                 new Kill(BC0075), new Peach(BH8034)));
@@ -93,5 +93,11 @@ public class KuRouDyingFlowTest extends AbstractBaseIntegrationTest {
         assertEquals("player-b", saved.getCurrentRound().getCurrentRoundPlayer().getId(), "輪到下一位");
         assertEquals(0, saved.getPlayer("player-c").getHandSize(), "沒有擊殺者，不能有人拿到 3 張獎勵");
         assertEquals(0, saved.getPlayer("player-d").getHandSize());
+    }
+
+    /** 主動技 / 主動轉化只能在出牌階段發動；initGame 的 Round 預設停在判定階段。 */
+    private static Game inActionPhase(Game game) {
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
+        return game;
     }
 }

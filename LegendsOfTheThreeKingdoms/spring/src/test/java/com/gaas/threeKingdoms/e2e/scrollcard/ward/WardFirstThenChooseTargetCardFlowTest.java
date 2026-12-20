@@ -59,7 +59,7 @@ public class WardFirstThenChooseTargetCardFlowTest extends AbstractBaseIntegrati
 
     private void givenGame(Player playerA, Player playerB, Player playerC) {
         Player playerD = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR);
-        repository.save(initGame(gameId, Arrays.asList(playerA, playerB, playerC, playerD), playerA));
+        repository.save(inActionPhase(initGame(gameId, Arrays.asList(playerA, playerB, playerC, playerD), playerA)));
     }
 
     @DisplayName("線上 bug：A 順手 B → B 無懈 → A 反制無懈 → 才詢問 A 選牌 → A 選 B 當下的第 0 張 → 拿到桃，B 打出的無懈沒有被複製")
@@ -186,5 +186,11 @@ public class WardFirstThenChooseTargetCardFlowTest extends AbstractBaseIntegrati
         assertTrue(saved.getGraveyard().contains(EH5031.getCardId()));
         assertTrue(saved.getGraveyard().contains(BS8008.getCardId()));
         assertTrue(saved.isTopBehaviorEmpty());
+    }
+
+    /** 主動技 / 主動轉化只能在出牌階段發動；initGame 的 Round 預設停在判定階段。 */
+    private static Game inActionPhase(Game game) {
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
+        return game;
     }
 }
