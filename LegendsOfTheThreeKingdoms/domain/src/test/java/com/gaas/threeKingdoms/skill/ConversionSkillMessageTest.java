@@ -27,6 +27,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class ConversionSkillMessageTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static SkillEffectEvent skillEvent(List<DomainEvent> events, String skillName) {
         return events.stream()
                 .filter(e -> e instanceof SkillEffectEvent s && s.getSkillName().equals(skillName))

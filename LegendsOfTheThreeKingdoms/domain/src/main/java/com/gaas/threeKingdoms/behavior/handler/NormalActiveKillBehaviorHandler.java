@@ -19,15 +19,28 @@ public class NormalActiveKillBehaviorHandler extends PlayCardBehaviorHandler {
         super(next, game);
     }
 
-    //這個牌型是不是殺、有沒出過殺、是不是當前人員、targetPlayerIds 是不是他可以殺的距離
+    //這個牌型是不是殺、目標是不是其他角色、targetPlayerIds 是不是他可以殺的距離、有沒出過殺、是不是當前人員
+    // 驗證全部做完才呼叫 isPlayedValidCard（它會標記本回合已出殺），避免被拒絕的請求吃掉出殺次數
     @Override
     protected boolean match(String playerId, String cardId, List<String> reactionPlayers, String playType) {
         Optional<HandCard> cardOpt = getCard(cardId, getPlayer(playerId));
-        cardOpt.orElseThrow(() -> new IllegalStateException("Player " + playerId + " have no this card: " + cardId));
-        return cardOpt.filter(handCard -> handCard instanceof Kill &&
-                        isPlayedValidCard(cardId) &&
-                        isDistanceTooLong(game.getPlayer(playerId), game.getPlayer(reactionPlayers.get(0))))
-                        .isPresent();
+        HandCard card = cardOpt.orElseThrow(() -> new IllegalStateException("Player " + playerId + " have no this card: " + cardId));
+        if (!(card instanceof Kill)) {
+            return false;
+        }
+        Player player = game.getPlayer(playerId);
+        Player target = game.getPlayer(reactionPlayers.get(0));
+        // 殺的目標為「其他角色」
+        if (player.getId().equals(target.getId())) {
+            throw new IllegalArgumentException("不能對自己使用殺");
+        }
+        isDistanceTooLong(player, target);
+        // 空城等：目標不能被殺指定
+        if (com.gaas.threeKingdoms.skill.registry.SkillEngine.isImmuneToCard(target, card)) {
+            throw new IllegalStateException(
+                    String.format("%s cannot be targeted by Kill (target immunity skill)", target.getId()));
+        }
+        return isPlayedValidCard(cardId);
     }
 
 
@@ -35,12 +48,6 @@ public class NormalActiveKillBehaviorHandler extends PlayCardBehaviorHandler {
     protected Behavior doHandle(String playerId, String cardId, List<String> reactionPlayers, String playType) {
         Player player = game.getPlayer(playerId);
         HandCard killCard = player.getHand().getCard(cardId).get();
-        // 空城等：目標不能被殺指定
-        Player target = game.getPlayer(reactionPlayers.get(0));
-        if (com.gaas.threeKingdoms.skill.registry.SkillEngine.isImmuneToCard(target, killCard)) {
-            throw new IllegalStateException(
-                    String.format("%s cannot be targeted by Kill (target immunity skill)", target.getId()));
-        }
         return new NormalActiveKillBehavior(game, player, reactionPlayers, player, cardId, playType, killCard);
     }
 

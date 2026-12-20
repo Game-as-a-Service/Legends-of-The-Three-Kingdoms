@@ -48,7 +48,7 @@ public class GuoSeContentmentPersistenceTest extends AbstractBaseIntegrationTest
                 ? createPlayer("player-c", 4, General.甘寧, HealthStatus.ALIVE, Role.MINISTER, new Ward(SSJ011))
                 : createPlayer("player-c", 4, General.甘寧, HealthStatus.ALIVE, Role.MINISTER);
         Player playerD = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR);
-        Game game = initGame(gameId, Arrays.asList(playerA, playerB, playerC, playerD), playerA);
+        Game game = inActionPhase(initGame(gameId, Arrays.asList(playerA, playerB, playerC, playerD), playerA));
         Deck deck = new Deck();
         // Deck 是 Stack：list 最後一張最先被抽 → BS8008（黑桃8）是 player-b 的判定牌
         deck.add(List.of(new Peach(BH4030), new Peach(BH7033), new Peach(BH8034), new Kill(BS9009),
@@ -134,5 +134,11 @@ public class GuoSeContentmentPersistenceTest extends AbstractBaseIntegrationTest
             assertEquals("CONTENTMENT", delay.get("effect").asText(), viewer + " 要知道它在判定區的效果是樂不思蜀");
             assertEquals("樂不思蜀", delay.get("effectName").asText());
         }
+    }
+
+    /** 主動技 / 主動轉化只能在出牌階段發動；initGame 的 Round 預設停在判定階段。 */
+    private static Game inActionPhase(Game game) {
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
+        return game;
     }
 }

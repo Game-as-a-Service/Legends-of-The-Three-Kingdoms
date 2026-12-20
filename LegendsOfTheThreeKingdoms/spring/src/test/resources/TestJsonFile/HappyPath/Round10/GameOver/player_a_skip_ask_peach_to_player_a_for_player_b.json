@@ -9,12 +9,18 @@
     },
     "message" : "不出牌"
   }, {
-    "event" : "AskPeachEvent",
+    "event" : "SettlementEvent",
     "data" : {
-      "playerId" : "player-b",
-      "dyingPlayerId" : "player-a"
+      "playerId" : "player-a",
+      "role" : "Monarch"
     },
-    "message" : "要求 趙雲 出桃（救 劉備）"
+    "message" : "劉備 死亡，身分是 主公"
+  }, {
+    "event" : "GameOverEvent",
+    "data" : {
+      "winners" : [ "player-c" ]
+    },
+    "message" : "遊戲結束"
   } ],
   "data" : {
     "seats" : [ {
@@ -22,9 +28,9 @@
       "generalId" : "SHU001",
       "roleId" : "Monarch",
       "hp" : 0,
-      "healthStatus" : "DYING",
+      "healthStatus" : "DEATH",
       "hand" : {
-        "size" : 1,
+        "size" : 0,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -32,12 +38,12 @@
     }, {
       "id" : "player-b",
       "generalId" : "SHU005",
-      "roleId" : "",
+      "roleId" : "Minister",
       "hp" : 3,
       "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
-        "cardIds" : [ ]
+        "cardIds" : [ "BC2054", "BS7020", "BD7098", "BD6097" ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
@@ -56,12 +62,12 @@
     }, {
       "id" : "player-d",
       "generalId" : "WEI002",
-      "roleId" : "Traitor",
+      "roleId" : "",
       "hp" : 3,
       "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 3,
-        "cardIds" : [ "BC7059", "BC6058", "BDJ102" ]
+        "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
@@ -69,13 +75,13 @@
     "round" : {
       "roundPhase" : "Action",
       "currentRoundPlayer" : "player-b",
-      "activePlayer" : "player-b",
+      "activePlayer" : "player-a",
       "dyingPlayer" : "player-a",
       "showKill" : true
     },
-    "gamePhase" : "GeneralDying"
+    "gamePhase" : "GameOver"
   },
   "message" : "不出牌",
   "gameId" : "my-id",
-  "playerId" : "player-d"
+  "playerId" : "player-b"
 }

@@ -81,6 +81,9 @@ public class EightDiagramTacticEquipmentEffectHandler extends EquipmentEffectHan
                 .map(EffectEvent.class::cast)
                 .allMatch(EffectEvent::isSuccess);
 
+        // 天妒等：判定牌生效後技能（郭嘉自己穿八卦陣的判定牌；鬼才替換後即為最終判定牌）
+        domainEvents.addAll(SkillEngine.afterJudgement(game, player, judgementCard));
+
         Behavior topBehavior = game.peekTopBehavior();
         boolean isOneRoundBehavior = topBehavior.judgeWhetherRemoveTopBehavior();
         topBehavior.setIsOneRound(isOneRoundBehavior && isEightDiagramTacticEffectSuccess);
@@ -160,9 +163,8 @@ public class EightDiagramTacticEquipmentEffectHandler extends EquipmentEffectHan
         if (!(attacker.getEquipmentWeaponCard() instanceof StonePiercingAxeCard)) {
             return;
         }
-        int discardable = attacker.getHand().getCards().size()
-                + attacker.getEquipment().getAllEquipmentCards().size();
-        if (discardable < 2) {
+        // 可棄牌不含貫石斧本身
+        if (WaitingStonePiercingAxeResponseBehavior.countDiscardableCards(attacker) < 2) {
             return;
         }
         String targetPlayerId = killBehavior.getReactionPlayers().get(0);

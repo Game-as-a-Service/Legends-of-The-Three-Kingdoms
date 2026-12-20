@@ -346,6 +346,7 @@ public class HuJiaSecondaryAskDodgeTest extends PassiveSkillTestBase {
 
         game.playerPlayCard("player-a", SHA040.getCardId(), "player-a", ACTIVE);
         game.playerPlayCard("player-b", "", "player-a", SKIP);                 // b 1 → 0 瀕死
+        game.playerPlayCard("player-a", "", "player-b", SKIP);                 // 求桃從當前回合角色 a 開始
         List<DomainEvent> revived = game.playerPlayCard("player-b", BH3029.getCardId(), "player-b", ACTIVE);
 
         assertEquals(1, game.getPlayer("player-b").getHP());

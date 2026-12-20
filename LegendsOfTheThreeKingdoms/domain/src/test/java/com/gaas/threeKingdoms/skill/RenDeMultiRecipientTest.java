@@ -23,6 +23,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class RenDeMultiRecipientTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private Game givenLiuBei() {
         Game game = createGame(General.劉備, General.甘寧, General.甘寧, General.甘寧);
         Player a = game.getPlayer("player-a");

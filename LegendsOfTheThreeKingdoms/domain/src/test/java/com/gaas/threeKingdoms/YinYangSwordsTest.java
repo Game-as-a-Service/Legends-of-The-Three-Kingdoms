@@ -41,7 +41,7 @@ public class YinYangSwordsTest {
 
             Then
             A 裝備卡武器欄有雌雄雙股劍
-            A 攻擊距離 = 2 + 1 = 3 (含初始)
+            A 攻擊範圍 = 2（雌雄雙股劍範圍 2）
                 """)
     @Test
     public void givenPlayerAHasYinYangSwords_WhenEquip_ThenAttackRangeIs2() {
@@ -52,7 +52,7 @@ public class YinYangSwordsTest {
         game.playerPlayCard(playerA.getId(), ES2002.getCardId(), playerA.getId(), PlayType.ACTIVE.getPlayType());
 
         assertEquals(new YinYangSwordsCard(ES2002), playerA.getEquipmentWeaponCard());
-        assertEquals(3, playerA.judgeAttackDistance()); // weapon(2) + base(1)
+        assertEquals(2, playerA.judgeAttackDistance()); // 雌雄雙股劍 range 2
     }
 
     @DisplayName("""

@@ -13,8 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 孫權 (WU001) 制衡 — 出牌階段可棄任意張牌（手牌+裝備），摸等量的牌（issue #183）。
- * v1：無次數限制（issue 未註明限一次）。cardIds = 要棄的牌（手牌 id 或裝備 id）。
+ * 孫權 (WU001) 制衡（標準版）— 出牌階段限一次，棄置任意張牌（手牌+裝備），然後摸等量的牌（issue #183）。
+ * cardIds = 要棄的牌（手牌 id 或裝備 id）。次數記在 Round.usedOncePerTurnSkills（可持久化，換回合自動重置）。
  */
 public class ZhiHengSkill implements ActivePhaseSkill {
 
@@ -34,9 +34,22 @@ public class ZhiHengSkill implements ActivePhaseSkill {
     @Override
     public List<DomainEvent> activate(Game game, Player self, String choice,
                                       List<String> cardIds, String targetPlayerId) {
+        if (game.getCurrentRound().getUsedOncePerTurnSkills().contains(SKILL_NAME)) {
+            throw new IllegalStateException("制衡 每回合限發動一次");
+        }
         if (cardIds == null || cardIds.isEmpty()) {
             throw new IllegalArgumentException("制衡 requires at least 1 card to discard");
         }
+        // 先驗證全部的牌都在手牌或裝備區，才動任何一張（避免棄一半才拋例外、又沒記到次數）
+        for (String cardId : cardIds) {
+            if (self.getHand().getCard(cardId).isEmpty() && !self.getEquipment().hasThisEquipment(cardId)) {
+                throw new IllegalArgumentException("Card not in hand or equipment: " + cardId);
+            }
+        }
+        if (cardIds.stream().distinct().count() != cardIds.size()) {
+            throw new IllegalArgumentException("制衡 cardIds must not contain duplicates");
+        }
+        game.getCurrentRound().getUsedOncePerTurnSkills().add(SKILL_NAME);
         int lostEquipmentCount = 0;
         for (String cardId : cardIds) {
             if (self.getHand().getCard(cardId).isPresent()) {

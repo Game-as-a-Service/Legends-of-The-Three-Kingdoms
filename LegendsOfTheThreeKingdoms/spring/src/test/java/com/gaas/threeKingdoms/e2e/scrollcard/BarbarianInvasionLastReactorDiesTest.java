@@ -62,16 +62,19 @@ public class BarbarianInvasionLastReactorDiesTest extends AbstractBaseIntegratio
                 .andExpect(status().isOk());
         Game dying = repository.findById(gameId).orElseThrow();
         assertEquals(0, dying.getPlayer("player-d").getHP());
-        assertEquals("player-d", dying.getCurrentRound().getActivePlayer().getId(), "瀕死者自己先被問桃");
+        assertEquals("player-a", dying.getCurrentRound().getActivePlayer().getId(), "求桃從當前回合角色 A 開始");
+        assertEquals(List.of("player-a", "player-b", "player-c", "player-d"),
+                ((com.gaas.threeKingdoms.behavior.behavior.DyingAskPeachBehavior) dying.peekTopBehavior()).getReactionPlayers(),
+                "求桃順序經 MongoDB 還原後仍從當前回合角色開始");
 
-        // 全員放棄出桃（順序：瀕死者 → A → B → C）→ D 死亡
-        mockMvcUtil.playCard(gameId, "player-d", "player-d", "", PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk());
+        // 全員放棄出桃（順序：當前回合角色 A → B → C → 瀕死者 D）→ D 死亡
         mockMvcUtil.playCard(gameId, "player-a", "player-d", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk());
         mockMvcUtil.playCard(gameId, "player-b", "player-d", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk());
         mockMvcUtil.playCard(gameId, "player-c", "player-d", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk());
+        mockMvcUtil.playCard(gameId, "player-d", "player-d", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk());
 
         Game saved = repository.findById(gameId).orElseThrow();

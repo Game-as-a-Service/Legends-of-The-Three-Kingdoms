@@ -22,6 +22,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class JianXiongConversionKillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final String SKIP = PlayType.SKIP.getPlayType();
 
     private static Optional<AskJianXiongEffectEvent> jianXiongAsk(List<DomainEvent> events) {
@@ -79,6 +84,7 @@ public class JianXiongConversionKillTest extends PassiveSkillTestBase {
         game.playerUseSkillEffect("player-a", "武聖", "KILL", List.of(BH2028.getCardId()), "player-b");
         game.playerPlayCard("player-b", "", "player-a", SKIP);                 // HP 1 → 0 瀕死
 
+        game.playerPlayCard("player-a", "", "player-b", SKIP);                 // 求桃從當前回合角色 a 開始
         game.playerPlayCard("player-b", "", "player-b", SKIP);
         List<DomainEvent> events = game.playerPlayCard("player-c", BH3029.getCardId(), "player-b", PlayType.ACTIVE.getPlayType());
 

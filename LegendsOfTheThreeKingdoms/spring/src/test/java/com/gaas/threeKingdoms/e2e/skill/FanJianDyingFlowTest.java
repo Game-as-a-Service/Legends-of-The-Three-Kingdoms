@@ -38,7 +38,7 @@ public class FanJianDyingFlowTest extends AbstractBaseIntegrationTest {
         Player playerB = createPlayer("player-b", 4, General.甘寧, HealthStatus.ALIVE, Role.MINISTER);
         Player rebel = createPlayer("player-c", 1, General.甘寧, HealthStatus.ALIVE, Role.REBEL);
         Player playerD = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR, new Peach(BH3029));
-        Game game = initGame(gameId, Arrays.asList(zhouYu, playerB, rebel, playerD), zhouYu);
+        Game game = inActionPhase(initGame(gameId, Arrays.asList(zhouYu, playerB, rebel, playerD), zhouYu));
         Deck deck = new Deck();
         deck.add(new ArrayList<>(List.of(new Kill(BS9009), new Peach(BH4030), new Peach(BH7033), new Kill(BC0075))));
         game.setDeck(deck);
@@ -63,7 +63,7 @@ public class FanJianDyingFlowTest extends AbstractBaseIntegrationTest {
         DyingAskPeachBehavior behavior = assertInstanceOf(DyingAskPeachBehavior.class, dying.peekTopBehavior());
         assertEquals("player-a", behavior.getPendingAttackerPlayerId(), "傷害來源（周瑜）要從 MongoDB 讀回");
 
-        for (String p : List.of("player-c", "player-d", "player-a", "player-b")) {
+        for (String p : List.of("player-a", "player-b", "player-c", "player-d")) {
             mockMvcUtil.playCard(gameId, p, "player-c", "", SKIP).andExpect(status().isOk());
         }
 
@@ -80,6 +80,9 @@ public class FanJianDyingFlowTest extends AbstractBaseIntegrationTest {
         repository.save(givenZhouYuAndOneHpRebel());
 
         fanJianOnRebelGuessHeart();
+        // 求桃從當前回合角色（周瑜 a）開始：a、b、c 不出桃 → d 出桃
+        mockMvcUtil.playCard(gameId, "player-a", "player-c", "", SKIP).andExpect(status().isOk());
+        mockMvcUtil.playCard(gameId, "player-b", "player-c", "", SKIP).andExpect(status().isOk());
         mockMvcUtil.playCard(gameId, "player-c", "player-c", "", SKIP).andExpect(status().isOk());
         mockMvcUtil.playCard(gameId, "player-d", "player-c", BH3029.getCardId(), PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk());
@@ -89,5 +92,11 @@ public class FanJianDyingFlowTest extends AbstractBaseIntegrationTest {
         assertTrue(saved.isTopBehaviorEmpty());
         assertEquals("player-a", saved.getCurrentRound().getActivePlayer().getId());
         mockMvcUtil.finishAction(gameId, "player-a").andExpect(status().isOk());
+    }
+
+    /** 主動技 / 主動轉化只能在出牌階段發動；initGame 的 Round 預設停在判定階段。 */
+    private static Game inActionPhase(Game game) {
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
+        return game;
     }
 }

@@ -60,11 +60,11 @@ public class GameOverBlocksFurtherActionsTest extends AbstractBaseIntegrationTes
         dropPush(dropEarlierPushes);
         mockMvcUtil.playCard(gameId, "player-b", "player-b", "", "skip").andExpect(status().isOk()); // 不出閃
         dropPush(dropEarlierPushes);
-        // 依序詢問桃，全部 skip；最後一位（a）回應完才結束遊戲，所以只清到倒數第二步為止
-        List<String> peachAsked = List.of("player-b", "player-c", "player-d", "player-a");
+        // 依序詢問桃（從當前回合角色 a 開始），全部 skip；最後一位（d）回應完才結束遊戲，所以只清到倒數第二步為止
+        List<String> peachAsked = List.of("player-a", "player-b", "player-c", "player-d");
         for (String playerId : peachAsked) {
             mockMvcUtil.playCard(gameId, playerId, "player-b", "", "skip").andExpect(status().isOk());
-            if (!playerId.equals("player-a")) {
+            if (!playerId.equals("player-d")) {
                 dropPush(dropEarlierPushes);
             }
         }

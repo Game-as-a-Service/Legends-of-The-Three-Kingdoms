@@ -39,18 +39,12 @@ public class DyingAskPeachMessageTest {
         game.setCurrentRound(new Round(playerB));
         game.enterPhase(new Normal(game));
 
-        // 張飛 對 呂蒙 出殺，呂蒙 不出閃 → 扣血進入瀕死，先問自己
+        // 張飛 對 呂蒙 出殺，呂蒙 不出閃 → 扣血進入瀕死，求桃從當前回合角色 張飛 開始
         game.playerPlayCard(playerB.getId(), BS8008.getCardId(), playerA.getId(), "active");
         List<DomainEvent> events = game.playerPlayCard(playerA.getId(), "", playerB.getId(), "skip");
 
         assertEquals("呂蒙 扣 1 點血", find(events, PlayerDamagedEvent.class).getMessage());
         assertEquals("呂蒙 已瀕臨死亡", find(events, PlayerDyingEvent.class).getMessage());
-        AskPeachEvent askSelf = find(events, AskPeachEvent.class);
-        assertEquals("player-a", askSelf.getPlayerId());
-        assertEquals("要求 呂蒙 出桃（救 呂蒙）", askSelf.getMessage());
-
-        // 呂蒙 不出桃 → 改問 張飛
-        events = game.playerPlayCard(playerA.getId(), "", playerA.getId(), "skip");
         AskPeachEvent askB = find(events, AskPeachEvent.class);
         assertEquals("player-b", askB.getPlayerId());
         assertEquals("要求 張飛 出桃（救 呂蒙）", askB.getMessage());
@@ -60,6 +54,12 @@ public class DyingAskPeachMessageTest {
         AskPeachEvent askC = find(events, AskPeachEvent.class);
         assertEquals("player-c", askC.getPlayerId());
         assertEquals("要求 甘寧 出桃（救 呂蒙）", askC.getMessage());
+
+        // 甘寧 不出桃 → 改問 黃蓋
+        events = game.playerPlayCard(playerC.getId(), "", playerA.getId(), "skip");
+        AskPeachEvent askD = find(events, AskPeachEvent.class);
+        assertEquals("player-d", askD.getPlayerId());
+        assertEquals("要求 黃蓋 出桃（救 呂蒙）", askD.getMessage());
     }
 
     private static <T extends DomainEvent> T find(List<DomainEvent> events, Class<T> type) {

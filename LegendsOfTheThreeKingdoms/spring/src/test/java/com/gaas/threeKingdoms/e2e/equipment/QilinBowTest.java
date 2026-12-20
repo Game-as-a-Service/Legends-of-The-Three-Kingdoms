@@ -281,10 +281,14 @@ public class QilinBowTest extends AbstractBaseIntegrationTest {
         mockMvcUtil.useEquipment(gameId, currentPlayer, targetPlayerId, playedCardId, EquipmentPlayType.ACTIVE)
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
+        //            （求桃從當前回合角色 A 開始）
+        //            A 被詢問要不要出桃 skip
         //            B 被詢問要不要出桃 skip
         //            C 被詢問要不要出桃 skip
         //            D 被詢問要不要出桃 skip
-        //            A 被詢問要不要出桃 skip
+        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        popAllPlayerMessage();
         mockMvcUtil.playCard(gameId, "player-b", "player-b", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
@@ -292,9 +296,6 @@ public class QilinBowTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
         mockMvcUtil.playCard(gameId, "player-d", "player-b", "", PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
-        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
         mockMvcUtil.finishAction(gameId, currentPlayer)

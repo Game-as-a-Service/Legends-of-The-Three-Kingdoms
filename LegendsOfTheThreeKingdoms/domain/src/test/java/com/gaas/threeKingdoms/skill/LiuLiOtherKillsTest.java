@@ -28,6 +28,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class LiuLiOtherKillsTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static boolean askedLiuLi(List<DomainEvent> events, String playerId) {
         return events.stream().anyMatch(e -> e instanceof AskSkillEffectEvent a
                 && "流離".equals(a.getSkillName()) && playerId.equals(a.getPlayerId()));

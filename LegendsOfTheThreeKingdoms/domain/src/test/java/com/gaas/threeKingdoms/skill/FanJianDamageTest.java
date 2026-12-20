@@ -28,13 +28,20 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class FanJianDamageTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final String SKIP = PlayType.SKIP.getPlayType();
 
-    /** 周瑜（主公）把黑桃8 殺給 targetId，目標猜紅心 → 花色不符受 1 點傷害。 */
+    /** 周瑜（主公）對 targetId 反間，目標抽到黑桃8 殺（最後一張的 index）並猜紅心 → 花色不符受 1 點傷害。 */
     private List<DomainEvent> fanJianWrongGuess(Game game, String targetId) {
-        game.getPlayer("player-a").getHand().addCardToHand(List.of(new Kill(BS8008)));
-        game.playerUseSkillEffect("player-a", "反間", "ACCEPT", List.of(BS8008.getCardId()), targetId);
-        return game.playerUseSkillEffect(targetId, "反間", "HEART", null, null);
+        Player zhouYu = game.getPlayer("player-a");
+        zhouYu.getHand().addCardToHand(List.of(new Kill(BS8008)));
+        String spadeIndex = String.valueOf(zhouYu.getHandSize() - 1);
+        game.playerUseSkillEffect("player-a", "反間", "ACCEPT", List.of(), targetId);
+        return game.playerUseSkillEffect(targetId, "反間", "HEART", List.of(spadeIndex), null);
     }
 
     @DisplayName("目標 1 血猜錯 → 進入瀕死求桃（原本 HP 歸 0 卻不問桃）")
@@ -49,7 +56,8 @@ public class FanJianDamageTest extends PassiveSkillTestBase {
         assertTrue(events.stream().anyMatch(e -> e instanceof PlayerDyingEvent));
         assertTrue(events.stream().anyMatch(e -> e instanceof AskPeachEvent));
         assertInstanceOf(DyingAskPeachBehavior.class, game.peekTopBehavior());
-        assertEquals("player-b", game.getCurrentRound().getActivePlayer().getId());
+        // 求桃從當前回合角色（周瑜 player-a）開始
+        assertEquals("player-a", game.getCurrentRound().getActivePlayer().getId());
     }
 
     @DisplayName("瀕死被桃救回 → 回 1 血，回到周瑜的出牌階段")
@@ -60,6 +68,7 @@ public class FanJianDamageTest extends PassiveSkillTestBase {
         game.getPlayer("player-d").getHand().addCardToHand(List.of(new Peach(BH3029)));
         fanJianWrongGuess(game, "player-b");
 
+        game.playerPlayCard("player-a", "", "player-b", SKIP);
         game.playerPlayCard("player-b", "", "player-b", SKIP);
         game.playerPlayCard("player-c", "", "player-b", SKIP);
         game.playerPlayCard("player-d", BH3029.getCardId(), "player-b", PlayType.ACTIVE.getPlayType());
@@ -79,7 +88,7 @@ public class FanJianDamageTest extends PassiveSkillTestBase {
         fanJianWrongGuess(game, "player-c");
         int handBefore = zhouYu.getHandSize();   // 黑桃8 已給出
 
-        for (String p : List.of("player-c", "player-d", "player-a", "player-b")) {
+        for (String p : List.of("player-a", "player-b", "player-c", "player-d")) {
             game.playerPlayCard(p, "", "player-c", SKIP);
         }
 
@@ -97,7 +106,7 @@ public class FanJianDamageTest extends PassiveSkillTestBase {
         game.getPlayer("player-b").getBloodCard().setHp(1);
         fanJianWrongGuess(game, "player-b");
 
-        for (String p : List.of("player-b", "player-c", "player-d", "player-a")) {
+        for (String p : List.of("player-a", "player-b", "player-c", "player-d")) {
             game.playerPlayCard(p, "", "player-b", SKIP);
         }
 

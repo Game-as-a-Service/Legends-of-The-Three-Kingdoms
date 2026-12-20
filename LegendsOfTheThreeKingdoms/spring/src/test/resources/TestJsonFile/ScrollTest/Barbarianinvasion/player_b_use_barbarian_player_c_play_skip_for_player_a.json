@@ -25,7 +25,7 @@
   }, {
     "event" : "AskPeachEvent",
     "data" : {
-      "playerId" : "player-c",
+      "playerId" : "player-b",
       "dyingPlayerId" : "player-c"
     },
     "message" : "要求 甘寧 出桃（救 甘寧）"
@@ -83,7 +83,7 @@
     "round" : {
       "roundPhase" : "Judgement",
       "currentRoundPlayer" : "player-b",
-      "activePlayer" : "player-c",
+      "activePlayer" : "player-b",
       "dyingPlayer" : "player-c",
       "showKill" : false
     },

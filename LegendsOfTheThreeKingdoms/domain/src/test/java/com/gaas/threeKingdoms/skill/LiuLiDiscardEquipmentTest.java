@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * 流離「棄一張牌」可棄手牌或裝備區的牌。
- * 座位 a（攻擊者）→ b（大喬）→ c → d；大喬距離 1 內：a、c；裝 -1 馬後 d 也在距離 1 內。
- * 轉移目標的距離以棄牌前計算（選目標與棄牌同時宣告）。
+ * 座位 a（攻擊者）→ b（大喬）→ c → d；大喬攻擊範圍 1：a、c；裝 -1 馬後 d 也在範圍內。
+ * 標準版 FAQ：轉移目標的攻擊範圍以棄牌後計算（棄 -1 馬／武器時該牌不計入）。
  */
 public class LiuLiDiscardEquipmentTest extends PassiveSkillTestBase {
 
@@ -78,20 +78,24 @@ public class LiuLiDiscardEquipmentTest extends PassiveSkillTestBase {
         assertEquals(4, daQiao.getHP());
     }
 
-    @DisplayName("只有 -1 馬：棄 -1 馬轉給 d（距離以棄牌前計算，棄前 d 在距離 1 內）")
+    @DisplayName("只有 -1 馬：棄 -1 馬不能轉給 d（標準版 FAQ：攻擊範圍以棄牌後計算），轉給 c 可以")
     @Test
-    public void discardMinusHorseRangeBeforeDiscard() {
+    public void discardMinusHorseRangeAfterDiscard() {
         Game game = givenAKillsDaQiao();
         Player daQiao = game.getPlayer("player-b");
         daQiao.getEquipment().setMinusOne(new RedRabbitHorse(EH5044));
         game.playerPlayCard("player-a", BS8008.getCardId(), "player-b", "active");
 
+        assertThrows(IllegalArgumentException.class, () -> game.playerUseSkillEffect("player-b", "流離", "ACCEPT",
+                List.of(EH5044.getCardId()), "player-d"));
+        assertNotNull(daQiao.getEquipment().getMinusOne(), "被拒絕時不棄牌");
+
         List<DomainEvent> events = game.playerUseSkillEffect("player-b", "流離", "ACCEPT",
-                List.of(EH5044.getCardId()), "player-d");
+                List.of(EH5044.getCardId()), "player-c");
 
         assertNull(daQiao.getEquipment().getMinusOne());
         assertTrue(game.getGraveyard().contains(EH5044.getCardId()));
-        assertTrue(askedDodge(events, "player-d"), "殺轉給 d：" + events);
+        assertTrue(askedDodge(events, "player-c"), "殺轉給 c：" + events);
     }
 
     @DisplayName("棄不屬於大喬的牌 → 拒絕，狀態不變")

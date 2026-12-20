@@ -42,6 +42,11 @@ public class WardFirstThenChooseTargetCardTest extends PassiveSkillTestBase {
     private static final String A = "player-a";
     private static final String B = "player-b";
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static long countCardEverywhere(Game game, String cardId) {
         long inGraveyard = game.getGraveyard().getGraveYardDeck().stream().filter(c -> c.getId().equals(cardId)).count();
         long inPlayers = game.getPlayers().stream().mapToLong(p -> Stream.of(

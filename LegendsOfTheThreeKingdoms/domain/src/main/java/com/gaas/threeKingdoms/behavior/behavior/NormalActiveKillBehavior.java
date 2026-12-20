@@ -311,9 +311,9 @@ public class NormalActiveKillBehavior extends Behavior
                     game.getGameStatusEvent("出牌"));
         }
 
-        // 貫石斧效果：攻擊者裝備貫石斧且可棄牌 ≥2 張時，可棄兩牌強制命中
+        // 貫石斧效果：攻擊者裝備貫石斧且可棄牌（不含貫石斧本身）≥2 張時，可棄兩牌強制命中
         if (behaviorPlayer.getEquipmentWeaponCard() instanceof StonePiercingAxeCard
-                && getDiscardableCardCount(behaviorPlayer) >= 2) {
+                && WaitingStonePiercingAxeResponseBehavior.countDiscardableCards(behaviorPlayer) >= 2) {
             isOneRound = false;
             currentRound.setActivePlayer(behaviorPlayer);
             // 使用 this.cardId/this.card（殺的），不是 parameter dodgeCardId（閃的）
@@ -370,10 +370,6 @@ public class NormalActiveKillBehavior extends Behavior
 
     private boolean isAttackerHasBlackPommel(Player attackPlayer) {
         return attackPlayer.getEquipmentWeaponCard() instanceof BlackPommelCard;
-    }
-
-    private int getDiscardableCardCount(Player player) {
-        return player.getHand().getCards().size() + player.getEquipment().getAllEquipmentCards().size();
     }
 
 }

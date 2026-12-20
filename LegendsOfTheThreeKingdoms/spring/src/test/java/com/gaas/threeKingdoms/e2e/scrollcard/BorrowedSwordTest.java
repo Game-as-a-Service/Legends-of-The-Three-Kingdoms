@@ -350,17 +350,17 @@ public class BorrowedSwordTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
         //        C skip 瀕臨死亡
-        //        C D A B 被詢問要不要出桃 skip
-        mockMvcUtil.playCard(gameId, "player-c", "player-c", "", PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
-        mockMvcUtil.playCard(gameId, "player-d", "player-c", "", PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
+        //        A B C D 被詢問要不要出桃 skip（從當前回合角色 A 開始）
         mockMvcUtil.playCard(gameId, "player-a", "player-c", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
         mockMvcUtil.playCard(gameId, "player-b", "player-c", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        popAllPlayerMessage();
+        mockMvcUtil.playCard(gameId, "player-c", "player-c", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        popAllPlayerMessage();
+        mockMvcUtil.playCard(gameId, "player-d", "player-c", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         //        Then
         //        C 死亡，A 裝備、手牌數量都還在

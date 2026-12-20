@@ -39,7 +39,7 @@ public class JianXiongConversionKillFlowTest extends AbstractBaseIntegrationTest
         Player b = createPlayer("player-b", caoCaoHp, General.曹操, HealthStatus.ALIVE, Role.REBEL);
         Player c = createPlayer("player-c", 4, General.甘寧, HealthStatus.ALIVE, Role.MINISTER, new Peach(BH3029));
         Player d = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR);
-        repository.save(initGame(gameId, Arrays.asList(a, b, c, d), a));
+        repository.save(inActionPhase(initGame(gameId, Arrays.asList(a, b, c, d), a)));
     }
 
     private void wuShengKillOnCaoCao() throws Exception {
@@ -88,6 +88,7 @@ public class JianXiongConversionKillFlowTest extends AbstractBaseIntegrationTest
         assertEquals(List.of(BH2028.getCardId()), dyingBehavior.getPendingViperSpearDiscardCardIds(),
                 "轉化殺的來源牌要從 MongoDB 讀回");
 
+        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", SKIP).andExpect(status().isOk()); // 求桃從當前回合角色 a 開始
         mockMvcUtil.playCard(gameId, "player-b", "player-b", "", SKIP).andExpect(status().isOk());
         mockMvcUtil.playCard(gameId, "player-c", "player-b", BH3029.getCardId(), PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk());
@@ -105,5 +106,11 @@ public class JianXiongConversionKillFlowTest extends AbstractBaseIntegrationTest
         assertTrue(done.isTopBehaviorEmpty(), done.getTopBehavior().toString());
         assertEquals("player-a", done.getCurrentRound().getActivePlayer().getId());
         mockMvcUtil.finishAction(gameId, "player-a").andExpect(status().isOk());
+    }
+
+    /** 主動技 / 主動轉化只能在出牌階段發動；initGame 的 Round 預設停在判定階段。 */
+    private static Game inActionPhase(Game game) {
+        game.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
+        return game;
     }
 }
