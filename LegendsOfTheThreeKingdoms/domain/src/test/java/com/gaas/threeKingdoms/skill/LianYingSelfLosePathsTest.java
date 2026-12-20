@@ -330,7 +330,7 @@ public class LianYingSelfLosePathsTest extends PassiveSkillTestBase {
         a.getHand().addCardToHand(List.of(new Duel(SSA001), new Kill(BS8008)));
 
         game.playerPlayCard("player-a", SSA001.getCardId(), "player-c", PlayType.ACTIVE.getPlayType());
-        game.playerPlayCard("player-c", "", "player-a", PlayType.SKIP.getPlayType());
+        // c 沒有殺 → 決鬥直接扣血進瀕死；求桃從當前回合角色 a 開始輪詢
         game.getDeck().putBackOnTop(List.of(new Peach(BH4030)));
         // 求桃輪詢：全部不出，最後一位不是陸遜（避免一般 response 路徑的連營掩蓋結果）
         List<DomainEvent> events = List.of();

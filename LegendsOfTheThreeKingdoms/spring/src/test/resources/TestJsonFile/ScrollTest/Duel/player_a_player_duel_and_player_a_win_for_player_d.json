@@ -2,7 +2,7 @@
   "events" : [ {
     "event" : "PlayCardEvent",
     "data" : {
-      "playerId" : "player-a",
+      "playerId" : "player-d",
       "targetPlayerId" : "player-b",
       "cardId" : "",
       "playType" : "skip"

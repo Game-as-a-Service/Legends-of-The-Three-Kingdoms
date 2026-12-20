@@ -88,6 +88,9 @@ public class FinishingTest extends AbstractBaseIntegrationTest {
         // B 出 skip
         mockMvcUtil.playCard(gameId, "player-b", "player-a", "", PlayType.SKIP.getPlayType());
         popAllPlayerMessage();
+        // a skip 出桃
+        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", PlayType.SKIP.getPlayType());
+        popAllPlayerMessage();
         // b skip 出桃
         mockMvcUtil.playCard(gameId, "player-b", "player-b", "", PlayType.SKIP.getPlayType());
         popAllPlayerMessage();
@@ -96,9 +99,6 @@ public class FinishingTest extends AbstractBaseIntegrationTest {
         popAllPlayerMessage();
         // d skip 出桃
         mockMvcUtil.playCard(gameId, "player-d", "player-b", "", PlayType.SKIP.getPlayType());
-        popAllPlayerMessage();
-        // a skip 出桃
-        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", PlayType.SKIP.getPlayType());
 
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
         String filePathTemplate = "src/test/resources/TestJsonFile/FinishingTest/PlayerAIsCurrentRoundPlayer/player_a_kill_Minister_for_%s.json";

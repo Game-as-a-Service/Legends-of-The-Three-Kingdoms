@@ -2,8 +2,8 @@
   "events" : [ {
     "event" : "PlayCardEvent",
     "data" : {
-      "playerId" : "player-d",
-      "targetPlayerId" : "player-a",
+      "playerId" : "player-b",
+      "targetPlayerId" : "player-b",
       "cardId" : "",
       "playType" : "skip"
     },
@@ -11,22 +11,28 @@
   }, {
     "event" : "SettlementEvent",
     "data" : {
-      "playerId" : "player-a",
-      "role" : "Monarch"
+      "playerId" : "player-b",
+      "role" : "Minister"
     },
-    "message" : "劉備 死亡，身分是 主公"
-  }, {
-    "event" : "GameOverEvent",
-    "data" : {
-      "winners" : [ "player-c" ]
-    },
-    "message" : "遊戲結束"
+    "message" : "劉備 死亡，身分是 忠臣"
   } ],
   "data" : {
     "seats" : [ {
       "id" : "player-a",
       "generalId" : "SHU001",
       "roleId" : "Monarch",
+      "hp" : 4,
+      "healthStatus" : "ALIVE",
+      "hand" : {
+        "size" : 4,
+        "cardIds" : [ ]
+      },
+      "equipments" : [ "", "", "", "" ],
+      "delayScrolls" : [ ]
+    }, {
+      "id" : "player-b",
+      "generalId" : "SHU001",
+      "roleId" : "Minister",
       "hp" : 0,
       "healthStatus" : "DEATH",
       "hand" : {
@@ -36,10 +42,22 @@
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
     }, {
-      "id" : "player-b",
-      "generalId" : "SHU005",
+      "id" : "player-c",
+      "generalId" : "SHU001",
+      "roleId" : "Rebel",
+      "hp" : 4,
+      "healthStatus" : "ALIVE",
+      "hand" : {
+        "size" : 4,
+        "cardIds" : [ "BH3029", "BH2028", "BHK039", "ECA066" ]
+      },
+      "equipments" : [ "", "", "", "" ],
+      "delayScrolls" : [ ]
+    }, {
+      "id" : "player-d",
+      "generalId" : "SHU001",
       "roleId" : "",
-      "hp" : 3,
+      "hp" : 4,
       "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,
@@ -47,41 +65,17 @@
       },
       "equipments" : [ "", "", "", "" ],
       "delayScrolls" : [ ]
-    }, {
-      "id" : "player-c",
-      "generalId" : "SHU004",
-      "roleId" : "",
-      "hp" : 3,
-      "healthStatus" : "ALIVE",
-      "hand" : {
-        "size" : 3,
-        "cardIds" : [ ]
-      },
-      "equipments" : [ "", "", "", "" ],
-      "delayScrolls" : [ ]
-    }, {
-      "id" : "player-d",
-      "generalId" : "WEI002",
-      "roleId" : "Traitor",
-      "hp" : 3,
-      "healthStatus" : "ALIVE",
-      "hand" : {
-        "size" : 3,
-        "cardIds" : [ "BC7059", "BC6058", "BDJ102" ]
-      },
-      "equipments" : [ "", "", "", "" ],
-      "delayScrolls" : [ ]
     } ],
     "round" : {
-      "roundPhase" : "Action",
-      "currentRoundPlayer" : "player-b",
-      "activePlayer" : "player-d",
-      "dyingPlayer" : "player-a",
+      "roundPhase" : "Judgement",
+      "currentRoundPlayer" : "player-c",
+      "activePlayer" : "player-c",
+      "dyingPlayer" : "player-b",
       "showKill" : true
     },
-    "gamePhase" : "GameOver"
+    "gamePhase" : "Normal"
   },
   "message" : "不出牌",
-  "gameId" : "my-id",
-  "playerId" : "player-d"
+  "gameId" : "dyingTestGame",
+  "playerId" : "player-c"
 }

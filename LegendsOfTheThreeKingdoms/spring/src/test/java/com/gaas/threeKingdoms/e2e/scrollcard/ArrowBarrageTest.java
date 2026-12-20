@@ -176,6 +176,11 @@ public class ArrowBarrageTest extends AbstractBaseIntegrationTest {
             assertEquals(expectedJson, testPlayerJson);
         }
 
+        // B 玩家出skip（求桃從當前回合角色 B 開始）
+        mockMvcUtil.playCard(gameId, "player-b", "player-c", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        popAllPlayerMessage();
+
         // C 玩家出skip
         mockMvcUtil.playCard(gameId, "player-c", "player-c", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
@@ -228,6 +233,8 @@ public class ArrowBarrageTest extends AbstractBaseIntegrationTest {
         // B玩家出萬箭齊發
         // C 玩家出skip (for 萬箭齊發)
         // C 玩家 hp = 0 ，進入瀕臨死亡
+        // 求桃從當前回合角色 B 開始
+        // B 玩家出skip (for 瀕臨死亡出桃)
         // C 玩家出skip (for 瀕臨死亡出桃)
         // D 玩家出skip (for 瀕臨死亡出桃)
         // A 玩家出skip (for 瀕臨死亡出桃)
@@ -245,23 +252,24 @@ public class ArrowBarrageTest extends AbstractBaseIntegrationTest {
         // C 玩家 hp = 0 瀕臨死亡
         popAllPlayerMessage();
 
+        // B 玩家出skip
+        mockMvcUtil.playCard(gameId, "player-b", "player-c", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        popAllPlayerMessage();
+
         // C 玩家出skip
         mockMvcUtil.playCard(gameId, "player-c", "player-c", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
 
-        // D 玩家出skip
+        // D 玩家出Skip
         mockMvcUtil.playCard(gameId, "player-d", "player-c", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
 
         // When
-        // A 玩家出Skip
+        // A 玩家出Skip（最後一位）
         mockMvcUtil.playCard(gameId, "player-a", "player-c", "", PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
-
-        mockMvcUtil.playCard(gameId, "player-b", "player-c", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         // Then
         // 不會報錯
@@ -302,16 +310,16 @@ public class ArrowBarrageTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
 
-        // D dying
-        mockMvcUtil.playCard(gameId, "player-d", "player-d", "", PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-        popAllPlayerMessage();
-
+        // D dying（求桃從當前回合角色 A 開始：A → C → D）
         mockMvcUtil.playCard(gameId, "player-a", "player-d", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
 
         mockMvcUtil.playCard(gameId, "player-c", "player-d", "", PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+        popAllPlayerMessage();
+
+        mockMvcUtil.playCard(gameId, "player-d", "player-d", "", PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
 
         // Then

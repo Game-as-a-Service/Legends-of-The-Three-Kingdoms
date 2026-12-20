@@ -63,7 +63,7 @@ public class FanJianDyingFlowTest extends AbstractBaseIntegrationTest {
         DyingAskPeachBehavior behavior = assertInstanceOf(DyingAskPeachBehavior.class, dying.peekTopBehavior());
         assertEquals("player-a", behavior.getPendingAttackerPlayerId(), "傷害來源（周瑜）要從 MongoDB 讀回");
 
-        for (String p : List.of("player-c", "player-d", "player-a", "player-b")) {
+        for (String p : List.of("player-a", "player-b", "player-c", "player-d")) {
             mockMvcUtil.playCard(gameId, p, "player-c", "", SKIP).andExpect(status().isOk());
         }
 
@@ -80,6 +80,9 @@ public class FanJianDyingFlowTest extends AbstractBaseIntegrationTest {
         repository.save(givenZhouYuAndOneHpRebel());
 
         fanJianOnRebelGuessHeart();
+        // 求桃從當前回合角色（周瑜 a）開始：a、b、c 不出桃 → d 出桃
+        mockMvcUtil.playCard(gameId, "player-a", "player-c", "", SKIP).andExpect(status().isOk());
+        mockMvcUtil.playCard(gameId, "player-b", "player-c", "", SKIP).andExpect(status().isOk());
         mockMvcUtil.playCard(gameId, "player-c", "player-c", "", SKIP).andExpect(status().isOk());
         mockMvcUtil.playCard(gameId, "player-d", "player-c", BH3029.getCardId(), PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk());

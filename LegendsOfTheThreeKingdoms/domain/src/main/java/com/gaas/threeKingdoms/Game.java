@@ -581,7 +581,7 @@ public class Game {
     public void judgementHealthStatus(Player targetPlayer) {
         if (targetPlayer.getHP() <= 0) {
             targetPlayer.setHealthStatus(HealthStatus.DYING);
-            currentRound.setActivePlayer(targetPlayer);
+            currentRound.setActivePlayer(DyingAskPeachBehavior.firstPeachAskPlayer(this, targetPlayer));
             currentRound.setDyingPlayer(targetPlayer);
             this.enterPhase(new GeneralDying(this));
             askActivePlayerPlayPeachCard();
@@ -930,10 +930,11 @@ public class Game {
             return events;
         } else {
             PlayerDyingEvent playerDyingEvent = createPlayerDyingEvent(damagedPlayer);
-            AskPeachEvent askPeachEvent = createAskPeachEvent(damagedPlayer, damagedPlayer);
+            Player firstPeachAskPlayer = DyingAskPeachBehavior.firstPeachAskPlayer(this, damagedPlayer);
+            AskPeachEvent askPeachEvent = createAskPeachEvent(firstPeachAskPlayer, damagedPlayer);
             this.enterPhase(new GeneralDying(this));
             currentRound.setDyingPlayer(damagedPlayer);
-            currentRound.setActivePlayer(damagedPlayer);
+            currentRound.setActivePlayer(firstPeachAskPlayer);
             // 判斷要不要產 PlayCardEvent，如果是 playType 是 "qilinBow" 就不產
             if (!PlayType.SYSTEM_INTERNAL.getPlayType().equals(playType)) {
                 PlayCardEvent playCardEvent = new PlayCardEvent("不出牌", damagedPlayerId, attackerPlayerId, cardId, playType);
@@ -978,14 +979,15 @@ public class Game {
         events.add(createPlayerDamagedEvent(originalHp, player));
         this.enterPhase(new GeneralDying(this));
         currentRound.setDyingPlayer(player);
-        currentRound.setActivePlayer(player);
+        Player firstPeachAskPlayer = DyingAskPeachBehavior.firstPeachAskPlayer(this, player);
+        currentRound.setActivePlayer(firstPeachAskPlayer);
         DyingAskPeachBehavior dying = new DyingAskPeachBehavior(this, player,
                 getPlayers().stream().map(Player::getId).toList(), player,
                 null, PlayType.SYSTEM_INTERNAL.getPlayType(), null);
         dying.setPendingDrawOnRevival(drawOnRevival);
         updateTopBehavior(dying);
         events.add(createPlayerDyingEvent(player));
-        events.add(createAskPeachEvent(player, player));
+        events.add(createAskPeachEvent(firstPeachAskPlayer, player));
         return events;
     }
 
@@ -1010,12 +1012,13 @@ public class Game {
         }
         this.enterPhase(new GeneralDying(this));
         currentRound.setDyingPlayer(target);
-        currentRound.setActivePlayer(target);
+        Player firstPeachAskPlayer = DyingAskPeachBehavior.firstPeachAskPlayer(this, target);
+        currentRound.setActivePlayer(firstPeachAskPlayer);
         updateTopBehavior(new DyingAskPeachBehavior(this, target, getPlayers().stream().map(Player::getId).toList(),
                 target, null, PlayType.SYSTEM_INTERNAL.getPlayType(), null,
                 null, source == null ? null : source.getId(), null));
         events.add(createPlayerDyingEvent(target));
-        events.add(createAskPeachEvent(target, target));
+        events.add(createAskPeachEvent(firstPeachAskPlayer, target));
         return events;
     }
 

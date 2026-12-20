@@ -31,8 +31,9 @@ public class RevivalReplayWithoutCardTest extends PassiveSkillTestBase {
                 .map(e -> (AskSkillEffectEvent) e).findFirst();
     }
 
-    /** 司馬懿瀕死：自己不出桃 → player-c 出桃救回，回傳救回那一步的事件。 */
+    /** 司馬懿瀕死：求桃從當前回合角色 player-a 開始，a 與自己不出桃 → player-c 出桃救回，回傳救回那一步的事件。 */
     private List<DomainEvent> rescueSiMaYi(Game game) {
+        game.playerPlayCard("player-a", "", "player-b", SKIP);
         game.playerPlayCard("player-b", "", "player-b", SKIP);
         return game.playerPlayCard("player-c", BH3029.getCardId(), "player-b", PlayType.ACTIVE.getPlayType());
     }

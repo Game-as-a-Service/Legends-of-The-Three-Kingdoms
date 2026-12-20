@@ -359,6 +359,7 @@ public class BarbarianInvasionTest {
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         //When
+        game.playerPlayCard(playerB.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType()); // 求桃從當前回合角色 B 開始
         List<DomainEvent> events = game.playerPlayCard(playerC.getId(), BH3029.getCardId(), playerC.getId(), "active");
 
         //Then
@@ -451,6 +452,7 @@ public class BarbarianInvasionTest {
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
         //When
+        game.playerPlayCard(playerB.getId(), "", playerC.getId(), PlayType.SKIP.getPlayType()); // 求桃從當前回合角色 B 開始
         List<DomainEvent> eventsOfSkipPlayPeach = game.playerPlayCard(playerC.getId(), "", playerB.getId(), PlayType.SKIP.getPlayType());
 
 

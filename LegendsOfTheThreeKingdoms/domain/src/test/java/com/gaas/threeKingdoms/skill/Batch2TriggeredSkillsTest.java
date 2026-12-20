@@ -975,16 +975,16 @@ public class Batch2TriggeredSkillsTest extends PassiveSkillTestBase {
 
     // ===== 梟姬 × 主公殺忠臣：一次棄光裝備區，per-card 摸 2N =====
 
-    /** A(主公) 殺死 hp=1 的忠臣 B，b→c→d→a 依序不出桃；回傳結算事件。 */
+    /** A(主公) 殺死 hp=1 的忠臣 B，求桃從當前回合角色 A 開始 a→b→c→d 依序不出桃；回傳結算事件。 */
     private List<DomainEvent> monarchKillsMinister(Game game) {
         game.getPlayer("player-b").setBloodCard(new BloodCard(1));
         game.getPlayer("player-a").getHand().addCardToHand(new Kill(BS8008));
         game.playerPlayCard("player-a", BS8008.getCardId(), "player-b", "active");
         game.playerPlayCard("player-b", "", "player-a", "skip"); // 不出閃 → 瀕死
+        game.playerPlayCard("player-a", "", "player-b", "skip");
         game.playerPlayCard("player-b", "", "player-b", "skip");
         game.playerPlayCard("player-c", "", "player-b", "skip");
-        game.playerPlayCard("player-d", "", "player-b", "skip");
-        return game.playerPlayCard("player-a", "", "player-b", "skip");
+        return game.playerPlayCard("player-d", "", "player-b", "skip");
     }
 
     @DisplayName("孫尚香主公殺死忠臣、棄光兩張裝備 → 梟姬摸四張")

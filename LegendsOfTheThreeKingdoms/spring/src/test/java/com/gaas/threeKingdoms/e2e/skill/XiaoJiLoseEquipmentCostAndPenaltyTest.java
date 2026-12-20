@@ -193,7 +193,8 @@ public class XiaoJiLoseEquipmentCostAndPenaltyTest extends AbstractBaseIntegrati
         mockMvcUtil.playCard(gameId, "player-a", "player-b", BS8008.getCardId(),
                 PlayType.ACTIVE.getPlayType()).andExpect(status().isOk());
         mockMvcUtil.playCard(gameId, "player-b", "player-a", "", "skip").andExpect(status().isOk());
-        for (String playerId : List.of("player-b", "player-c", "player-d", "player-a")) {
+        // 求桃從當前回合角色 a 開始
+        for (String playerId : List.of("player-a", "player-b", "player-c", "player-d")) {
             mockMvcUtil.playCard(gameId, playerId, "player-b", "", "skip").andExpect(status().isOk());
         }
     }

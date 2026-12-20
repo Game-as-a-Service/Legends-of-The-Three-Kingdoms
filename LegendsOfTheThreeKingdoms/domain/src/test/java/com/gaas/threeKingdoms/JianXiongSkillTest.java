@@ -782,7 +782,8 @@ public class JianXiongSkillTest {
         assertEquals(0, playerB.getBloodCard().getHp());
         assertTrue(game.getTopBehavior().peek() instanceof DyingAskPeachBehavior);
 
-        // B 自己沒桃，跳過 → C 被詢問
+        // 求桃從當前回合角色 A 開始：A 不出桃 → B 自己沒桃，跳過 → C 被詢問
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), "skip");
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), "skip");
 
         // C 出桃救 B
@@ -829,7 +830,8 @@ public class JianXiongSkillTest {
         game.playerPlayCard(playerA.getId(), BS8008.getCardId(), playerB.getId(), "active");
         game.playerPlayCard(playerB.getId(), "", playerA.getId(), "skip");
 
-        // B / C / D 依序不出桃
+        // A / B / C / D 依序不出桃（求桃從當前回合角色 A 開始）
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), "skip");
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), "skip");
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), "skip");
         List<DomainEvent> events = game.playerPlayCard(playerD.getId(), "", playerB.getId(), "skip");
@@ -870,7 +872,8 @@ public class JianXiongSkillTest {
         assertEquals(0, playerB.getBloodCard().getHp());
         assertTrue(game.getTopBehavior().peek() instanceof DyingAskPeachBehavior);
 
-        // B 自己沒桃 → 跳過 → C 被詢問
+        // 求桃從當前回合角色 A 開始：A 不出桃 → B 自己沒桃 → 跳過 → C 被詢問
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), "skip");
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), "skip");
         // C 出桃救 B
         List<DomainEvent> events = game.playerPlayCard(playerC.getId(), BH4030.getCardId(), playerB.getId(), "active");
@@ -924,7 +927,8 @@ public class JianXiongSkillTest {
         assertEquals(0, playerB.getBloodCard().getHp());
         assertTrue(game.getTopBehavior().peek() instanceof DyingAskPeachBehavior);
 
-        // 順序：B 自己沒桃 → C 沒桃 → D 出桃救
+        // 順序（從當前回合角色 A 開始）：A 不出桃 → B 自己沒桃 → C 沒桃 → D 出桃救
+        game.playerPlayCard(playerA.getId(), "", playerB.getId(), "skip");
         game.playerPlayCard(playerB.getId(), "", playerB.getId(), "skip");
         game.playerPlayCard(playerC.getId(), "", playerB.getId(), "skip");
         List<DomainEvent> events = game.playerPlayCard(playerD.getId(), BH4030.getCardId(), playerB.getId(), "active");
@@ -979,6 +983,8 @@ public class JianXiongSkillTest {
         Lightning lightning = new Lightning(SSA014);
         game.getGraveyard().add(lightning);
 
+        // 閃電於 B 自己的回合判定 → 求桃從當前回合角色 B 開始
+        game.setCurrentRound(new Round(playerB));
         // 直接觸發 Lightning damage（HP 1 → -2）
         game.getDamagedEvent(
                 playerB.getId(),

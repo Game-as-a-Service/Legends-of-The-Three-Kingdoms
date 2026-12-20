@@ -9,18 +9,12 @@
     },
     "message" : "不出牌"
   }, {
-    "event" : "SettlementEvent",
+    "event" : "AskPeachEvent",
     "data" : {
       "playerId" : "player-a",
-      "role" : "Monarch"
+      "dyingPlayerId" : "player-a"
     },
-    "message" : "劉備 死亡，身分是 主公"
-  }, {
-    "event" : "GameOverEvent",
-    "data" : {
-      "winners" : [ "player-c" ]
-    },
-    "message" : "遊戲結束"
+    "message" : "要求 劉備 出桃（救 劉備）"
   } ],
   "data" : {
     "seats" : [ {
@@ -28,9 +22,9 @@
       "generalId" : "SHU001",
       "roleId" : "Monarch",
       "hp" : 0,
-      "healthStatus" : "DEATH",
+      "healthStatus" : "DYING",
       "hand" : {
-        "size" : 0,
+        "size" : 1,
         "cardIds" : [ ]
       },
       "equipments" : [ "", "", "", "" ],
@@ -75,11 +69,11 @@
     "round" : {
       "roundPhase" : "Action",
       "currentRoundPlayer" : "player-b",
-      "activePlayer" : "player-d",
+      "activePlayer" : "player-a",
       "dyingPlayer" : "player-a",
       "showKill" : true
     },
-    "gamePhase" : "GameOver"
+    "gamePhase" : "GeneralDying"
   },
   "message" : "不出牌",
   "gameId" : "my-id",

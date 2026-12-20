@@ -89,6 +89,11 @@ public class JianXiongTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
         websocketUtil.popAllPlayerMessage();
 
+        // 求桃從當前回合角色 A 開始：A 不出桃
+        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", "skip")
+                .andExpect(status().isOk()).andReturn();
+        websocketUtil.popAllPlayerMessage();
+
         // B 自己沒桃 → 跳過
         mockMvcUtil.playCard(gameId, "player-b", "player-b", "", "skip")
                 .andExpect(status().isOk()).andReturn();
@@ -128,6 +133,11 @@ public class JianXiongTest extends AbstractBaseIntegrationTest {
         websocketUtil.popAllPlayerMessage();
 
         mockMvcUtil.playCard(gameId, "player-b", "player-a", "", "skip")
+                .andExpect(status().isOk()).andReturn();
+        websocketUtil.popAllPlayerMessage();
+
+        // 求桃從當前回合角色 A 開始：A 不出桃
+        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", "skip")
                 .andExpect(status().isOk()).andReturn();
         websocketUtil.popAllPlayerMessage();
 
@@ -174,6 +184,11 @@ public class JianXiongTest extends AbstractBaseIntegrationTest {
         websocketUtil.popAllPlayerMessage();
 
         mockMvcUtil.playCard(gameId, "player-b", "player-a", "", "skip")
+                .andExpect(status().isOk()).andReturn();
+        websocketUtil.popAllPlayerMessage();
+
+        // 求桃從當前回合角色 A 開始：A 不出桃
+        mockMvcUtil.playCard(gameId, "player-a", "player-b", "", "skip")
                 .andExpect(status().isOk()).andReturn();
         websocketUtil.popAllPlayerMessage();
 

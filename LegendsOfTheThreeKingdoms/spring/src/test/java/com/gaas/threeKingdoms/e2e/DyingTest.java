@@ -37,6 +37,13 @@ public class DyingTest extends AbstractBaseIntegrationTest {
         givenPlayerAIsEnterDyingStatus();
         //Given A玩家瀕臨死亡
 
+        //求桃從當前回合角色 B 開始：B、C、D 不出桃
+        for (String skipPlayer : List.of("player-b", "player-c", "player-d")) {
+            mockMvcUtil.playCard(gameId, skipPlayer, "player-a", "", PlayType.SKIP.getPlayType())
+                    .andExpect(status().isOk()).andReturn();
+            websocketUtil.popAllPlayerMessage();
+        }
+
         //When A玩家出桃
         String currentPlayer = "player-a";
         String targetPlayerId = "player-a";
@@ -72,31 +79,16 @@ public class DyingTest extends AbstractBaseIntegrationTest {
         givenPlayerAIsEnterDyingStatus();
         //Given A玩家瀕臨死亡
 
-        //When A玩家出skip
-        String currentPlayer = "player-a";
+        //When B玩家出skip（求桃從當前回合角色 B 開始）
+        String currentPlayer = "player-b";
         String targetPlayerId = "player-a";
         String playedCardId = "";
 
         mockMvcUtil.playCard(gameId, currentPlayer, targetPlayerId, playedCardId, PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
         String playerASkipJsonForA = websocketUtil.getValue("player-a");
-        Path path = Paths.get("src/test/resources/TestJsonFile/DyingTest/PlayerADyingAndSkipPeach/player_a_skip_for_player_a.json");
+        Path path = Paths.get("src/test/resources/TestJsonFile/DyingTest/PlayerADyingAndSkipPeach/player_b_skip_for_player_a.json");
         String expectedJson = Files.readString(path);
-        assertEquals(expectedJson, playerASkipJsonForA);
-        websocketUtil.getValue("player-b");
-        websocketUtil.getValue("player-c");
-        websocketUtil.getValue("player-d");
-
-        //When B玩家出skip
-        currentPlayer = "player-b";
-        targetPlayerId = "player-a";
-
-        mockMvcUtil.playCard(gameId, currentPlayer, targetPlayerId, playedCardId, PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-
-        playerASkipJsonForA = websocketUtil.getValue("player-a");
-        path = Paths.get("src/test/resources/TestJsonFile/DyingTest/PlayerADyingAndSkipPeach/player_b_skip_for_player_a.json");
-        expectedJson = Files.readString(path);
         assertEquals(expectedJson, playerASkipJsonForA);
         websocketUtil.getValue("player-b");
         websocketUtil.getValue("player-c");
@@ -109,8 +101,23 @@ public class DyingTest extends AbstractBaseIntegrationTest {
         mockMvcUtil.playCard(gameId, currentPlayer, targetPlayerId, playedCardId, PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
 
+        playerASkipJsonForA = websocketUtil.getValue("player-a");
+        path = Paths.get("src/test/resources/TestJsonFile/DyingTest/PlayerADyingAndSkipPeach/player_c_skip_for_player_a.json");
+        expectedJson = Files.readString(path);
+        assertEquals(expectedJson, playerASkipJsonForA);
+        websocketUtil.getValue("player-b");
+        websocketUtil.getValue("player-c");
+        websocketUtil.getValue("player-d");
+
+        //When D玩家出skip
+        currentPlayer = "player-d";
+        targetPlayerId = "player-a";
+
+        mockMvcUtil.playCard(gameId, currentPlayer, targetPlayerId, playedCardId, PlayType.SKIP.getPlayType())
+                .andExpect(status().isOk()).andReturn();
+
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
-        String filePathTemplate = "src/test/resources/TestJsonFile/DyingTest/PlayerADyingAndSkipPeach/player_c_skip_for_%s.json";
+        String filePathTemplate = "src/test/resources/TestJsonFile/DyingTest/PlayerADyingAndSkipPeach/player_d_skip_for_%s.json";
         for (String testPlayerId : playerIds) {
             String testPlayerJson = "";
 //            testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
@@ -121,14 +128,14 @@ public class DyingTest extends AbstractBaseIntegrationTest {
             assertEquals(expectedJson, testPlayerJson);
         }
 
-        currentPlayer = "player-d";
+        currentPlayer = "player-a";
         targetPlayerId = "player-a";
-        //When d玩家出skip
+        //When A玩家（瀕死者自己，最後一位）出skip
         mockMvcUtil.playCard(gameId, currentPlayer, targetPlayerId, playedCardId, PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
 
         playerIds = List.of("player-a");
-        filePathTemplate = "src/test/resources/TestJsonFile/DyingTest/PlayerADyingAndSkipPeach/player_d_skip_for_%s.json";
+        filePathTemplate = "src/test/resources/TestJsonFile/DyingTest/PlayerADyingAndSkipPeach/player_a_skip_for_%s.json";
         for (String testPlayerId : playerIds) {
             String testPlayerJson = "";
 //            testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);
@@ -148,43 +155,23 @@ public class DyingTest extends AbstractBaseIntegrationTest {
         givenPlayerBIsEnterDyingStatus();
         //Given B玩家瀕臨死亡
 
-        //When B玩家出skip
+        //When 求桃從當前回合角色 C 開始：C、D、A 依序不出桃
+        String playedCardId = "";
+        for (String skipPlayer : List.of("player-c", "player-d", "player-a")) {
+            mockMvcUtil.playCard(gameId, skipPlayer, "player-b", playedCardId, PlayType.SKIP.getPlayType())
+                    .andExpect(status().isOk()).andReturn();
+            websocketUtil.popAllPlayerMessage();
+        }
+
+        //When B玩家（瀕死者自己，最後一位）出skip
         String currentPlayer = "player-b";
         String targetPlayerId = "player-b";
-        String playedCardId = "";
-
-        mockMvcUtil.playCard(gameId, currentPlayer, targetPlayerId, playedCardId, PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-
-        websocketUtil.popAllPlayerMessage();
-
-        //When C玩家出skip1
-        currentPlayer = "player-c";
-        targetPlayerId = "player-b";
-
-        mockMvcUtil.playCard(gameId, currentPlayer, targetPlayerId, playedCardId, PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-
-        websocketUtil.popAllPlayerMessage();
-
-        //When D玩家出skip
-        currentPlayer = "player-d";
-        targetPlayerId = "player-b";
-
-        mockMvcUtil.playCard(gameId, currentPlayer, targetPlayerId, playedCardId, PlayType.SKIP.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-
-        websocketUtil.popAllPlayerMessage();
-
-        currentPlayer = "player-a";
-        targetPlayerId = "player-b";
-        //When A玩家出skip
         mockMvcUtil.playCard(gameId, currentPlayer, targetPlayerId, playedCardId, PlayType.SKIP.getPlayType())
                 .andExpect(status().isOk()).andReturn();
 
         // Then B 玩家死亡，active player 是 C
         List<String> playerIds = List.of("player-a", "player-b", "player-c", "player-d");
-        String filePathTemplate = "src/test/resources/TestJsonFile/DyingTest/PlayerBDyingAndSkipPeach/player_a_skip_for_%s.json";
+        String filePathTemplate = "src/test/resources/TestJsonFile/DyingTest/PlayerBDyingAndSkipPeach/player_b_skip_for_%s.json";
         for (String testPlayerId : playerIds) {
             String testPlayerJson = "";
 //            testPlayerJson = JsonFileWriterUtil.writeJsonToFile(websocketUtil, testPlayerId, filePathTemplate);

@@ -1,6 +1,7 @@
 package com.gaas.threeKingdoms.effect;
 
 import com.gaas.threeKingdoms.Game;
+import com.gaas.threeKingdoms.behavior.behavior.DyingAskPeachBehavior;
 import com.gaas.threeKingdoms.behavior.Behavior;
 import com.gaas.threeKingdoms.behavior.behavior.WaitingQilinBowResponseBehavior;
 import com.gaas.threeKingdoms.events.*;
@@ -56,10 +57,11 @@ public class QilinBowEquipmentEffectHandler extends EquipmentEffectHandler {
                 events.add(playerDamagedEvent);
             } else {
                 PlayerDyingEvent playerDyingEvent = createPlayerDyingEvent(damagedPlayer);
-                AskPeachEvent askPeachEvent = createAskPeachEvent(damagedPlayer, damagedPlayer);
+                Player firstPeachAskPlayer = DyingAskPeachBehavior.firstPeachAskPlayer(game, damagedPlayer);
+                AskPeachEvent askPeachEvent = createAskPeachEvent(firstPeachAskPlayer, damagedPlayer);
                 game.enterPhase(new GeneralDying(game));
                 currentRound.setDyingPlayer(damagedPlayer);
-                currentRound.setActivePlayer(damagedPlayer);
+                currentRound.setActivePlayer(firstPeachAskPlayer);
                 roundEvent = new RoundEvent(currentRound);
                 behavior.setIsOneRound(false);
                 events.addAll(List.of(playerDamagedEvent, playerDyingEvent, askPeachEvent));
@@ -101,10 +103,11 @@ public class QilinBowEquipmentEffectHandler extends EquipmentEffectHandler {
                 return List.of(playerDamagedEvent);
             } else {
                 PlayerDyingEvent playerDyingEvent = createPlayerDyingEvent(damagedPlayer);
-                AskPeachEvent askPeachEvent = createAskPeachEvent(damagedPlayer, damagedPlayer);
+                Player firstPeachAskPlayer = DyingAskPeachBehavior.firstPeachAskPlayer(game, damagedPlayer);
+                AskPeachEvent askPeachEvent = createAskPeachEvent(firstPeachAskPlayer, damagedPlayer);
                 game.enterPhase(new GeneralDying(game));
                 currentRound.setDyingPlayer(damagedPlayer);
-                currentRound.setActivePlayer(damagedPlayer);
+                currentRound.setActivePlayer(firstPeachAskPlayer);
                 RoundEvent roundEvent = new RoundEvent(currentRound);
                 behavior.setIsOneRound(false);
                 return List.of(playerDamagedEvent, playerDyingEvent, askPeachEvent, roundEvent);

@@ -98,9 +98,7 @@ public class GameTest extends AbstractBaseIntegrationTest {
         // Round 10 hp-1 playerB
         playerBTakeTurnRound10();
 
-        // player A 不出桃
-        playerAPlayedCardSkip();
-
+        // 求桃從當前回合角色 B 開始：B → C → D → A
         // player B 不出桃
         playerBPlayedCardSkip();
 
@@ -108,8 +106,11 @@ public class GameTest extends AbstractBaseIntegrationTest {
         playerCPlayedCardSkip();
 
         // player D 不出桃
-        // 遊戲結束
         playerDPlayedCardSkip();
+
+        // player A（瀕死者自己）不出桃
+        // 遊戲結束
+        playerAPlayedCardSkip();
 
     }
 
@@ -1401,22 +1402,22 @@ public class GameTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
 
         String playCardJsonForPlayerA = getJsonByPlayerId("player-a");
-        Path path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/AskPeach/player_a_skip_ask_peach_to_player_a_for_player_a.json");
+        Path path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/GameOver/player_a_skip_ask_peach_to_player_a_for_player_a.json");
         String expectedJson = Files.readString(path);
         assertEquals(expectedJson, playCardJsonForPlayerA);
 
         String playCardJsonForPlayerB = getJsonByPlayerId("player-b");
-        path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/AskPeach/player_a_skip_ask_peach_to_player_a_for_player_b.json");
+        path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/GameOver/player_a_skip_ask_peach_to_player_a_for_player_b.json");
         expectedJson = Files.readString(path);
         assertEquals(expectedJson, playCardJsonForPlayerB);
 
         String playCardJsonForPlayerC = getJsonByPlayerId("player-c");
-        path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/AskPeach/player_a_skip_ask_peach_to_player_a_for_player_c.json");
+        path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/GameOver/player_a_skip_ask_peach_to_player_a_for_player_c.json");
         expectedJson = Files.readString(path);
         assertEquals(expectedJson, playCardJsonForPlayerC);
 
         String playCardJsonForPlayerD = getJsonByPlayerId("player-d");
-        path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/AskPeach/player_a_skip_ask_peach_to_player_a_for_player_d.json");
+        path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/GameOver/player_a_skip_ask_peach_to_player_a_for_player_d.json");
         expectedJson = Files.readString(path);
         assertEquals(expectedJson, playCardJsonForPlayerD);
     }
@@ -1476,22 +1477,22 @@ public class GameTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
 
         String playCardJsonForPlayerA = getJsonByPlayerId("player-a");
-        Path path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/GameOver/player_d_skip_ask_peach_to_player_a_for_player_a.json");
+        Path path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/AskPeach/player_d_skip_ask_peach_to_player_a_for_player_a.json");
         String expectedJson = Files.readString(path);
         assertEquals(expectedJson, playCardJsonForPlayerA);
 
         String playCardJsonForPlayerB = getJsonByPlayerId("player-b");
-        path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/GameOver/player_d_skip_ask_peach_to_player_a_for_player_b.json");
+        path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/AskPeach/player_d_skip_ask_peach_to_player_a_for_player_b.json");
         expectedJson = Files.readString(path);
         assertEquals(expectedJson, playCardJsonForPlayerB);
 
         String playCardJsonForPlayerC = getJsonByPlayerId("player-c");
-        path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/GameOver/player_d_skip_ask_peach_to_player_a_for_player_c.json");
+        path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/AskPeach/player_d_skip_ask_peach_to_player_a_for_player_c.json");
         expectedJson = Files.readString(path);
         assertEquals(expectedJson, playCardJsonForPlayerC);
 
         String playCardJsonForPlayerD = getJsonByPlayerId("player-d");
-        path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/GameOver/player_d_skip_ask_peach_to_player_a_for_player_d.json");
+        path = Paths.get("src/test/resources/TestJsonFile/HappyPath/Round10/AskPeach/player_d_skip_ask_peach_to_player_a_for_player_d.json");
         expectedJson = Files.readString(path);
         assertEquals(expectedJson, playCardJsonForPlayerD);
     }

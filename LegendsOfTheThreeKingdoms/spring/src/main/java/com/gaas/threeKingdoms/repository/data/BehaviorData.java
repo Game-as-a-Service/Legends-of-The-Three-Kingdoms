@@ -130,6 +130,8 @@ public class BehaviorData {
                         pendingAttackerId,
                         pendingViperSpearIds
                 );
+                // 求桃順序（從當前回合角色起算）沿用持久化的值，不依還原當下狀態重算
+                dying.restoreReactionPlayers(reactionPlayers);
                 Object pendingDraw = params != null ? params.get(DYING_PENDING_DRAW_ON_REVIVAL) : null;
                 if (pendingDraw instanceof Number n) {
                     dying.setPendingDrawOnRevival(n.intValue());
