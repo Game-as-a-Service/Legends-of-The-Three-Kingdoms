@@ -30,11 +30,13 @@ public class FanJianDamageTest extends PassiveSkillTestBase {
 
     private static final String SKIP = PlayType.SKIP.getPlayType();
 
-    /** 周瑜（主公）把黑桃8 殺給 targetId，目標猜紅心 → 花色不符受 1 點傷害。 */
+    /** 周瑜（主公）對 targetId 反間，目標抽到黑桃8 殺（最後一張的 index）並猜紅心 → 花色不符受 1 點傷害。 */
     private List<DomainEvent> fanJianWrongGuess(Game game, String targetId) {
-        game.getPlayer("player-a").getHand().addCardToHand(List.of(new Kill(BS8008)));
-        game.playerUseSkillEffect("player-a", "反間", "ACCEPT", List.of(BS8008.getCardId()), targetId);
-        return game.playerUseSkillEffect(targetId, "反間", "HEART", null, null);
+        Player zhouYu = game.getPlayer("player-a");
+        zhouYu.getHand().addCardToHand(List.of(new Kill(BS8008)));
+        String spadeIndex = String.valueOf(zhouYu.getHandSize() - 1);
+        game.playerUseSkillEffect("player-a", "反間", "ACCEPT", List.of(), targetId);
+        return game.playerUseSkillEffect(targetId, "反間", "HEART", List.of(spadeIndex), null);
     }
 
     @DisplayName("目標 1 血猜錯 → 進入瀕死求桃（原本 HP 歸 0 卻不問桃）")

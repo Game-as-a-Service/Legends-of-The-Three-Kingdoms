@@ -103,7 +103,7 @@ public class Batch3ActiveSkillsTest extends PassiveSkillTestBase {
         a.getHand().addCardToHand(Arrays.asList(new Kill(BS8008), new Peach(BH3029)));
 
         game.playerUseSkillEffect("player-a", "反間", "ACCEPT", List.of(BS8008.getCardId()), "player-b");
-        game.playerUseSkillEffect("player-b", "反間", "SPADE", null, null);
+        game.playerUseSkillEffect("player-b", "反間", "SPADE", List.of("0"), null); // 盲抽 index 0 = 黑桃8
 
         assertEquals(4, b.getHP(), "猜中不受傷");
         assertTrue(b.getHand().getCards().stream().anyMatch(c -> c.getId().equals(BS8008.getCardId())));

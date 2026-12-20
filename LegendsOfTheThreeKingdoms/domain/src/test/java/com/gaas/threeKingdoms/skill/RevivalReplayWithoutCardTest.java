@@ -45,7 +45,7 @@ public class RevivalReplayWithoutCardTest extends PassiveSkillTestBase {
         game.getPlayer("player-b").getBloodCard().setHp(1);
         game.getPlayer("player-c").getHand().addCardToHand(List.of(new Peach(BH3029)));
         game.playerUseSkillEffect("player-a", "反間", "ACCEPT", List.of(BS8008.getCardId()), "player-b");
-        game.playerUseSkillEffect("player-b", "反間", "HEART", null, null);   // 黑桃8 → 猜錯，HP 1 → 0
+        game.playerUseSkillEffect("player-b", "反間", "HEART", List.of("0"), null);   // 盲抽 index 0 = 黑桃8 → 猜錯，HP 1 → 0
 
         List<DomainEvent> events = rescueSiMaYi(game);
 
