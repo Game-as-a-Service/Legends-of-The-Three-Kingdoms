@@ -20,6 +20,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 public class SomethingForNothingDrawCountTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private int drawSize(List<DomainEvent> events) {
         return events.stream().filter(e -> e instanceof DrawCardEvent)
                 .map(e -> ((DrawCardEvent) e).getSize())
@@ -44,7 +49,7 @@ public class SomethingForNothingDrawCountTest extends PassiveSkillTestBase {
     public void xuChuWithLuoYiSomethingForNothingDrawsTwo() {
         Game game = createGame(General.許褚, General.甘寧, General.甘寧, General.甘寧);
         Player a = game.getPlayer("player-a");
-        game.playerTakeTurnStartInJudgement(a);
+        game.playerTakeTurn(a);
         game.playerUseSkillEffect("player-a", "裸衣", "ACCEPT", null, null);
         assertEquals(1, a.getHandSize(), "裸衣：摸牌階段 2 - 1 = 1");
 

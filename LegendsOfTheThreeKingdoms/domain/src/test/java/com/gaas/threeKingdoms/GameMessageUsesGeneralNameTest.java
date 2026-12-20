@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.*;
 import com.gaas.threeKingdoms.gamephase.Normal;
@@ -36,6 +38,7 @@ public class GameMessageUsesGeneralNameTest {
         Player d = build("player-d", General.黃蓋, Role.TRAITOR);
         game.setPlayers(asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         return game;
     }

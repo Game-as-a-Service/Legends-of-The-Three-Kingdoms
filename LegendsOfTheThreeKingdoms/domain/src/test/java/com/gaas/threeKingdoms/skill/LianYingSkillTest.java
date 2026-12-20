@@ -17,6 +17,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class LianYingSkillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     @DisplayName("陸遜出掉最後一張手牌（殺）→ 連營摸一張")
     @Test
     public void luXunDrawsAfterPlayingLastHandCard() {

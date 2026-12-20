@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.DomainEvent;
 import com.gaas.threeKingdoms.events.DrawCardEvent;
@@ -95,6 +97,7 @@ public class SomethingForNothingTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SH7046.getCardId(), playerA.getId(), PlayType.ACTIVE.getPlayType());

@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms.Ward;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.*;
@@ -56,6 +58,7 @@ public class WardWithBountifulHarvestTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(activePlayer));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
     }
 
     // =============================================

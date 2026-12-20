@@ -25,6 +25,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class JiZhiWardTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final String ACTIVE = PlayType.ACTIVE.getPlayType();
     private static final String SKIP = PlayType.SKIP.getPlayType();
 

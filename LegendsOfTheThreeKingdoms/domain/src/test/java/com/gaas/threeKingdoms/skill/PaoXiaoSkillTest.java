@@ -12,6 +12,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class PaoXiaoSkillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     @DisplayName("張飛同回合出第二張殺 → 咆哮無次數限制")
     @Test
     public void zhangFeiPlaysTwoKillsInOneTurn() {

@@ -33,6 +33,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class YiJiStandardRuleTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static final String TOP1 = BH2028.getCardId(); // 堆頂第 1 張
     private static final String TOP2 = BH3029.getCardId(); // 堆頂第 2 張
 

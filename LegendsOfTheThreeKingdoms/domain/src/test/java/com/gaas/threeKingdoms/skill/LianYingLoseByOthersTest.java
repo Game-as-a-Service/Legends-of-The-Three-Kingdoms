@@ -24,6 +24,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class LianYingLoseByOthersTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     // ===== 過河拆橋 =====
 
     @DisplayName("過河拆橋拆掉陸遜最後一張手牌 → 連營摸一張")

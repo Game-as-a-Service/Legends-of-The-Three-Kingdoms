@@ -25,6 +25,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class DelayScrollGraveyardTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static long countInGraveyard(Game game, String cardId) {
         return game.getGraveyard().getGraveYardDeck().stream().filter(c -> c.getId().equals(cardId)).count();
     }

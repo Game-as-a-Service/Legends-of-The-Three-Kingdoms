@@ -19,6 +19,7 @@ import com.gaas.threeKingdoms.player.*;
 import com.gaas.threeKingdoms.rolecard.Role;
 import com.gaas.threeKingdoms.rolecard.RoleCard;
 import com.gaas.threeKingdoms.round.Round;
+import com.gaas.threeKingdoms.round.RoundPhase;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -112,6 +113,7 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         repository.save(game);
 
         // When
@@ -221,6 +223,7 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         repository.save(game);
 
         // When
@@ -312,6 +315,7 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         repository.save(game);
 //
         // Given 中的動作
@@ -409,6 +413,7 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         repository.save(game);
 
         // Given: A 出過河拆橋
@@ -506,6 +511,7 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         repository.save(game);
 
         // Given: A 出過河拆橋 + 指定效果
@@ -623,6 +629,7 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         repository.save(game);
 
         // Given
@@ -728,6 +735,7 @@ public class WardWithDismantleTest extends AbstractBaseIntegrationTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         repository.save(game);
 
         // Given

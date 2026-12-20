@@ -17,6 +17,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class KeJiSkillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     @DisplayName("呂蒙本回合未出殺、手牌 6 張 → 克己：棄牌數 0")
     @Test
     public void keJiSkipsDiscardWhenNoKillPlayed() {

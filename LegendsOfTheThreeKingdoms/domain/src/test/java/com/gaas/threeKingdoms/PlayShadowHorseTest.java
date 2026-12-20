@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.exception.DistanceErrorException;
 import com.gaas.threeKingdoms.gamephase.Normal;
@@ -91,6 +93,7 @@ public class PlayShadowHorseTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         game.playerPlayCard(playerA.getId(), ES5018.getCardId(), playerA.getId(), "active");
@@ -164,6 +167,7 @@ public class PlayShadowHorseTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         game.playerPlayCard(playerA.getId(), ES5018.getCardId(), playerA.getId(), "active");
@@ -243,6 +247,7 @@ public class PlayShadowHorseTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         game.playerPlayCard(playerA.getId(), BS8008.getCardId(), playerB.getId(), "active");
@@ -337,6 +342,7 @@ public class PlayShadowHorseTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When
         //Then

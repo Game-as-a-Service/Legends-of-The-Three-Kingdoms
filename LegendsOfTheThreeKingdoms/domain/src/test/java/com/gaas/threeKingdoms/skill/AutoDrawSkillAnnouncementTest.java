@@ -22,6 +22,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class AutoDrawSkillAnnouncementTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static int indexOfSkill(List<DomainEvent> events, String skillName) {
         for (int i = 0; i < events.size(); i++) {
             if (events.get(i) instanceof SkillEffectEvent se && skillName.equals(se.getSkillName())) return i;

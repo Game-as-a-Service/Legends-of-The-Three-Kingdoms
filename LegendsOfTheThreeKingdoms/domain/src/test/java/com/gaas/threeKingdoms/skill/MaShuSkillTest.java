@@ -14,6 +14,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class MaShuSkillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     @DisplayName("馬超無武器對距離 2 的玩家出殺 → 馬術 -1 使其在攻擊範圍內")
     @Test
     public void maChaoKillsDistanceTwoTargetWithoutWeapon() {

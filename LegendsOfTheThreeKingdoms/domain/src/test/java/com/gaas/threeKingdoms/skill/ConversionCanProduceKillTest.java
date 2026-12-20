@@ -26,6 +26,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class ConversionCanProduceKillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private static boolean has(List<DomainEvent> events, Class<?> type) {
         return events.stream().anyMatch(type::isInstance);
     }

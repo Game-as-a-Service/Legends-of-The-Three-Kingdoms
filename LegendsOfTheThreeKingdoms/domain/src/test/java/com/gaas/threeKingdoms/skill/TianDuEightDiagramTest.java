@@ -27,6 +27,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class TianDuEightDiagramTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private boolean inHand(Player p, String cardId) {
         return p.getHand().getCards().stream().anyMatch(c -> c.getId().equals(cardId));
     }

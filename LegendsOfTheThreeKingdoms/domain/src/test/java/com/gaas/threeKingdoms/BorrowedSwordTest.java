@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.behavior.behavior.BorrowedSwordBehavior;
 import com.gaas.threeKingdoms.behavior.behavior.NormalActiveKillBehavior;
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
@@ -104,6 +106,7 @@ public class BorrowedSwordTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When 先出借刀殺人卡牌
         List<DomainEvent> events = game.playerPlayCard(playerA.getId(), SCK065.getCardId(), playerB.getId(), PlayType.INACTIVE.getPlayType());
@@ -203,6 +206,7 @@ public class BorrowedSwordTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         Equipment equipmentA = new Equipment();
         Equipment equipmentC = new Equipment();
@@ -287,6 +291,7 @@ public class BorrowedSwordTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         //When A 出借刀殺人指定 B
         //Then 出牌當下就拋出錯誤（不能等到選殺目標才失敗，否則牌已消耗、遊戲卡住），借刀殺人留在手上
@@ -371,6 +376,7 @@ public class BorrowedSwordTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerA.getId(), SCK065.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
         game.useBorrowedSwordEffect(playerA.getId(), playerB.getId(), playerC.getId());
@@ -467,6 +473,7 @@ public class BorrowedSwordTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerA.getId(), SCK065.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
         game.useBorrowedSwordEffect(playerA.getId(), playerB.getId(), playerC.getId());
@@ -559,6 +566,7 @@ public class BorrowedSwordTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
 
         //When A出借刀殺人, 指定B殺C
@@ -667,6 +675,7 @@ public class BorrowedSwordTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerA.getId(), SCK065.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
         game.useBorrowedSwordEffect(playerA.getId(), playerB.getId(), playerC.getId());
@@ -777,6 +786,7 @@ public class BorrowedSwordTest {
         game.setPlayers(players);
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerA.getId(), SCK065.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
         game.useBorrowedSwordEffect(playerA.getId(), playerB.getId(), playerC.getId());
@@ -868,6 +878,7 @@ public class BorrowedSwordTest {
         game.setPlayers(asList(playerA, playerB, playerC, playerD));
         game.enterPhase(new Normal(game));
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
         game.playerPlayCard(playerA.getId(), SCK065.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
         game.useBorrowedSwordEffect(playerA.getId(), playerB.getId(), playerC.getId());

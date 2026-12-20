@@ -68,7 +68,7 @@
       "delayScrolls" : [ ]
     } ],
     "round" : {
-      "roundPhase" : "Judgement",
+      "roundPhase" : "Action",
       "currentRoundPlayer" : "player-b",
       "activePlayer" : "player-a",
       "dyingPlayer" : "",

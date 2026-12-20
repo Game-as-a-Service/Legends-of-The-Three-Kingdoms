@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms.skill;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.behavior.behavior.BorrowedSwordBehavior;
 import com.gaas.threeKingdoms.behavior.behavior.WaitingJiJiangResponseBehavior;
@@ -143,6 +145,7 @@ public class JiJiangActiveKillTest extends PassiveSkillTestBase {
         Player d = buildPlayer("player-d", General.甘寧, Role.TRAITOR);
         notMonarch.setPlayers(Arrays.asList(a, b, c, d));
         notMonarch.setCurrentRound(new Round(a));
+        notMonarch.getCurrentRound().setRoundPhase(RoundPhase.Action);
         notMonarch.getCurrentRound().setRoundPhase(com.gaas.threeKingdoms.round.RoundPhase.Action);
         notMonarch.enterPhase(new Normal(notMonarch));
         assertThrows(IllegalStateException.class, () ->
@@ -201,6 +204,7 @@ public class JiJiangActiveKillTest extends PassiveSkillTestBase {
         Player d = buildPlayer("player-d", General.甘寧, Role.TRAITOR);
         game.setPlayers(Arrays.asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         a.getHand().addCardToHand(new BorrowedSword(SCK065));
         b.getEquipment().setWeapon(new RepeatingCrossbowCard(ECA066));

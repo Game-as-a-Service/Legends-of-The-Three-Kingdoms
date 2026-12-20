@@ -15,6 +15,7 @@ import com.gaas.threeKingdoms.player.HealthStatus;
 import com.gaas.threeKingdoms.player.Player;
 import com.gaas.threeKingdoms.rolecard.Role;
 import com.gaas.threeKingdoms.round.Round;
+import com.gaas.threeKingdoms.round.RoundPhase;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -254,6 +255,7 @@ public class ContentmentTest extends AbstractBaseIntegrationTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         Game game = new Game(gameId, players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         Deck deck = new Deck();
         deck.add(List.of(new BarbarianInvasion(SS7007), new BarbarianInvasion(SS7007), new BarbarianInvasion(SS7007), new BarbarianInvasion(SS7007), new BarbarianInvasion(SS7007),
@@ -299,6 +301,7 @@ public class ContentmentTest extends AbstractBaseIntegrationTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         Game game = new Game(gameId, players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         Deck deck = new Deck();
         deck.add(List.of(new BarbarianInvasion(SS7007), new BarbarianInvasion(SS7007), new BarbarianInvasion(SS7007), new BarbarianInvasion(SS7007), new BarbarianInvasion(SS7007), new BarbarianInvasion(SS7007)));
@@ -342,6 +345,7 @@ public class ContentmentTest extends AbstractBaseIntegrationTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         Game game = new Game(gameId, players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         Deck deck = new Deck();
         deck.add(List.of(new Peach(BH3029), new Peach(BH3029), new Peach(BH3029), new Peach(BH3029), new Peach(BH3029)));
@@ -386,6 +390,7 @@ public class ContentmentTest extends AbstractBaseIntegrationTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         Game game = new Game(gameId, players);
         game.setCurrentRound(new Round(playerA));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         Deck deck = new Deck();
         // 14 peach cards

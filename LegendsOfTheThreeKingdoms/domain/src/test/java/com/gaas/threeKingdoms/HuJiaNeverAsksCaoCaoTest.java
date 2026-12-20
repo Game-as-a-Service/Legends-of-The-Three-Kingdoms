@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 import com.gaas.threeKingdoms.behavior.behavior.WaitingHuJiaResponseBehavior;
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.AskDodgeEvent;
@@ -52,6 +54,7 @@ public class HuJiaNeverAsksCaoCaoTest {
         Player e = build("player-e", General.許褚, Role.MINISTER);
         game.setPlayers(Arrays.asList(a, b, c, d, e));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         a.getHand().addCardToHand(new Kill(BS8008));
         return game;
@@ -171,6 +174,7 @@ public class HuJiaNeverAsksCaoCaoTest {
         Player d = build("player-d", General.孫權, Role.MINISTER);
         game.setPlayers(Arrays.asList(a, b, c, d));
         game.setCurrentRound(new Round(a));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
         a.getHand().addCardToHand(new Kill(BS8008));
 

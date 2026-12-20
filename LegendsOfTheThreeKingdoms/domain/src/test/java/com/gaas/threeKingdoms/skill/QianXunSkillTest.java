@@ -29,6 +29,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class QianXunSkillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     @DisplayName("順手牽羊指定陸遜 → 拋例外（謙遜免疫）")
     @Test
     public void snatchTargetingLuXunThrows() {

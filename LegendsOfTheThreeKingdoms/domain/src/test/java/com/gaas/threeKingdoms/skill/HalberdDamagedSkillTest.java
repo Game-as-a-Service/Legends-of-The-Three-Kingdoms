@@ -28,6 +28,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class HalberdDamagedSkillTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private Game givenHalberd(General b) {
         Game game = createGame(General.甘寧, b, General.甘寧, General.甘寧);
         Player a = game.getPlayer("player-a");

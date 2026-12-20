@@ -25,6 +25,11 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class LiuLiOrderTest extends PassiveSkillTestBase {
 
+    @Override
+    protected boolean startInActionPhase() {
+        return true;
+    }
+
     private Game givenAttackerKillsDaQiao(General attacker, HandCard judgement, boolean daQiaoHasEightDiagram) {
         Game game = createGame(attacker, General.大喬, General.甘寧, General.甘寧);
         game.getPlayer("player-a").getHand().addCardToHand(new Kill(BS8008));

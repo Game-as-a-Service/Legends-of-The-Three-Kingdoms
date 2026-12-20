@@ -1,5 +1,7 @@
 package com.gaas.threeKingdoms;
 
+import com.gaas.threeKingdoms.round.RoundPhase;
+
 
 import com.gaas.threeKingdoms.builders.PlayerBuilder;
 import com.gaas.threeKingdoms.events.*;
@@ -102,6 +104,7 @@ public class PlayerDyingTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         game.playerPlayCard(playerB.getId(), "BS8008", playerA.getId(), "active");
@@ -200,6 +203,7 @@ public class PlayerDyingTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         game.playerPlayCard(playerB.getId(), "BS8008", playerA.getId(), "active");
@@ -297,6 +301,7 @@ public class PlayerDyingTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         game.playerPlayCard(playerB.getId(), "BS8008", playerA.getId(), "active");
@@ -395,6 +400,7 @@ public class PlayerDyingTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         game.playerPlayCard(playerB.getId(), "BS8008", playerA.getId(), "active");
@@ -491,6 +497,7 @@ public class PlayerDyingTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         game.playerPlayCard(playerB.getId(), "BS8008", playerA.getId(), "active");
@@ -591,6 +598,7 @@ public class PlayerDyingTest {
         List<Player> players = Arrays.asList(playerA, playerB, playerC, playerD);
         game.setPlayers(players);
         game.setCurrentRound(new Round(playerB));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
         game.enterPhase(new Normal(game));
 
         game.playerPlayCard(playerB.getId(), "BS8008", playerA.getId(), "active");
