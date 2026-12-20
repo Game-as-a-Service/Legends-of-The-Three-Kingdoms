@@ -24,11 +24,26 @@ public class GeneralCardDeckData {
 
     private List<String> generalStack = new ArrayList<>();
 
+    /** 主公候選武將（主公選將前保留，選完後沒選的會放回將池）；舊資料為 null。 */
+    private List<String> monarchCandidates = new ArrayList<>();
+
+    public GeneralCardDeckData(List<String> generalStack) {
+        this.generalStack = generalStack;
+        this.monarchCandidates = new ArrayList<>();
+    }
+
     public GeneralCardDeck toDomain() {
         GeneralCardDeck deck = new GeneralCardDeck();
         for (String generalId : this.generalStack) {
             deck.getGeneralStack().push(new GeneralCard(General.findById(generalId)));
         }
+        List<GeneralCard> candidates = new ArrayList<>();
+        if (this.monarchCandidates != null) {
+            for (String generalId : this.monarchCandidates) {
+                candidates.add(new GeneralCard(General.findById(generalId)));
+            }
+        }
+        deck.setMonarchCandidates(candidates);
         return deck;
     }
 
@@ -39,6 +54,13 @@ public class GeneralCardDeckData {
             cardIds.add(generalCard.getGeneralId());
         }
         deckData.setGeneralStack(cardIds);
+        List<String> candidateIds = new ArrayList<>();
+        if (deck.getMonarchCandidates() != null) {
+            for (GeneralCard generalCard : deck.getMonarchCandidates()) {
+                candidateIds.add(generalCard.getGeneralId());
+            }
+        }
+        deckData.setMonarchCandidates(candidateIds);
         return deckData;
     }
 }

@@ -87,10 +87,7 @@ public class Game {
     }
 
     public void assignRoles() {
-        if (players.size() < 4) {
-            throw new IllegalStateException("The number of players must bigger than 4.");
-        }
-        List<RoleCard> roleCards = Arrays.stream(RoleCard.ROLES.get(players.size())).collect(Collectors.toList());
+        List<RoleCard> roleCards = Arrays.stream(RoleCard.rolesFor(players.size())).collect(Collectors.toList());
         ShuffleWrapper.shuffle(roleCards);
         for (int i = 0; i < roleCards.size(); i++) {
             players.get(i).setRoleCard(roleCards.get(i));
@@ -99,7 +96,7 @@ public class Game {
 
     public GetMonarchGeneralCardsEvent getMonarchCanChooseGeneralCards() {
         GeneralCardDeck generalCardDeck = getGeneralCardDeck();
-        List<GeneralCard> generalCards = generalCardDeck.drawGeneralCards(5);
+        List<GeneralCard> generalCards = generalCardDeck.drawMonarchCandidates(5);
         return new GetMonarchGeneralCardsEvent(generalCards);
     }
 
@@ -110,6 +107,8 @@ public class Game {
         }
         GeneralCard generalCard = GeneralCard.generals.get(generalId);
         player.setGeneralCard(generalCard);
+        // 主公沒選的候選武將（含另外 2 位主公武將）放回將池，其他玩家才拿得到（先前直接遺失）
+        generalCardDeck.returnUnchosenMonarchCandidates(generalId);
         DomainEvent monarchChooseGeneralCardEvent = new MonarchChooseGeneralCardEvent(generalCard, String.format("主公已選擇 %s", generalCard.getGeneralName()), gameId, players.stream().map(Player::getId).collect(Collectors.toList()));
 
         List<DomainEvent> getGeneralCardEventByOthers = getOtherCanChooseGeneralCards();
@@ -309,10 +308,13 @@ public class Game {
     }
 
     private List<DomainEvent> getOtherCanChooseGeneralCards() {
+        int otherPlayerCount = (int) players.stream()
+                .filter(p -> !p.getRoleCard().getRole().equals(Role.MONARCH)).count();
+        int offerSize = generalCardDeck.offerSizeForOthers(otherPlayerCount);
         return players.stream()
                 .filter(p -> !p.getRoleCard().getRole().equals(Role.MONARCH))
                 .map(p -> {
-                    List<GeneralCard> generalCards = generalCardDeck.drawGeneralCards(3);
+                    List<GeneralCard> generalCards = generalCardDeck.drawGeneralCards(offerSize);
                     return new GetGeneralCardByOthersEvent(p.getId(), generalCards);
                 }).collect(Collectors.toList());
     }
