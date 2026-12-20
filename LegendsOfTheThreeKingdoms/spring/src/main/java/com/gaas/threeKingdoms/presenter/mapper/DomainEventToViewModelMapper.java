@@ -148,6 +148,17 @@ public class DomainEventToViewModelMapper {
             return new UseBorrowedSwordEffectPresenter.BorrowedSwordViewModel(dataViewModel, borrowedSwordEvent.getMessage());
         });
 
+        eventToViewModelMappers.put(BorrowedSwordTargetEvent.class, event -> {
+            BorrowedSwordTargetEvent targetEvent = (BorrowedSwordTargetEvent) event;
+            UseBorrowedSwordEffectPresenter.BorrowedSwordTargetDataViewModel dataViewModel =
+                    new UseBorrowedSwordEffectPresenter.BorrowedSwordTargetDataViewModel(
+                            targetEvent.getCardId(),
+                            targetEvent.getPlayerId(),
+                            targetEvent.getBorrowedPlayerId(),
+                            targetEvent.getAttackTargetPlayerId());
+            return new UseBorrowedSwordEffectPresenter.BorrowedSwordTargetViewModel(dataViewModel, targetEvent.getMessage());
+        });
+
         eventToViewModelMappers.put(WeaponUsurpationEvent.class, event -> {
             WeaponUsurpationEvent weaponUsurpationEvent = (WeaponUsurpationEvent) event;
             UseBorrowedSwordEffectPresenter.WeaponUsurpationDataViewModel dataViewModel =

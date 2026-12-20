@@ -1923,6 +1923,9 @@ public class Game {
             behavior.putParam(UserCommand.BORROWED_SWORD_BORROWED_PLAYER_ID.name(), borrowedPlayerId);
             behavior.putParam(UserCommand.BORROWED_SWORD_ATTACK_TARGET_PLAYER_ID.name(), attackTargetPlayerId);
 
+            // 先廣播 A 令 B 對 C 出殺，讓決定是否出無懈可擊的玩家知道殺的目標
+            DomainEvent targetEvent = new BorrowedSwordTargetEvent(behavior.getCardId(), getPlayer(currentPlayerId), borrowedPlayer, getPlayer(attackTargetPlayerId));
+
             // Check if any player (excluding the card player) has Ward
             if (doesAnyPlayerHaveWard(currentPlayerId)) {
                 currentRound.setStage(Stage.Wait_Accept_Ward_Effect);
@@ -1942,20 +1945,24 @@ public class Game {
                 wardBehavior.putParam(WardBehavior.WARD_TARGET_PLAYER_IDS, List.of(borrowedPlayerId));
                 updateTopBehavior(wardBehavior);
 
-                List<DomainEvent> events = new ArrayList<>(wardBehavior.playerAction());
+                List<DomainEvent> events = new ArrayList<>();
+                events.add(targetEvent);
+                events.addAll(wardBehavior.playerAction());
                 events.add(getGameStatusEvent("發動借刀殺人"));
                 return events;
             }
 
             //判斷B能不能出殺（殺／丈八蛇矛／激將／龍膽、武聖等轉化技）；都不能 → 玩家A取得玩家B當前的武器
             if (!SkillEngine.canProduceKill(this, borrowedPlayer)) {
-                List<DomainEvent> acceptedEvent = behavior.responseToPlayerAction(borrowedPlayerId, currentPlayerId, "",  PlayType.SKIP.getPlayType());
+                List<DomainEvent> acceptedEvent = new ArrayList<>();
+                acceptedEvent.add(targetEvent);
+                acceptedEvent.addAll(behavior.responseToPlayerAction(borrowedPlayerId, currentPlayerId, "",  PlayType.SKIP.getPlayType()));
                 removeCompletedBehaviors();
                 return acceptedEvent;
             }
 
             currentRound.setActivePlayer(borrowedPlayer);
-            return List.of(new BorrowedSwordEvent(behavior.getCardId(), borrowedPlayer, getPlayer(attackTargetPlayerId)), getGameStatusEvent(String.format("要求 %s 出殺", borrowedPlayer.getGeneralName())));
+            return List.of(targetEvent, new BorrowedSwordEvent(behavior.getCardId(), borrowedPlayer, getPlayer(attackTargetPlayerId)), getGameStatusEvent(String.format("要求 %s 出殺", borrowedPlayer.getGeneralName())));
         }
         throw new IllegalStateException("UseBorrowedSwordEffect error.");
     }
