@@ -11,7 +11,7 @@ import com.gaas.threeKingdoms.skill.registry.SkillEngine;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 順手牽羊：先問無懈，生效後使用者選目標一張牌（手牌／裝備區）收入手牌（判定區不列入，維持既有規則）。流程見 {@link TargetAreaCardScrollBehavior}。 */
+/** 順手牽羊：先問無懈，生效後使用者選目標一張牌（手牌／裝備區／判定區）收入手牌。流程見 {@link TargetAreaCardScrollBehavior}。 */
 public class SnatchBehavior extends TargetAreaCardScrollBehavior {
     public SnatchBehavior(Game game, Player behaviorPlayer, List<String> reactionPlayers, Player currentReactionPlayer, String cardId, String playType, HandCard card) {
         super(game, behaviorPlayer, reactionPlayers, currentReactionPlayer, cardId, playType, card);
@@ -34,7 +34,7 @@ public class SnatchBehavior extends TargetAreaCardScrollBehavior {
 
     @Override
     protected boolean allowsJudgementArea() {
-        return false;
+        return true;
     }
 
     @Override
@@ -57,7 +57,13 @@ public class SnatchBehavior extends TargetAreaCardScrollBehavior {
                 // 梟姬：失去裝備 → 摸牌
                 events.addAll(SkillEngine.afterLoseEquipment(game, targetPlayer, 1));
             }
-            case JUDGEMENT -> throw new IllegalStateException("順手牽羊不能選判定區的牌");
+            case JUDGEMENT -> {
+                targetPlayer.removeDelayScrollCard(chosenCard.getId());
+                // 國色等轉化的延時錦囊離開判定區後就是原本那張牌
+                behaviorPlayer.getHand().addCardToHand(chosenCard);
+                events.add(new SnatchEvent(behaviorPlayer.getId(), targetPlayer.getId(), chosenCard.getId(),
+                        String.format("%s 拿走了 %s 判定區的 %s", playerGeneralName, targetPlayerGeneralName, chosenCard.getName())));
+            }
         }
         return events;
     }

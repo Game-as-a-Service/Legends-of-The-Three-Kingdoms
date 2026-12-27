@@ -154,7 +154,7 @@ public class WardFirstThenChooseTargetCardTest extends PassiveSkillTestBase {
             assertTrue(game.isTopBehaviorEmpty());
         }
 
-        @DisplayName("生效後選裝備 → 收入 A 手牌；選判定區的牌（順手不列入）、不存在的牌、超出的 index → 錯誤且狀態不變")
+        @DisplayName("生效後選裝備 → 收入 A 手牌；不存在的牌、超出的 index → 錯誤且狀態不變")
         @Test
         public void chooseEquipment_andInvalidChoicesRejected() {
             Game game = createGame(General.甘寧, General.甘寧, General.甘寧, General.甘寧);
@@ -167,7 +167,6 @@ public class WardFirstThenChooseTargetCardTest extends PassiveSkillTestBase {
 
             game.playerPlayCard(A, SS3016.getCardId(), B, PlayType.ACTIVE.getPlayType());
 
-            assertThrows(IllegalArgumentException.class, () -> game.useSnatchEffect(A, B, SH6045.getCardId(), null));
             assertThrows(IllegalArgumentException.class, () -> game.useSnatchEffect(A, B, BH3029.getCardId(), null));
             assertThrows(IllegalArgumentException.class, () -> game.useSnatchEffect(A, B, null, 1));
             assertThrows(IllegalArgumentException.class, () -> game.useSnatchEffect(A, "player-c", EH5031.getCardId(), null));

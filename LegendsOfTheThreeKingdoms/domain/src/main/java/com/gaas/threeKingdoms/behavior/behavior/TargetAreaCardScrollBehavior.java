@@ -57,10 +57,7 @@ public abstract class TargetAreaCardScrollBehavior extends Behavior {
     /** 詢問訊息裡的動作（「拿走」／「拆掉」）。 */
     protected abstract String actionVerb();
 
-    /**
-     * 判定區的牌能不能選。過河拆橋可以；順手牽羊維持既有規則（SnatchBehaviorHandler 只看手牌與裝備，
-     * 判定區不列入可選）。
-     */
+    /** 判定區的牌能不能選（標準版：順手牽羊與過河拆橋都可以）。 */
     protected abstract boolean allowsJudgementArea();
 
     /** 對選定的牌結算（牌仍在目標的區域內，由實作移走）。 */

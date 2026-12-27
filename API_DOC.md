@@ -425,15 +425,15 @@ POST /api/games/{gameId}/player:useSnatchEffect
 |------|------|------|
 | currentPlayerId | String | 出順手牽羊的玩家 ID |
 | targetPlayerId | String | 目標玩家 ID（必須是這張順手牽羊的目標） |
-| cardId | String | 要拿的**裝備區**的牌 id（選手牌時不帶 / null） |
+| cardId | String | 要拿的**裝備區或判定區**的牌 id（選手牌時不帶 / null） |
 | targetCardIndex | Integer | 要拿的**手牌** index（0-based，對應目標「當下」的手牌） |
 
 **流程**：同 §12（先問無懈，生效後才選牌），詢問事件為 `AskChooseSnatchCardEvent`（欄位同 `AskChooseDismantleCardEvent`）。
 選定的牌收入使用者手牌，廣播 `SnatchEvent`。舊版前端相容規則同 §12。
 
-**目標限制**：距離 1 以內（馬術/奇才可放寬）、目標需有手牌或裝備、
-目標不得具備免疫技（陸遜 謙遜 → 400）。順手牽羊維持只能選手牌與裝備區
-（`AskChooseSnatchCardEvent.delayScrollCardIds` 固定為空；判定區的 cardId → 400）。
+**目標限制**：距離 1 以內（馬術/奇才可放寬）、目標需有手牌、裝備或判定區的牌、
+目標不得具備免疫技（陸遜 謙遜 → 400）。手牌、裝備區、判定區都可以選
+（判定區的牌列在 `AskChooseSnatchCardEvent.delayScrollCardIds`，以 `cardId` 指定）。
 
 ---
 

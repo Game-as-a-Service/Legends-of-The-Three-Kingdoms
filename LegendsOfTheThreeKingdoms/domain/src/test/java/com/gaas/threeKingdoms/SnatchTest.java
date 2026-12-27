@@ -118,10 +118,10 @@ public class SnatchTest {
         A 出順手牽羊，指定 B
     
         Then
-        拋出錯誤
+        A 拿到 B 判定區的樂不思蜀
     """)
     @Test
-    public void givenPlayerBHasOnlyJudgementCard_WhenPlayerAPlaySnatchOnB_ThenThrowException() throws Exception {
+    public void givenPlayerBHasOnlyJudgementCard_WhenPlayerAPlaySnatchOnB_ThenATakesIt() throws Exception {
         Game game = new Game();
         game.initDeck();
 
@@ -178,9 +178,14 @@ public class SnatchTest {
         game.setCurrentRound(new Round(playerA));
         game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
-        // When & Then
-        assertThrows(IllegalArgumentException.class,
-                () -> game.playerPlayCard(playerA.getId(), SS3016.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType()));
+        // When
+        game.playerPlayCard(playerA.getId(), SS3016.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
+        game.useSnatchEffect(playerA.getId(), playerB.getId(), SH6045.getCardId(), null);
+
+        // Then
+        assertTrue(playerA.getHand().getCard(SH6045.getCardId()).isPresent());
+        assertFalse(playerB.hasAnyDelayScrollCard());
+        assertTrue(game.isTopBehaviorEmpty());
     }
 
     @DisplayName("""
@@ -744,10 +749,10 @@ public class SnatchTest {
             B 的回合，出順手牽羊，指定 C
         
             Then
-            拋出錯誤(沒有手牌)
+            B 拿到 C 判定區的樂不思蜀
         """)
     @Test
-    public void givenCIsTargetedByContentment_WhenBPlaysSnatchOnC_ThenThrowException() throws Exception {
+    public void givenCIsTargetedByContentment_WhenBPlaysSnatchOnC_ThenBTakesIt() throws Exception {
         Game game = new Game();
         game.initDeck();
 
@@ -800,9 +805,11 @@ public class SnatchTest {
         game.playerPlayCard(playerA.getId(), SC6071.getCardId(), playerC.getId(), PlayType.ACTIVE.getPlayType());
         game.finishAction(playerA.getId());
 
-        // 換 B 回合，出順手牽羊指定 C 應拋出錯誤
-        assertThrows(IllegalArgumentException.class, () ->
-                game.playerPlayCard(playerB.getId(), SS3016.getCardId(), playerC.getId(), PlayType.ACTIVE.getPlayType()));
+        // 換 B 回合，出順手牽羊指定 C → 可以拿走 C 判定區的樂不思蜀
+        game.playerPlayCard(playerB.getId(), SS3016.getCardId(), playerC.getId(), PlayType.ACTIVE.getPlayType());
+        game.useSnatchEffect(playerB.getId(), playerC.getId(), SC6071.getCardId(), null);
+        assertTrue(playerB.getHand().getCard(SC6071.getCardId()).isPresent());
+        assertFalse(playerC.hasAnyDelayScrollCard());
     }
 
 

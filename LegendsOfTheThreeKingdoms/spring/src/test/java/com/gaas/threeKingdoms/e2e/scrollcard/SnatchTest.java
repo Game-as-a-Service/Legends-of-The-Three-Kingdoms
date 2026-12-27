@@ -33,6 +33,7 @@ import static com.gaas.threeKingdoms.e2e.MockUtil.createPlayer;
 import static com.gaas.threeKingdoms.e2e.MockUtil.initGame;
 import static com.gaas.threeKingdoms.handcard.PlayCard.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class SnatchTest extends AbstractBaseIntegrationTest {
@@ -69,16 +70,23 @@ public class SnatchTest extends AbstractBaseIntegrationTest {
         A 出順手牽羊，指定 B
     
         Then
-        拋出錯誤
+        A 可以拿走判定區的樂不思蜀
     """)
     @Test
-    public void givenPlayerBHasOnlyJudgementCard_WhenPlayerAPlaySnatchOnB_ThenThrowException() throws Exception {
+    public void givenPlayerBHasOnlyJudgementCard_WhenPlayerAPlaySnatchOnB_ThenPlayerAGetsIt() throws Exception {
         // Given
         givenPlayerBHasOnlyDelayScrollCard();
 
         // When & Then
         mockMvcUtil.playCard(gameId, "player-a", "player-b", "SS3016", PlayType.ACTIVE.getPlayType())
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk());
+        mockMvcUtil.useSnatchEffect(gameId, "player-a", "player-b", "SH6045", null)
+                .andExpect(status().isOk());
+        popAllPlayerMessage();
+
+        Game saved = repository.findById(gameId).orElseThrow();
+        assertEquals(0, saved.getPlayer("player-b").getDelayScrollCards().size());
+        assertTrue(saved.getPlayer("player-a").getHand().getCards().stream().anyMatch(card -> "SH6045".equals(card.getId())));
     }
 
     @DisplayName("""
@@ -307,10 +315,10 @@ public class SnatchTest extends AbstractBaseIntegrationTest {
             B 的回合，出順手牽羊，指定 C
         
             Then
-            拋出錯誤(沒有手牌)
+            可以出（C 沒有手牌，但判定區有樂不思蜀可以拿）
     """)
     @Test
-    public void givenCIsTargetedByContentment_WhenBPlaysSnatchOnC_ThenThrowException() throws Exception {
+    public void givenCIsTargetedByContentment_WhenBPlaysSnatchOnC_ThenItIsAllowed() throws Exception {
         // Given
         givenPlayerAHasContentmentPlayerBHasSnatch();
 
@@ -323,9 +331,9 @@ public class SnatchTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk());
         popAllPlayerMessage();
 
-        // When & Then - B tries to play Snatch on C (should fail)
+        // When & Then - B tries to play Snatch on C
         mockMvcUtil.playCard(gameId, "player-b", "player-c", "SS3016", PlayType.ACTIVE.getPlayType())
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk());
     }
 
     // Helper methods to set up game states
