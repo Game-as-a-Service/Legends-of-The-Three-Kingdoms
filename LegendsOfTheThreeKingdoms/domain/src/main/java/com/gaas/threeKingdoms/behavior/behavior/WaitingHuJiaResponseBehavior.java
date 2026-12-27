@@ -91,15 +91,8 @@ public class WaitingHuJiaResponseBehavior extends Behavior {
             throw new IllegalArgumentException("ACCEPT requires a dodge cardId");
         }
         Player wei = game.getPlayer(weiPlayerId);
-        HandCard handCard = wei.getHand().getCard(dodgeCardId)
-                .orElseThrow(() -> new IllegalArgumentException("Card not in Wei's hand: " + dodgeCardId));
-        if (!isDodgeCard(handCard.getId())) {
-            throw new IllegalArgumentException("Card is not a Dodge: " + dodgeCardId);
-        }
-
-        // Wei 失去這張閃，移到墓地
-        wei.playCard(dodgeCardId);
-        game.getGraveyard().add(handCard);
+        // Wei 失去這張閃（或以傾國當閃的黑色手牌），移到墓地；不合法時丟例外，牌不會移動，仍可重選
+        List<DomainEvent> dodgeEvents = game.discardAsDodge(wei, dodgeCardId);
 
         // Pop self（必須先 pop，下面 dispatch 才會把 parent 接到 stack 頂）
         isOneRound = true;
@@ -114,6 +107,7 @@ public class WaitingHuJiaResponseBehavior extends Behavior {
 
         List<DomainEvent> events = new ArrayList<>();
         events.add(new HuJiaEffectEvent(weiPlayerId, caoCaoPlayerId, true, dodgeCardId));
+        events.addAll(dodgeEvents);
         events.addAll(compatibleParent.acceptDodgeFromHuJia(caoCaoPlayerId, weiPlayerId, dodgeCardId));
         return events;
     }

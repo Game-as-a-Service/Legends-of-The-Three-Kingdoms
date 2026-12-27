@@ -1487,6 +1487,28 @@ public class Game {
         return settleIdleTurn(events);
     }
 
+    /**
+     * 護駕代閃：把 player 的一張手牌當閃打出並放進棄牌堆（閃，或甄姬以傾國轉化的黑色手牌）。
+     * 不合法 → IllegalArgumentException，牌不會移動。
+     */
+    public List<DomainEvent> discardAsDodge(Player player, String cardId) {
+        HandCard card = player.getHand().getCard(cardId)
+                .orElseThrow(() -> new IllegalArgumentException("Card not in hand: " + cardId));
+        List<DomainEvent> events = new ArrayList<>();
+        if (!PlayCard.isDodgeCard(cardId)) {
+            com.gaas.threeKingdoms.skill.trigger.CardConversionSkill conversion =
+                    findDodgeConversionSkill(player.getId(), card);
+            if (conversion == null) {
+                throw new IllegalArgumentException("Card is not a Dodge and cannot be converted to one: " + cardId);
+            }
+            events.add(new SkillEffectEvent(conversion.getSkillName(), player, true, List.of(cardId), null,
+                    conversionMessage(player, conversion.getSkillName(), card,
+                            com.gaas.threeKingdoms.skill.trigger.CardConversionSkill.AS_DODGE, null)));
+        }
+        graveyard.add(player.playCard(cardId));
+        return events;
+    }
+
     /** 玩家是否有可把指定牌當閃打出的轉化技（傾國：黑色手牌 / 龍膽：殺）。 */
     private com.gaas.threeKingdoms.skill.trigger.CardConversionSkill findDodgeConversionSkill(String playerId, HandCard source) {
         Player self = getPlayer(playerId);

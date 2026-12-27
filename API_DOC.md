@@ -731,7 +731,7 @@ POST /api/games/{gameId}/player:useHuJiaEffect
 |------|------|------|
 | playerId | String | 當前被詢問的魏勢力玩家 ID（不是曹操） |
 | choice | String | `ACCEPT`（代替主公出閃）或 `DECLINE`（拒絕） |
-| cardId | String? | `ACCEPT` 必填，為要打出的閃 cardId；`DECLINE` 時可為 null |
+| cardId | String? | `ACCEPT` 必填，為要打出的閃 cardId，或甄姬以傾國當閃的黑色手牌；`DECLINE` 時可為 null |
 
 **觸發時機**（issue #217 起為主動觸發）：曹操（`WEI001`）為主公（`MONARCH`）且 stack 頂為 emit `AskDodgeEvent` 的 behavior 時，系統不發 `AskDodgeEvent`，改為**先對曹操本人** broadcast `AskSkillEffectEvent`（`skillName="護駕"`）詢問是否發動：
 
@@ -779,9 +779,9 @@ A 對曹操 (B) 出殺（或萬箭齊發/方天畫戟瞄到曹操）
 ```
 
 **特殊情況**：
-- Wei 武將沒有閃：`AskHuJiaEffectEvent.dodgeCardIdsInHand` 為空，只能 DECLINE
+- Wei 武將沒有閃：`AskHuJiaEffectEvent.dodgeCardIdsInHand` 為空，只能 DECLINE（甄姬例外：可用黑色手牌發動傾國，這個欄位只列真的閃）
 - ACCEPT 但 cardId 不在 Wei 手中 → 400 `IllegalArgumentException`
-- ACCEPT 但 cardId 不是閃 → 400 `IllegalArgumentException`
+- ACCEPT 但 cardId 不是閃也不能當閃 → 400 `IllegalArgumentException`，牌不消耗、詢問保留
 - 曹操自己無閃 + 所有 Wei 全 DECLINE → fallback AskDodge(曹操) 後 SKIP 受傷（不影響後續流程）
 - 視為曹操出閃，因此攻擊者的青龍偃月刀 / 貫石斧鏈仍正常觸發
 - 二次問閃（八卦陣失敗／放棄、青龍追殺、雌雄雙股劍、萬箭八卦陣成功後輪到曹操、瀕死接回輪詢）同樣會先問護駕（見上方「觸發的問閃時機」）；代閃後由 host 接續原流程（青龍可再追殺、萬箭／方天畫戟推進到下一位）
