@@ -30,6 +30,10 @@ public class PeachBehaviorHandler extends PlayCardBehaviorHandler {
     @Override
     protected Behavior doHandle(String playerId, String cardId, List<String> reactionPlayers, String playType) {
         Player player = game.getPlayer(playerId);
+        // 標準版：出牌階段只有已受傷的角色能對自己使用桃（這時桃還在手上）
+        if (player.getHP() >= player.getBloodCard().getMaxHp()) {
+            throw new IllegalStateException("體力已滿，不能使用桃");
+        }
 
         List<String> players = game.getSeatingChart().getPlayers().stream()
                 .map(Player::getId)

@@ -22,6 +22,8 @@ import java.util.List;
 import static com.gaas.threeKingdoms.handcard.PlayCard.*;
 import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PlayPeachCardTest {
 
@@ -113,11 +115,11 @@ public class PlayPeachCardTest {
             Ａ出 桃
 
             Then
-            A 玩家手牌爲 殺x1, 閃x2, 桃x1
+            不能使用（體力已滿），桃留在手上
             A玩家4HP
                     """)
     @Test
-    public void givenPlayerAWithMaxHP_WhenPlayerAPlayPeach_ThenPlayerAAddHP() {
+    public void givenPlayerAWithMaxHP_WhenPlayerAPlayPeach_ThenRejected() {
 
         //Given
         Game game = new Game();
@@ -172,10 +174,10 @@ public class PlayPeachCardTest {
         game.setCurrentRound(new Round(playerA));
         game.getCurrentRound().setRoundPhase(RoundPhase.Action);
 
-        //When
-        game.playerPlayCard(playerA.getId(), BH3029.getCardId(), playerA.getId(), "active");
-
-        //Then
+        //When & Then
+        assertThrows(IllegalStateException.class,
+                () -> game.playerPlayCard(playerA.getId(), BH3029.getCardId(), playerA.getId(), "active"));
+        assertTrue(playerA.getHand().getCard(BH3029.getCardId()).isPresent());
         assertEquals(4, game.getPlayer("player-a").getBloodCard().getHp());
     }
 

@@ -73,6 +73,11 @@ public class GuiCaiEightDiagramActivePlayerTest extends AbstractBaseIntegrationT
         assertEquals("player-a", saved.getCurrentRound().getActivePlayer().getId(),
                 "結算完 activePlayer 應回到回合主 A");
 
+        // A 受傷了才能出桃（滿血不能出桃）
+        Game injured = repository.findById(gameId).orElseThrow();
+        injured.getPlayer("player-a").damage(1);
+        repository.save(injured);
+
         // A 應能繼續出牌（出桃自療驗證 activePlayer 檢查通過）
         mockMvcUtil.playCard(gameId, "player-a", "player-a", "BH4030", PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk());
