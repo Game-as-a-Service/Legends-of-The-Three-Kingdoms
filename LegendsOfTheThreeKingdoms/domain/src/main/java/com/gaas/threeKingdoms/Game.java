@@ -106,6 +106,7 @@ public class Game {
         if (!player.getRoleCard().getRole().equals(Role.MONARCH)) {
             throw new RuntimeException(String.format("Player Id %s not MONARCH.", playerId));
         }
+        checkHasNotChosenGeneral(player);
         GeneralCard generalCard = GeneralCard.generals.get(generalId);
         player.setGeneralCard(generalCard);
         // 主公沒選的候選武將（含另外 2 位主公武將）放回將池，其他玩家才拿得到（先前直接遺失）
@@ -132,8 +133,19 @@ public class Game {
                 players.stream().map(Player::getId).toList(), selected, pending, justSelectedPlayerId);
     }
 
+    /**
+     * 每人只能選一次武將。同一個座位開了兩個頁面時，兩邊都看得到選單；
+     * 牌局開始後才收到的第二次選擇，會讓所有人重新發牌、體力重設。
+     */
+    private void checkHasNotChosenGeneral(Player player) {
+        if (player.getGeneralCard() != null) {
+            throw new IllegalStateException(String.format("玩家 %s 已經選過武將了", player.getId()));
+        }
+    }
+
     public List<DomainEvent> othersChoosePlayerGeneral(String playerId, String generalId) {
         Player player = getPlayer(playerId);
+        checkHasNotChosenGeneral(player);
         GeneralCard generalCard = GeneralCard.generals.get(generalId);
         player.setGeneralCard(generalCard);
 
