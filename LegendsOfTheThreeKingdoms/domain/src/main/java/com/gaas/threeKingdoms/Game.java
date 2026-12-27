@@ -2168,8 +2168,15 @@ public class Game {
 
     public List<DomainEvent> playerChooseCardFromBountifulHarvest(String currentPlayerId, String cardId) {
         checkGameIsNotOver();
+        if (topBehavior.isEmpty()) {
+            throw new IllegalStateException("目前沒有人在選五穀豐登的牌");
+        }
         Behavior behavior = topBehavior.peek();
         if (behavior instanceof BountifulHarvestBehavior) {
+            // 牌一律給輪到的人；別人代選會幫他拿牌，最後一位代選還會讓後面的人都沒得選
+            if (!behavior.getCurrentReactionPlayer().getId().equals(currentPlayerId)) {
+                throw new IllegalStateException(String.format("還沒輪到玩家 %s 選牌", currentPlayerId));
+            }
             Optional.ofNullable(behavior.getParam(BountifulHarvestBehavior.BOUNTIFUL_HARVEST_CARDS))
                     .filter(List.class::isInstance)
                     .map(List.class::cast)

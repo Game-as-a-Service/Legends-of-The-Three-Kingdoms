@@ -448,6 +448,8 @@ POST /api/games/{gameId}/player:chooseCardFromBountifulHarvest
 | playerId | String | 選牌的玩家 ID |
 | cardId | String | 從牌池中選擇的 cardId |
 
+還沒輪到的玩家選牌 → 400，牌池不變。
+
 **流程**：出五穀豐登 → (Ward Phase1) → 翻 N 張牌 → 逐人選牌 → (Ward Phase2 每人詢問) → 選一張加入手牌
 
 **Ward 詢問名單**：Phase 1（取消整張五穀豐登）不含出牌者；Phase 2 為逐人效果結算，
