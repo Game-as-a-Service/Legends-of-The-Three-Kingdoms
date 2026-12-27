@@ -33,6 +33,7 @@ import com.gaas.threeKingdoms.round.RoundPhase;
 import com.gaas.threeKingdoms.round.Stage;
 import com.gaas.threeKingdoms.skill.context.DamageContext;
 import com.gaas.threeKingdoms.skill.registry.SkillEngine;
+import com.gaas.threeKingdoms.skill.shu.KongChengSkill;
 import com.gaas.threeKingdoms.utils.ShuffleWrapper;
 import lombok.AllArgsConstructor;
 
@@ -2066,7 +2067,11 @@ public class Game {
         if (borrowedPlayer.getEquipmentWeaponCard() == null) {
             throw new IllegalArgumentException(String.format("%s 裝備區裡沒有武器，不能成為借刀殺人的目標", borrowedPlayer.getGeneralName()));
         }
-        if (getBorrowedSwordAttackTargets(borrowedPlayer).isEmpty()) {
+        // 殺的目標在借刀殺人打出之後才指定：它是最後一張手牌時，使用者諸葛亮已經空城，不能算進去
+        boolean userWillBeKongCheng = user.getHandSize() == 1
+                && KongChengSkill.GENERAL_ID.equals(user.getGeneralCard().getGeneralId());
+        if (getBorrowedSwordAttackTargets(borrowedPlayer).stream()
+                .allMatch(target -> userWillBeKongCheng && target.equals(user))) {
             throw new IllegalArgumentException(String.format("%s 攻擊範圍內沒有可以被殺的角色，不能成為借刀殺人的目標", borrowedPlayer.getGeneralName()));
         }
     }

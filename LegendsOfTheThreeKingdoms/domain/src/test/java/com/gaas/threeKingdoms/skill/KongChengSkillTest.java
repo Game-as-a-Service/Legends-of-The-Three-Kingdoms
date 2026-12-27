@@ -174,6 +174,28 @@ public class KongChengSkillTest extends PassiveSkillTestBase {
         assertTrue(game.getTopBehavior().isEmpty());
     }
 
+    @DisplayName("諸葛亮用最後一張手牌出借刀殺人，B 只殺得到自己 → 打出後就空城、沒有目標可選 → 不能出，牌留在手上")
+    @Test
+    public void borrowedSwordAsLastCardCannotCountZhugeLiangHimself() {
+        Game game = createGame(General.諸葛亮, General.甘寧, General.甘寧, General.甘寧);
+        Player a = game.getPlayer("player-a");
+        a.getHand().addCardToHand(new BorrowedSword(SCQ064));
+        // d 攻擊範圍 1 內只有 a（c 有 +1 馬）
+        game.getPlayer("player-d").getEquipment().setWeapon(new RepeatingCrossbowCard(ECA066));
+        game.getPlayer("player-c").getEquipment().setPlusOne(new ShadowHorse(ES5018));
+
+        assertThrows(IllegalArgumentException.class, () ->
+                game.playerPlayCard("player-a", SCQ064.getCardId(), "player-d", PlayType.ACTIVE.getPlayType()));
+        assertEquals(1, a.getHandSize());
+        assertTrue(game.getTopBehavior().isEmpty());
+
+        // 還有別的手牌就不會空城，可以指定自己
+        a.getHand().addCardToHand(new Kill(BS8008));
+        game.playerPlayCard("player-a", SCQ064.getCardId(), "player-d", PlayType.ACTIVE.getPlayType());
+        game.useBorrowedSwordEffect("player-a", "player-d", "player-a");
+        assertTrue(game.getTopBehavior().isEmpty());
+    }
+
     // ===== 青龍偃月刀追殺 =====
 
     @DisplayName("青龍偃月刀：諸葛亮以最後一張手牌出閃 → 空城，不詢問青龍追殺，殺結束")
