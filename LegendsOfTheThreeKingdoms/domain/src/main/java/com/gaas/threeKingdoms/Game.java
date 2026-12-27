@@ -414,7 +414,27 @@ public class Game {
     }
 
     private void refreshDeckWhenCardsNumLessThen(int requiredCardNumber) {
+        if (!isDeckLessThanCardNum(requiredCardNumber)) return;
+        // 還在結算中的牌（這張殺、南蠻…）打出時就先放進棄牌堆，但結算完才算真的棄掉，不能跟著洗回牌堆：
+        // 否則鐵騎判定、擊殺獎勵等中途摸牌時會把它洗走，曹操就拿不到造成傷害的牌，也可能被別人摸到
+        deck.add(graveyard.takeAllExcept(cardIdsBeingResolved()));
+        // 極端情況：扣掉結算中的牌就不夠摸 → 維持原本行為全部洗回，避免牌局中斷
         if (isDeckLessThanCardNum(requiredCardNumber)) deck.add(graveyard.getGraveYardCards());
+    }
+
+    private Set<String> cardIdsBeingResolved() {
+        Set<String> cardIds = new HashSet<>();
+        for (Behavior behavior : topBehavior) {
+            if (behavior.getCardId() != null) cardIds.add(behavior.getCardId());
+            if (behavior.getCard() instanceof VirtualKill virtualKill) cardIds.addAll(virtualKill.getSourceCardIds());
+            if (behavior instanceof ViperSpearKillBehavior viperSpear) cardIds.addAll(viperSpear.getDiscardedCardIds());
+            if (behavior instanceof WaitingJianXiongResponseBehavior jianXiong) cardIds.addAll(jianXiong.getSourceCardIds());
+            if (behavior instanceof DyingAskPeachBehavior dying) {
+                if (dying.getPendingSourceCardId() != null) cardIds.add(dying.getPendingSourceCardId());
+                if (dying.getPendingViperSpearDiscardCardIds() != null) cardIds.addAll(dying.getPendingViperSpearDiscardCardIds());
+            }
+        }
+        return cardIds;
     }
 
     private boolean isDeckLessThanCardNum(int requiredCardNum) {

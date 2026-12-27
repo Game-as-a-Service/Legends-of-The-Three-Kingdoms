@@ -7,6 +7,7 @@ import lombok.Data;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.Stack;
 
 @Data
@@ -37,6 +38,16 @@ public class Graveyard {
         }
         return graveYardCars;
     }
+
+    /** 洗回牌堆用：取走全部的牌並洗亂，但留下 keptCardIds 這些牌。 */
+    public List<HandCard> takeAllExcept(Set<String> keptCardIds) {
+        List<HandCard> kept = graveYardDeck.stream().filter(card -> keptCardIds.contains(card.getId())).toList();
+        graveYardDeck.removeAll(kept);
+        List<HandCard> taken = getGraveYardCards();
+        graveYardDeck.addAll(kept);
+        return taken;
+    }
+
     public boolean isEmpty(){
         return graveYardDeck.isEmpty();
     }
