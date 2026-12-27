@@ -275,9 +275,10 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
                     // 先 pop 自己，續判（無懈詢問等）才不會壓在已完成的求桃 behavior 上。
                     // 本回合已生效的樂不思蜀由 Round.contentmentSucceededThisTurn 保留
                     game.removeCompletedBehaviors();
-                    events.addAll(game.continueJudgementAndDraw(currentRound.getCurrentRoundPlayer(), false));
-                    // Lightning 路徑下也可能有 JianXiong replay；交由 replay 接續
+                    // 先補問受傷後技能（奸雄／遺計），全部回應完才繼續判定與摸牌；
+                    // 有詢問時 continueJudgementAndDraw 不會往下走，由 Game#settleIdleTurn 接回
                     replayOnDamagedAfterRevival(dyingPlayer, events);
+                    events.addAll(game.continueJudgementAndDraw(currentRound.getCurrentRoundPlayer(), false));
                 } else {
                     // 苦肉等「救回後才摸牌」的效果
                     if (pendingDrawOnRevival > 0) {

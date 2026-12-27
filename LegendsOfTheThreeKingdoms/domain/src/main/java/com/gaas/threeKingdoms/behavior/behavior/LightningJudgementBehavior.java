@@ -9,6 +9,7 @@ import com.gaas.threeKingdoms.handcard.PlayType;
 import com.gaas.threeKingdoms.handcard.scrollcard.ScrollCard;
 import com.gaas.threeKingdoms.player.Player;
 import com.gaas.threeKingdoms.round.Stage;
+import com.gaas.threeKingdoms.skill.wei.GuiCaiSkill;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +63,8 @@ public class LightningJudgementBehavior extends Behavior implements com.gaas.thr
 
         // 鬼才介入：判定暫停等司馬懿選擇；GuiCaiSkill.resolveChoice 會 pop 本 behavior 並 resume
         if (!game.isTopBehaviorEmpty()
-                && game.peekTopBehavior() instanceof WaitingSkillEffectBehavior) {
+                && game.peekTopBehavior() instanceof WaitingSkillEffectBehavior waiting
+                && GuiCaiSkill.SKILL_NAME.equals(waiting.getSkillName())) {
             return events;
         }
 
@@ -76,6 +78,10 @@ public class LightningJudgementBehavior extends Behavior implements com.gaas.thr
             game.getTopBehavior().remove(this);
             return events;
         }
+
+        // 劈中但沒死 → 奸雄／遺計詢問壓在本 behavior 之上：移除本 behavior，
+        // 詢問結束後由 Game#settleIdleTurn 接回剩餘判定與摸牌
+        game.getTopBehavior().remove(this);
 
         game.getCurrentRound().setStage(Stage.Normal);
         game.getCurrentRound().setActivePlayer(behaviorPlayer);
