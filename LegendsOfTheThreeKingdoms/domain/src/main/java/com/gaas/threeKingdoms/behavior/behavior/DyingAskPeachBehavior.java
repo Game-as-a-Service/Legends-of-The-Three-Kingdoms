@@ -50,6 +50,11 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
      * 要跨 HTTP 請求存活，必須經 BehaviorData 持久化（不可用記憶體 callback，見 #209）。
      */
     private int pendingDrawOnRevival = 0;
+    /**
+     * 致命傷的傷害點數（閃電 3、裸衣的殺 2…）。救回後補問受傷後技能時要帶：
+     * 遺計是「每受到 1 點傷害」各問一次。同樣經 BehaviorData 持久化。
+     */
+    private int pendingDamagePoints = 1;
 
     public DyingAskPeachBehavior(Game game, Player behaviorPlayer, List<String> reactionPlayers, Player currentReactionPlayer, String cardId, String playType, HandCard card) {
         this(game, behaviorPlayer, reactionPlayers, currentReactionPlayer, cardId, playType, card, null, null, null);
@@ -472,6 +477,10 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
     }
 
 
+    public void setPendingDamagePoints(int pendingDamagePoints) {
+        this.pendingDamagePoints = Math.max(1, pendingDamagePoints);
+    }
+
     public void setPendingDrawOnRevival(int pendingDrawOnRevival) {
         this.pendingDrawOnRevival = pendingDrawOnRevival;
     }
@@ -552,7 +561,7 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
                 return;
             }
         }
-        DamageContext ctx = new DamageContext(dyingPlayer, attacker, sourceCard, 1);
+        DamageContext ctx = new DamageContext(dyingPlayer, attacker, sourceCard, pendingDamagePoints);
         events.addAll(SkillEngine.onDamaged(game, ctx));
     }
 }

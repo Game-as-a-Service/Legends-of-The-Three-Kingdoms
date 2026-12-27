@@ -1201,7 +1201,7 @@ POST /api/games/{gameId}/player:useSkillEffect
   （該角色可能因此取得可回應的殺 / 閃）；
   瀕死求桃期間不詢問；被救回後才補問（`DyingAskPeachBehavior` revival 分支 replay `SkillEngine.onDamaged`），見下一點
 - AOE polling 中瀕死被救回：先補觸發受傷後技能（反饋／剛烈／遺計），技能詢問結算完才繼續問下一位（不會同時發兩個詢問）。
-  救回後補問的遺計固定以 1 點傷害計（只問一次；致命傷的點數未記錄）
+  救回後補問的遺計依致命傷的實際點數（閃電 3 點 → 問 3 次；裸衣的殺 2 點 → 問 2 次）
 - AOE polling 中被扣死的玩家（含**最後一位**被詢問者）不會再收到 AskKill/AskDodge；
   瀕死結算結束後 `activePlayer` 回到回合玩家。死亡玩家的任何 action 一律 400
   （`IllegalStateException: ... is already dead and cannot act`）

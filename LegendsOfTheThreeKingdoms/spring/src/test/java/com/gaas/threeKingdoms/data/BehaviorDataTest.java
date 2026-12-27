@@ -335,6 +335,7 @@ public class BehaviorDataTest {
         DyingAskPeachBehavior behavior = new DyingAskPeachBehavior(
                 game, playerC, List.of(), playerC, "BS8008", PlayType.ACTIVE.getPlayType(), null,
                 "BS8008", "player-a", null);
+        behavior.setPendingDamagePoints(3);
         List<String> expectedOrder = List.of("player-a", "player-b", "player-c", "player-d");
         assertEquals(expectedOrder, behavior.getReactionPlayers());
 
@@ -348,5 +349,6 @@ public class BehaviorDataTest {
         assertInstanceOf(DyingAskPeachBehavior.class, restored);
         assertEquals(expectedOrder, restored.getReactionPlayers());
         assertEquals("player-c", restored.getBehaviorPlayer().getId());
+        assertEquals(3, ((DyingAskPeachBehavior) restored).getPendingDamagePoints());
     }
 }

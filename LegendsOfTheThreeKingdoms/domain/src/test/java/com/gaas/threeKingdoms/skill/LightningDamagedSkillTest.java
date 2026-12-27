@@ -148,7 +148,8 @@ public class LightningDamagedSkillTest extends PassiveSkillTestBase {
             game.playerUseJianXiongEffect(B, AskJianXiongEffectEvent.Choice.SKIP);
         } else {
             assertTrue(has(events, AskSkillEffectEvent.class));
-            skipYiJi(game);
+            // 閃電 3 點傷害 → 問 3 次
+            for (int i = 0; i < 3; i++) skipYiJi(game);
         }
         assertInActionPhase(game);
         assertEquals(before + 2, game.getPlayer(B).getHandSize());
