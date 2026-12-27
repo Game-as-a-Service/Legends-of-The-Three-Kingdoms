@@ -18,6 +18,7 @@ import com.gaas.threeKingdoms.handcard.basiccard.VirtualKill;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.EighteenSpanViperSpearCard;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.HeavenlyDoubleHalberdCard;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.RepeatingCrossbowCard;
+import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.WeaponCard;
 import com.gaas.threeKingdoms.handcard.scrollcard.Contentment;
 import com.gaas.threeKingdoms.handcard.scrollcard.Lightning;
 import com.gaas.threeKingdoms.handcard.scrollcard.ScrollCard;
@@ -507,6 +508,9 @@ public class Game {
 
         if (!topBehavior.isEmpty()) {
             Behavior behavior = topBehavior.peek();
+            if (currentRound.getStage() == Stage.Wait_Equipment_Effect) {
+                throw new IllegalStateException(String.format("玩家 %s 要先回答是否發動裝備", playerId));
+            }
             // 傾國/龍膽：被問閃時直接以 playCard 打出可轉化的非閃牌 → 視為發動轉化技。
             // 原本會落入各 behavior 非閃 else 分支默默回空 events / null → 前端卡住（issue #229）
             if (behavior instanceof com.gaas.threeKingdoms.behavior.HuJiaCompatibleAskDodgeBehavior
@@ -647,6 +651,16 @@ public class Game {
         }
     }
 
+    /** 只能回答正在問的那件裝備：使用殺的人被問武器（麒麟弓），被殺或被萬箭的人被問防具（八卦陣）。 */
+    private void checkIsAskedEquipment(String playerId, String cardId) {
+        WeaponCard weapon = getPlayer(playerId).getEquipmentWeaponCard();
+        boolean answersWithWeapon = weapon != null && weapon.getId().equals(cardId);
+        if (topBehavior.isEmpty()
+                || topBehavior.peek().getBehaviorPlayer().getId().equals(playerId) != answersWithWeapon) {
+            throw new IllegalStateException(String.format("現在沒有詢問 %s 是否發動 %s", playerId, cardId));
+        }
+    }
+
     private void checkIsPlayerHasThisEquipment(String playerId, String cardId) {
         Player player = getPlayer(playerId);
         if (!player.hasThisEquipment(cardId)) {
@@ -658,6 +672,7 @@ public class Game {
         checkGameIsNotOver();
         checkIsCurrentRoundValid(playerId);
         checkIsPlayerHasThisEquipment(playerId, cardId);
+        checkIsAskedEquipment(playerId, cardId);
         List<DomainEvent> events = Optional.ofNullable(equipmentEffectHandler.handle(playerId, cardId, targetPlayerId, playType)).orElse(new ArrayList<>());
         removeCompletedBehaviors();
         return settleIdleTurn(events);
