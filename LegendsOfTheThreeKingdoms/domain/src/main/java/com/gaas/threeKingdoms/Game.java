@@ -743,6 +743,11 @@ public class Game {
             throw new IllegalStateException(String.format("currentRound is null or current player not %s", playerId));
         }
 
+        // 棄牌階段再按一次「結束回合」：已經在等他棄牌了，不要重複通知
+        if (currentRound.getRoundPhase() == RoundPhase.Discard) {
+            throw new IllegalStateException(String.format("玩家 %s 已經結束出牌，請先棄牌", playerId));
+        }
+
         if (!topBehavior.isEmpty()) {
             topBehavior.forEach(behavior -> System.out.println("current topBehavior: " + behavior.getClass().getName()));
             throw new IllegalStateException(String.format("current topBehavior is not null size[%s]", topBehavior.size()));
