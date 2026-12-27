@@ -61,7 +61,7 @@
       "id" : "player-c",
       "generalId" : "SHU001",
       "roleId" : "",
-      "hp" : 1,
+      "hp" : 2,
       "healthStatus" : "ALIVE",
       "hand" : {
         "size" : 4,

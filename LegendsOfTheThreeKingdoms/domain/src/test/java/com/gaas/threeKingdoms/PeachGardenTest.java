@@ -135,4 +135,36 @@ public class PeachGardenTest {
         assertEquals(HealthStatus.DEATH, game.getPlayer("player-d").getHealthStatus());
     }
 
+    @DisplayName("沒有人有無懈可擊：狀態快照（前端畫面的體力來源）要是回血後的數字")
+    @Test
+    public void statusSnapshotShowsHpAfterHealing() {
+        Game game = new Game("my-id", List.of(
+                player("player-a", General.劉備, Role.MONARCH),
+                player("player-b", General.關羽, Role.MINISTER),
+                player("player-c", General.甘寧, Role.REBEL),
+                player("player-d", General.趙雲, Role.TRAITOR)));
+        game.enterPhase(new Normal(game));
+        game.setCurrentRound(new Round(game.getPlayer("player-a")));
+        game.getCurrentRound().setRoundPhase(RoundPhase.Action);
+        game.getPlayer("player-a").getHand().addCardToHand(List.of(new PeachGarden(SHA027)));
+        game.getPlayer("player-c").damage(2);
+
+        List<DomainEvent> events = game.playerPlayCard("player-a", SHA027.getCardId(), "player-a", PlayType.ACTIVE.getPlayType());
+
+        assertEquals(3, game.getPlayer("player-c").getHP());
+        GameStatusEvent status = getEvent(events, GameStatusEvent.class).orElseThrow();
+        assertEquals(3, status.getSeats().stream().filter(seat -> "player-c".equals(seat.getId())).findFirst().orElseThrow().getHp());
+    }
+
+    private static Player player(String id, General general, Role role) {
+        return PlayerBuilder.construct()
+                .withId(id)
+                .withBloodCard(new BloodCard(4))
+                .withHand(new Hand())
+                .withGeneralCard(new GeneralCard(general))
+                .withRoleCard(new RoleCard(role))
+                .withHealthStatus(HealthStatus.ALIVE)
+                .withEquipment(new Equipment())
+                .build();
+    }
 }
