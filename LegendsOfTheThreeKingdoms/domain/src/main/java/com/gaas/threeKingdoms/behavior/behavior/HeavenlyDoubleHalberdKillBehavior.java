@@ -1,6 +1,7 @@
 package com.gaas.threeKingdoms.behavior.behavior;
 
 import com.gaas.threeKingdoms.Game;
+import com.gaas.threeKingdoms.behavior.Behavior;
 import com.gaas.threeKingdoms.events.AskDodgeEvent;
 import com.gaas.threeKingdoms.events.AskPlayEquipmentEffectEvent;
 import com.gaas.threeKingdoms.events.DomainEvent;
@@ -105,6 +106,11 @@ public class HeavenlyDoubleHalberdKillBehavior extends NormalActiveKillBehavior 
      * 受傷後技能（奸雄／反饋／剛烈／遺計）介入時，推進 defer 到技能結算完（mirror 南蠻／萬箭）。
      */
     private void hitCurrentTarget(List<DomainEvent> events, String playerId, String cardId, String playType) {
+        // 鐵騎生效時，前一位的受傷後技能剛答完就輪到這一位受傷：先移掉上面已答完的詢問，
+        // 否則會被當成這一位的詢問在等，牌局卡住
+        List<Behavior> stack = game.getTopBehavior();
+        stack.subList(stack.lastIndexOf(this) + 1, stack.size()).clear();
+
         Round currentRound = game.getCurrentRound();
         int originalHp = currentReactionPlayer.getHP();
         events.addAll(game.getDamagedEvent(playerId, behaviorPlayer.getId(), cardId, card, playType,
