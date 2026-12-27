@@ -1,6 +1,7 @@
 package com.gaas.threeKingdoms.data;
 
 import com.gaas.threeKingdoms.generalcard.GeneralCard;
+import com.gaas.threeKingdoms.handcard.PlayCard;
 import com.gaas.threeKingdoms.handcard.basiccard.Kill;
 import com.gaas.threeKingdoms.handcard.basiccard.Peach;
 import com.gaas.threeKingdoms.handcard.equipmentcard.armorcard.EightDiagramTactic;
@@ -8,11 +9,15 @@ import com.gaas.threeKingdoms.handcard.equipmentcard.mountscard.RedRabbitHorse;
 import com.gaas.threeKingdoms.handcard.equipmentcard.mountscard.ShadowHorse;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.QilinBowCard;
 import com.gaas.threeKingdoms.handcard.scrollcard.Contentment;
+import com.gaas.threeKingdoms.handcard.scrollcard.Lightning;
 import com.gaas.threeKingdoms.player.*;
 import com.gaas.threeKingdoms.repository.data.*;
 import com.gaas.threeKingdoms.rolecard.Role;
 import com.gaas.threeKingdoms.rolecard.RoleCard;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.Arrays;
 import java.util.List;
@@ -101,5 +106,31 @@ public class PlayerDataTest {
         assertEquals(1, playerData.getDelayScrolls().size());
         assertEquals("SC6071", playerData.getDelayScrolls().get(0));
 
+    }
+
+    @DisplayName("國色把方塊牌（順手牽羊、殺、裝備…）當樂不思蜀放進判定區：存檔再讀回來，仍然是樂不思蜀")
+    @ParameterizedTest
+    @EnumSource(value = PlayCard.class, names = {"SD3081", "SD4082", "BD7085", "BD2080", "EDK104"})
+    public void convertedContentmentSurvivesReload(PlayCard diamondCard) {
+        Player player = new Player(new Hand(Arrays.asList(new Kill(BS9009))), "player-b", new RoleCard(Role.REBEL),
+                new GeneralCard(曹操), new BloodCard(4), HealthStatus.ALIVE, new Equipment());
+        player.addDelayScrollCard(new Contentment(diamondCard));
+
+        Player reloaded = PlayerData.fromDomain(player).toDomain();
+
+        assertEquals(List.of(diamondCard.getCardId()), reloaded.getDelayScrollCardIds());
+        assertTrue(reloaded.getDelayScrollCards().get(0) instanceof Contentment,
+                "判定區的 " + diamondCard.getCardId() + " 變成了 " + reloaded.getDelayScrollCards().get(0).getClass().getSimpleName());
+        assertTrue(reloaded.hasAnyContentmentCard());
+    }
+
+    @DisplayName("判定區真正的閃電：存檔再讀回來仍然是閃電")
+    @Test
+    public void lightningSurvivesReload() {
+        Player player = new Player(new Hand(Arrays.asList(new Kill(BS9009))), "player-b", new RoleCard(Role.REBEL),
+                new GeneralCard(曹操), new BloodCard(4), HealthStatus.ALIVE, new Equipment());
+        player.addDelayScrollCard(new Lightning(SSA014));
+
+        assertTrue(PlayerData.fromDomain(player).toDomain().getDelayScrollCards().get(0) instanceof Lightning);
     }
 }

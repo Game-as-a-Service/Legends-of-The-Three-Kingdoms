@@ -69,14 +69,15 @@ public class PlayerData {
     }
 
     /**
-     * 判定區只存卡牌 id。一般情況 id 對應的就是錦囊牌（樂不思蜀 / 閃電）；
-     * 但國色（大喬）會把「方塊的任意牌」當樂不思蜀放進判定區，id 對應的是原本的殺 / 閃 / 裝備…，
-     * 直接轉型成 ScrollCard 會 ClassCastException，讓整局之後每個請求都讀不出遊戲。
-     * 判定區裡不是錦囊牌的，只可能是轉化來的樂不思蜀 → 包回 Contentment。
+     * 判定區只存卡牌 id。一般情況 id 對應的就是延時錦囊（樂不思蜀 / 閃電）；
+     * 但國色（大喬）會把「方塊的任意牌」當樂不思蜀放進判定區，id 對應的是原本的殺 / 閃 / 裝備，
+     * 也可能是順手牽羊、決鬥等非延時錦囊。只看「是不是 ScrollCard」會把後者還原成原本的錦囊，
+     * 判定區就出現不能判定的牌：之後幾乎每個請求都被 DelayScrollEvent 拒絕，樂不思蜀也不會判定、牌直接消失。
+     * 判定區裡不是延時錦囊的，只可能是轉化來的樂不思蜀 → 包回 Contentment。
      */
     private static ScrollCard restoreDelayScroll(String cardId) {
         HandCard card = PlayCard.findById(cardId);
-        if (card instanceof ScrollCard scrollCard) {
+        if (card instanceof ScrollCard scrollCard && scrollCard.isDelayScroll()) {
             return scrollCard;
         }
         return new Contentment(PlayCard.valueOf(cardId));
