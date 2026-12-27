@@ -14,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.List;
 
 import static com.gaas.threeKingdoms.e2e.MockUtil.createPlayer;
 import static com.gaas.threeKingdoms.e2e.MockUtil.initGame;
@@ -36,7 +37,10 @@ public class LianYingLoseByOthersTest extends AbstractBaseIntegrationTest {
                 new Peach(BH3029));
         Player playerC = createPlayer("player-c", 4, General.甘寧, HealthStatus.ALIVE, Role.REBEL);
         Player playerD = createPlayer("player-d", 4, General.甘寧, HealthStatus.ALIVE, Role.TRAITOR);
-        repository.save(initGame(gameId, Arrays.asList(playerA, playerB, playerC, playerD), playerA));
+        Game game = initGame(gameId, Arrays.asList(playerA, playerB, playerC, playerD), playerA);
+        // 牌堆是隨機的完整 104 張：固定牌堆頂，避免連營剛好摸回被拆掉的同一張牌（CI flaky）
+        game.getDeck().add(List.of(new Kill(BS9009)));
+        repository.save(game);
 
         mockMvcUtil.playCard(gameId, "player-a", "player-b", SS4004.getCardId(), PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk());
@@ -47,6 +51,7 @@ public class LianYingLoseByOthersTest extends AbstractBaseIntegrationTest {
         Player luXun = saved.getPlayer("player-b");
         assertEquals(1, luXun.getHandSize(), "被拆光 → 連營摸 1");
         assertTrue(luXun.getHand().getCard(BH3029.getCardId()).isEmpty(), "原本的桃已被拆進墓地");
+        assertTrue(luXun.getHand().getCard(BS9009.getCardId()).isPresent(), "連營摸到牌堆頂的殺");
     }
 
     @DisplayName("陸遜殺司馬懿，反饋拿走陸遜最後一張手牌（出殺、不閃、反饋三個請求）→ 連營摸一張")
