@@ -57,7 +57,8 @@ public class QilinBowEquipmentEffectHandler extends EquipmentEffectHandler {
 
         Player player = getPlayer(playerId);
         WeaponCard weaponCard = player.getEquipment().getWeapon();
-        boolean onlyHasOneMount = game.getPlayer(targetPlayerId).onlyHasOneMount();
+        // 看的是這張殺的目標有幾匹馬，不採用請求帶的 targetPlayerId
+        boolean onlyHasOneMount = game.getPlayer(behavior.getReactionPlayers().get(0)).onlyHasOneMount();
         List<DomainEvent> equipmentEvents = weaponCard.equipmentEffect(game);
         events.addAll(equipmentEvents);
         // 用作紀錄麒麟弓在遊戲內的狀態
