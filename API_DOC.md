@@ -849,7 +849,7 @@ POST /api/games/{gameId}/player:useSkillEffect
 | 遺計 第二段（分牌） | 第一段 ACCEPT 後；`dataCardIds` = 觀看的牌（**只有郭嘉收到 id**），`options` = `["DISTRIBUTE"]` | `DISTRIBUTE` | 必填：剛好是 `dataCardIds` 這幾張（順序不拘） | 帶 `targetPlayerIds`（與 cardIds 逐張對應，可含郭嘉自己）；或只帶 `targetPlayerId` = 全部給同一人。詳見下方「遺計兩段式」 |
 | 剛烈（夏侯惇）第一段 | 受傷後（含南蠻/萬箭） | `ACCEPT`（判定）/ `SKIP` | — | — |
 | 剛烈 第二段（問傷害來源） | 判定非紅桃後 | `DISCARD` / `DAMAGE` | DISCARD 必填 2 張手牌 | — |
-| 激將（劉備主公技） | 主公劉備需要出殺時（南蠻/決鬥自動觸發；出牌階段主動出殺、借刀殺人由劉備發動，見 §11 與下方「出牌階段主動技」），依座位順序詢問蜀將（`dataPlayerId` = 劉備） | `ACCEPT` / `DECLINE`（`SKIP` 視同 `DECLINE`） | ACCEPT 必填 [殺 id]（蜀將手中） | — |
+| 激將（劉備主公技） | 主公劉備需要出殺時（南蠻/決鬥自動觸發；出牌階段主動出殺、借刀殺人由劉備發動，見 §11 與下方「出牌階段主動技」），依座位順序詢問蜀將（`dataPlayerId` = 劉備） | `ACCEPT` / `DECLINE`（`SKIP` 視同 `DECLINE`） | ACCEPT 必填 1 張：[殺 id]（蜀將手中），或能以武聖／龍膽當殺的牌 id（多發一則該技能的 `SkillEffectEvent`） | — |
 | 流離（大喬） | 大喬成為殺目標、被問閃之前 | `ACCEPT` / `SKIP` | ACCEPT 必填 [要棄的牌 id]（手牌或裝備區的牌皆可） | ACCEPT 必填：轉移目標（距離 1 內、非攻擊者；方天畫戟另排除已有目標；距離以棄牌前計算） |
 | 鬼才（司馬懿） | 任意角色判定牌抽出後、生效前（閃電 / 樂不思蜀 / 八卦陣 / 鐵騎 / 剛烈 / 洛神；dataCardIds = [原判定牌]、dataPlayerId = 判定所屬玩家） | `ACCEPT` / `SKIP` | ACCEPT 必填 [替換用手牌 id] | — |
 | 洛神（甄姬） | 甄姬回合開始、延遲錦囊（閃電/樂不思蜀）判定之前（issue #227） | `ACCEPT`（開始判定：黑色收入手牌自動續判、紅色停，不逐輪詢問）/ `SKIP` | — | — |
@@ -1227,7 +1227,7 @@ POST /api/games/{gameId}/player:useSkillEffect
 - 觀星觀看的牌（`AskSkillEffectEvent` / ARRANGE 結果 `SkillEffectEvent` 的 `dataCardIds`）與接續摸到的牌只推給諸葛亮本人，其他玩家收到同一個 event 但 id 為 `[]`
 - 激將覆蓋南蠻入侵/決鬥的 AskKill（自動攔截）、出牌階段主動出殺、借刀殺人代出殺（後兩者由劉備以 `useSkillEffect(激將, ACCEPT)` 發動）。
   主動出殺：發動時即驗證目標（劉備的攻擊範圍、空城）與出殺次數；蜀將 ACCEPT 才計入劉備本回合的殺，全部拒絕則不計次數、回到劉備出牌（可再自己出殺）。
-  代出的殺是蜀將那張實體牌（花色點數照原牌，如仁王盾判黑殺），視為劉備使用
+  代出的殺是蜀將那張實體牌（花色點數照原牌，如仁王盾判黑殺），視為劉備使用；關羽可用武聖、趙雲可用龍膽代出
   南蠻/決鬥代出：`SkillEffectEvent(激將)` 之後是該殺的 `PlayCardEvent`（`playerId` = 劉備、`cardId` = 蜀將的殺、
   `targetPlayerId` = 南蠻使用者 / 決鬥對手），遊戲訊息「劉備 以激將打出 殺」；不會發 `ViperSpearKillTriggerEvent`
 - 激將（含南蠻/決鬥）詢問蜀將的 `AskSkillEffectEvent.options` 為 `["ACCEPT","SKIP"]`；`SKIP` 與 `DECLINE` 等價

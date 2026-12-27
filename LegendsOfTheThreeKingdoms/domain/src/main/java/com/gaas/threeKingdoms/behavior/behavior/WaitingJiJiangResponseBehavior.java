@@ -89,24 +89,25 @@ public class WaitingJiJiangResponseBehavior extends Behavior {
         }
         String killCardId = cardIds.get(0);
         Player shu = game.getPlayer(shuPlayerId);
-        HandCard killCard = shu.getHand().getCard(killCardId)
-                .orElseThrow(() -> new IllegalArgumentException("Card not in hand: " + killCardId));
-        if (!(killCard instanceof Kill)) {
-            throw new IllegalArgumentException("Card is not a Kill: " + killCardId);
+        // 蜀將可以打出殺，或以武聖／龍膽把牌當殺打出
+        if (!game.canUseAsKill(shu, killCardId)) {
+            throw new IllegalArgumentException("Card is not a Kill and cannot be converted to one: " + killCardId);
         }
         if (mode == Mode.ACTIVE_KILL || mode == Mode.BORROWED_SWORD) {
-            return resolveAcceptAsLiuBeiKill(shu, killCard);
+            requireLiuBeiKillAllowed(shu, killCardId);
+            HandCard killCard = shu.getHand().getCard(killCardId).filter(card -> card instanceof Kill).orElse(null);
+            return killCard != null ? resolveAcceptAsLiuBeiKill(shu, killCard)
+                    : resolveAcceptAsConvertedLiuBeiKill(shu, killCardId);
         }
 
-        shu.playCard(killCardId);
-        game.getGraveyard().add(killCard);
+        List<DomainEvent> events = new ArrayList<>();
+        events.add(new SkillEffectEvent("激將", shu, true, List.of(killCardId), liuBeiPlayerId));
+        game.discardAsKill(shu, killCardId, null, events);
 
         isOneRound = true;
         game.removeCompletedBehaviors();
 
         Behavior parent = game.peekTopBehavior();
-        List<DomainEvent> events = new ArrayList<>();
-        events.add(new SkillEffectEvent("激將", shu, true, List.of(killCardId), liuBeiPlayerId));
         // 視為劉備打出殺 — 走南蠻/決鬥既有的 virtual kill response 通道（事件為該殺的 PlayCardEvent，出牌者記為劉備）
         events.addAll(parent.acceptVirtualKillResponse(liuBeiPlayerId, null, new VirtualKill(), List.of(killCardId),
                 com.gaas.threeKingdoms.behavior.VirtualKillResponseSource.JI_JIANG));
@@ -123,19 +124,6 @@ public class WaitingJiJiangResponseBehavior extends Behavior {
      */
     private List<DomainEvent> resolveAcceptAsLiuBeiKill(Player shu, HandCard killCard) {
         Player liuBei = game.getPlayer(liuBeiPlayerId);
-        Player target = game.getPlayer(targetPlayerId);
-        if (mode == Mode.ACTIVE_KILL && !game.isInAttackRange(liuBei, target)) {
-            throw new IllegalStateException(String.format("%s is not in attack range", targetPlayerId));
-        }
-        if (mode == Mode.BORROWED_SWORD && shu.getId().equals(targetPlayerId)
-                && wouldBeImmuneToKillAfterGiving(shu, killCard)) {
-            // 借刀殺人的殺在劉備回應時才使用（目標 C = 代出者本人）：諸葛亮交出最後一張殺後即空城，
-            // 這張殺不能指定他 → 拒絕這次代出（牌尚未移動），他可改為拒絕激將
-            throw new IllegalStateException(String.format(
-                    "%s cannot be targeted by Kill after giving away the last hand card (target immunity skill)",
-                    targetPlayerId));
-        }
-
         isOneRound = true;
         game.removeCompletedBehaviors();
 
@@ -157,6 +145,48 @@ public class WaitingJiJiangResponseBehavior extends Behavior {
         }
         events.addAll(game.playerPlayCard(liuBeiPlayerId, killCard.getId(), targetPlayerId,
                 PlayType.ACTIVE.getPlayType()));
+        return events;
+    }
+
+    /** 移動任何牌之前的驗證：攻擊範圍、代出者交牌後的空城。 */
+    private void requireLiuBeiKillAllowed(Player shu, String killCardId) {
+        if (mode == Mode.ACTIVE_KILL
+                && !game.isInAttackRange(game.getPlayer(liuBeiPlayerId), game.getPlayer(targetPlayerId))) {
+            throw new IllegalStateException(String.format("%s is not in attack range", targetPlayerId));
+        }
+        HandCard inHand = shu.getHand().getCard(killCardId).orElse(null);
+        if (mode == Mode.BORROWED_SWORD && shu.getId().equals(targetPlayerId) && inHand != null
+                && wouldBeImmuneToKillAfterGiving(shu, inHand)) {
+            // 借刀殺人的殺在劉備回應時才使用（目標 C = 代出者本人）：諸葛亮交出最後一張殺後即空城，
+            // 這張殺不能指定他 → 拒絕這次代出（牌尚未移動），他可改為拒絕激將
+            throw new IllegalStateException(String.format(
+                    "%s cannot be targeted by Kill after giving away the last hand card (target immunity skill)",
+                    targetPlayerId));
+        }
+    }
+
+    /** 主動出殺／借刀殺人，蜀將以武聖／龍膽代出：來源牌直接由蜀將棄置，視為劉備使用這張轉化殺。 */
+    private List<DomainEvent> resolveAcceptAsConvertedLiuBeiKill(Player shu, String sourceCardId) {
+        Player liuBei = game.getPlayer(liuBeiPlayerId);
+        isOneRound = true;
+        game.removeCompletedBehaviors();
+
+        List<DomainEvent> events = new ArrayList<>();
+        events.add(new SkillEffectEvent("激將", shu, true, List.of(sourceCardId), liuBeiPlayerId));
+        HandCard kill = game.discardAsKill(shu, sourceCardId, game.getPlayer(targetPlayerId), events);
+        game.getCurrentRound().setActivePlayer(liuBei);
+        if (mode == Mode.BORROWED_SWORD) {
+            events.addAll(game.peekTopBehavior().acceptVirtualKillResponse(liuBeiPlayerId, targetPlayerId, kill,
+                    List.of(sourceCardId), com.gaas.threeKingdoms.behavior.VirtualKillResponseSource.JI_JIANG));
+            return events;
+        }
+        // 計入劉備本回合出殺次數（次數已於發動時驗證）
+        game.getCurrentRound().setShowKill(true);
+        game.getCurrentRound().setKillPlayedThisTurn(true);
+        NormalActiveKillBehavior behavior = new NormalActiveKillBehavior(game, liuBei,
+                new ArrayList<>(List.of(targetPlayerId)), liuBei, sourceCardId, PlayType.ACTIVE.getPlayType(), kill);
+        game.updateTopBehavior(behavior);
+        events.addAll(behavior.playerActionWithCardAlreadyPlayed("出牌"));
         return events;
     }
 
