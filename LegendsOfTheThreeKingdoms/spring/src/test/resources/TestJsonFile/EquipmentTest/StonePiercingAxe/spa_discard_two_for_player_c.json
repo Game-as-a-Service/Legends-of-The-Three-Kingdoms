@@ -8,15 +8,6 @@
     },
     "message" : "貫石斧發動"
   }, {
-    "event" : "PlayCardEvent",
-    "data" : {
-      "playerId" : "player-b",
-      "targetPlayerId" : "player-a",
-      "cardId" : "BS8008",
-      "playType" : "active"
-    },
-    "message" : "不出牌"
-  }, {
     "event" : "PlayerDamagedEvent",
     "data" : {
       "playerId" : "player-b",
