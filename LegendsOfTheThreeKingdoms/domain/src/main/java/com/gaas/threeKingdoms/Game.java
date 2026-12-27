@@ -522,7 +522,11 @@ public class Game {
 
     /** 連營 hook：player 手牌歸零時補摸（量由技能決定，無技能則 no-op）。 */
     private void appendDrawIfLostLastHandCard(Player player, List<DomainEvent> events) {
-        events.addAll(SkillEngine.afterLoseHandCard(this, player));
+        List<DomainEvent> drawEvents = SkillEngine.afterLoseHandCard(this, player);
+        if (drawEvents.isEmpty()) return;
+        events.addAll(drawEvents);
+        // 這批事件裡的狀態快照是補摸之前取的；前端的手牌只看快照，要換成補摸後的狀態才看得到新牌
+        events.replaceAll(event -> event instanceof GameStatusEvent status ? getGameStatusEvent(status.getMessage()) : event);
     }
 
     public void removeCompletedBehaviors() {
