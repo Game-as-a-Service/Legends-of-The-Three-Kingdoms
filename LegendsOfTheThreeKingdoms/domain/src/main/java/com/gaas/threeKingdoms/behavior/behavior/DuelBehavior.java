@@ -82,6 +82,9 @@ public class DuelBehavior extends Behavior implements com.gaas.threeKingdoms.beh
             int originalHp = damagePlayer.getHP();
             List<DomainEvent> damagedEvent = game.getDamagedEvent(playerId, otherPlayerId, cardId, card, playType, originalHp, damagePlayer, game.getCurrentRound(), Optional.of(this));
             damagedEvent.add(game.getGameStatusEvent("扣血"));
+            // 有人不出殺，決鬥就結束了（瀕死時 getDamagedEvent 會設回 false）；
+            // 不標完成的話，被桃救回後決鬥還留著，等一張沒有人被問到的殺 → 卡局
+            isOneRound = true;
             return damagedEvent;
         } else if (isKillCard(cardId)) {
             playerPlayCardNotUpdateActivePlayer(game.getPlayer(playerId), cardId);
