@@ -1004,7 +1004,7 @@ POST /api/games/{gameId}/player:useSkillEffect
 | 郭嘉 | 天妒 | 自己判定牌生效後自動收入手牌（閃電 / 樂不思蜀 / 剛烈判定） |
 | 馬超 | 鐵騎 | 出殺指定目標後自動判定（**先於八卦陣**）：**紅色**（紅心／方塊）→ 目標不能出閃、也不能發動八卦陣，直接結算；黑色 → 照常問八卦陣或閃 |
 | 孫尚香 | 梟姬 | 失去裝備（被拆 / 被順 / **主動換裝蓋掉舊裝備** / 被反饋取走 / 被麒麟弓棄馬 / **被借刀殺人奪武器** / **貫石斧代價** / **制衡** / **主公殺忠臣棄光裝備**）自動摸 2；per-card，一次失去 N 張摸 2N |
-| 孫權 | 救援 | 主公技。主公孫權瀕死時，其他吳勢力對其使用的桃回復效果 +1（自動加成，出桃仍走 playCard） |
+| 孫權 | 救援 | 主公技。主公孫權瀕死時，其他吳勢力對其使用的桃回復效果 +1（自動加成，出桃仍走 playCard）；`PeachEvent` 後會發 `SkillEffectEvent(救援)`，`playerId` = 孫權、`dataPlayerId` = 出桃者 |
 
 ### 出牌階段主動技（topBehavior 為空時直接呼叫本 API 發動）
 
@@ -1332,7 +1332,7 @@ Stack trace 僅記錄於 server log。
 | `HeavenlyDoubleHalberdKillTriggerEvent` | 方天畫戟發動，多目標殺（含 attackerPlayerId、cardId、targetPlayerIds） |
 | `JianXiongEffectEvent` | 奸雄結算結果（含 `playerId`、`sourceCardIds : List<String>`、`taken`） |
 | `HuJiaEffectEvent` | 護駕回應結果（含 `playerId`、`caoCaoPlayerId`、`accepted`、`dodgeCardId`） |
-| `SkillEffectEvent` | 通用武將技結算結果（含 `skillName`、`playerId`、`accepted`、`dataCardIds`、`dataPlayerId`）— 含自動觸發技（天妒/鐵騎/梟姬/救援/馬術等鎖定技不發事件，僅結果可觀察）；洛神每張判定牌各發一則（accepted=是否黑色收牌）。涉及判定的技（剛烈/鐵騎/八卦陣/洛神/鬼才）`message` 會寫出判定牌（花色+點數+牌名，如「剛烈判定：黑桃9 殺 → 非紅心，生效」），戰報直接顯示本欄即可 |
+| `SkillEffectEvent` | 通用武將技結算結果（含 `skillName`、`playerId`、`accepted`、`dataCardIds`、`dataPlayerId`）— 含自動觸發技（天妒/鐵騎/梟姬/馬術等鎖定技不發事件，僅結果可觀察）；洛神每張判定牌各發一則（accepted=是否黑色收牌）。涉及判定的技（剛烈/鐵騎/八卦陣/洛神/鬼才）`message` 會寫出判定牌（花色+點數+牌名，如「剛烈判定：黑桃9 殺 → 非紅心，生效」），戰報直接顯示本欄即可 |
 
 
 ### 座位資料 `seats[]`

@@ -18,6 +18,7 @@ import com.gaas.threeKingdoms.round.Round;
 import com.gaas.threeKingdoms.round.RoundPhase;
 import com.gaas.threeKingdoms.skill.context.DamageContext;
 import com.gaas.threeKingdoms.skill.registry.SkillEngine;
+import com.gaas.threeKingdoms.skill.wu.JiuYuanSkill;
 import lombok.Getter;
 
 import java.util.ArrayList;
@@ -251,6 +252,11 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
             PlayCardEvent playCardEvent = new PlayCardEvent("出牌", playerId, targetPlayerId, cardId, playType);
             PeachEvent peachEvent = new PeachEvent(targetPlayerId, originalHp, dyingPlayer.getHP());
             events.addAll(List.of(playCardEvent, peachEvent));
+            if (jiuYuanExtra > 0) {
+                // 多回的體力來自武將技，要讓玩家看得出來（前端紀錄直接顯示事件的 message）
+                events.add(new SkillEffectEvent(JiuYuanSkill.SKILL_NAME, dyingPlayer, true, List.of(cardId), playerId,
+                        String.format("%s 發動救援：桃多回復 %d 點體力", dyingPlayer.getGeneralName(), jiuYuanExtra)));
+            }
 
             if (dyingPlayerIsAlive) {
                 // Dying player is healed
