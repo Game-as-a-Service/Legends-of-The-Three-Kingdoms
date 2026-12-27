@@ -4,7 +4,6 @@ import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.behavior.Behavior;
 import com.gaas.threeKingdoms.behavior.behavior.WaitingQilinBowResponseBehavior;
 import com.gaas.threeKingdoms.events.*;
-import com.gaas.threeKingdoms.gamephase.GeneralDying;
 import com.gaas.threeKingdoms.handcard.HandCard;
 import com.gaas.threeKingdoms.handcard.PlayCard;
 import com.gaas.threeKingdoms.handcard.PlayType;
@@ -49,28 +48,15 @@ public class QilinBowCard extends WeaponCard {
             List<DomainEvent> loseMountDrawEvents = SkillEngine.afterLoseEquipment(game, damagedPlayer, 1);
             HandCard card = behavior.getCard(); // Kill
             int originalHp = damagedPlayer.getHP();
-            List<DomainEvent> damageEvents = game.getDamagedEvent(behavior.getBehaviorPlayer().getId(), damagedPlayer.getId(), behavior.getCardId(), card, PlayType.SYSTEM_INTERNAL.getPlayType(), originalHp, damagedPlayer, currentRound, Optional.of(behavior));
-            if (isPlayerStillAlive(damagedPlayer)) {
-                currentRound.setActivePlayer(currentRound.getCurrentRoundPlayer());
-                behavior.setIsOneRound(true);
-                QilinBowCardEffectEvent qilinBowCardEffectEvent = new QilinBowCardEffectEvent(message, true, removeMountCardId);
-                GameStatusEvent gameStatusEvent = game.getGameStatusEvent(message);
-                events.add(qilinBowCardEffectEvent);
-                events.addAll(loseMountDrawEvents);
-                events.addAll(damageEvents);
-                events.add(gameStatusEvent);
-            } else {
-                game.enterPhase(new GeneralDying(game));
-                currentRound.setDyingPlayer(damagedPlayer);
-                currentRound.setActivePlayer(com.gaas.threeKingdoms.behavior.behavior.DyingAskPeachBehavior.firstPeachAskPlayer(game, damagedPlayer));
-                QilinBowCardEffectEvent qilinBowCardEffectEvent = new QilinBowCardEffectEvent(message, true, removeMountCardId);
-                behavior.setIsOneRound(false);
-                GameStatusEvent gameStatusEvent = game.getGameStatusEvent(message);
-                events.add(qilinBowCardEffectEvent);
-                events.addAll(loseMountDrawEvents);
-                events.addAll(damageEvents);
-                events.add(gameStatusEvent);
-            }
+            currentRound.setStage(Stage.Normal);
+            List<DomainEvent> damageEvents = game.getDamagedEvent(damagedPlayer.getId(), behavior.getBehaviorPlayer().getId(), behavior.getCardId(), card, PlayType.SYSTEM_INTERNAL.getPlayType(), originalHp, damagedPlayer, currentRound, Optional.of(behavior));
+            // 這張殺已結算完；瀕死時 getDamagedEvent 會設回 false，不標完成的話救回後會再問一次麒麟弓
+            behavior.setIsOneRound(true);
+            events.add(new QilinBowCardEffectEvent(message, true, removeMountCardId));
+            events.addAll(loseMountDrawEvents);
+            events.addAll(damageEvents);
+            // activePlayer 由 getDamagedEvent 決定（受傷後技能詢問、求桃或回到回合玩家），這裡只取快照
+            events.add(game.getGameStatusEvent(message));
             return events;
         }
 
@@ -87,10 +73,4 @@ public class QilinBowCard extends WeaponCard {
         String minusOneMountsCardId = damagedPlayer.getEquipmentMinusOneMountsCard().getId();
         return new AskChooseMountCardEvent("AskChooseMountCardEvent", "請選擇要被捨棄的馬", List.of(plusOneMountsCardId, minusOneMountsCardId), chooseMountCardPlayer.getId(), damagedPlayer.getId());
     }
-
-    private boolean isPlayerStillAlive(Player damagedPlayer) {
-        return damagedPlayer.getHP() > 0;
-    }
 }
-
-
