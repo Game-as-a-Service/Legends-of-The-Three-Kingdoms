@@ -131,6 +131,8 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
 
     @Override
     protected List<DomainEvent> doResponseToPlayerAction(String playerId, String targetPlayerId, String cardId, String playType) {
+        // 救的一定是這次瀕死的人；不採用請求帶的 targetPlayerId，帶錯會讓別人直接死亡
+        targetPlayerId = behaviorPlayer.getId();
         Player dyingPlayer = game.getPlayer(targetPlayerId);
         Player currentPlayer = game.getPlayer(playerId);
         int originalHp = dyingPlayer.getHP();
