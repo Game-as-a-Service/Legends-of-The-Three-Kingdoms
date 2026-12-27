@@ -273,8 +273,9 @@ public class Game {
 
     public List<DomainEvent> continueJudgementAndDraw(Player currentRoundPlayer, boolean contentmentSuccess) {
         List<DomainEvent> events = new ArrayList<>();
-        // 判定（如閃電劈中）讓回合玩家進入瀕死：等求桃結束，由 DyingAskPeachBehavior 救回後再接回判定
-        if (!topBehavior.isEmpty() && topBehavior.peek() instanceof DyingAskPeachBehavior) {
+        // 判定（如閃電劈中）讓回合玩家進入瀕死，或觸發受傷後技能詢問（奸雄／遺計）：
+        // 先等求桃／詢問結束，再由 DyingAskPeachBehavior 或 settleIdleTurn 接回剩餘判定與摸牌
+        if (isWaitingForDyingOrDamagedSkill()) {
             return events;
         }
         if (RoundPhase.Judgement.equals(currentRound.getRoundPhase())) {
@@ -312,6 +313,40 @@ public class Game {
             }
         }
         return events;
+    }
+
+    /** stack 頂是否為尚未回應的求桃或受傷後技能詢問。 */
+    private boolean isWaitingForDyingOrDamagedSkill() {
+        if (topBehavior.isEmpty() || topBehavior.peek().isOneRound()) {
+            return false;
+        }
+        Behavior top = topBehavior.peek();
+        return top instanceof DyingAskPeachBehavior
+                || top instanceof WaitingSkillEffectBehavior
+                || top instanceof WaitingJianXiongResponseBehavior;
+    }
+
+    /**
+     * 一次操作結算完、已經沒有任何人需要回應，回合卻還停在判定階段（閃電劈中後先問奸雄／遺計）
+     * → 接回剩餘判定與摸牌。只看持久化的狀態（stack、回合階段），跨請求 reload 後仍然成立。
+     */
+    private List<DomainEvent> settleIdleTurn(List<DomainEvent> events) {
+        if (events == null || !topBehavior.isEmpty() || !(gamePhase instanceof Normal)
+                || !RoundPhase.Judgement.equals(currentRound.getRoundPhase())) {
+            return events;
+        }
+        Player roundPlayer = currentRound.getCurrentRoundPlayer();
+        currentRound.setStage(Stage.Normal);
+        currentRound.setActivePlayer(roundPlayer);
+        List<DomainEvent> result = new ArrayList<>(events);
+        result.addAll(continueJudgementAndDraw(roundPlayer, false));
+        // 各 presenter 有的取第一則、有的取最後一則 GameStatusEvent 當最終狀態：
+        // 前面的快照都已過期，只留接續完之後的這一則
+        String message = result.stream().filter(GameStatusEvent.class::isInstance)
+                .reduce((first, second) -> second).map(DomainEvent::getMessage).orElse("");
+        result.removeIf(GameStatusEvent.class::isInstance);
+        result.add(getGameStatusEvent(message));
+        return result;
     }
 
     private List<DomainEvent> getOtherCanChooseGeneralCards() {
@@ -1339,7 +1374,7 @@ public class Game {
         WaitingJianXiongResponseBehavior jxBehavior = (WaitingJianXiongResponseBehavior) behavior;
         List<DomainEvent> events = jxBehavior.resolveChoice(playerId, choice);
         removeCompletedBehaviors();
-        return events;
+        return settleIdleTurn(events);
     }
 
     public List<DomainEvent> playerUseSkillEffect(String playerId, String skillName, String choice,
@@ -1402,7 +1437,7 @@ public class Game {
         }
         List<DomainEvent> events = waiting.resolveChoice(playerId, choice, cardIds, targetPlayerId, targetPlayerIds);
         removeCompletedBehaviors();
-        return events;
+        return settleIdleTurn(events);
     }
 
     /** 玩家是否有可把指定牌當閃打出的轉化技（傾國：黑色手牌 / 龍膽：殺）。 */
