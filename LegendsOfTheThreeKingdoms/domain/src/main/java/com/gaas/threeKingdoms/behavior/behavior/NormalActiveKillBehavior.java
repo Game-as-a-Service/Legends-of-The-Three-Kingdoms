@@ -179,6 +179,9 @@ public class NormalActiveKillBehavior extends Behavior
         events.addAll(game.getDamagedEvent(targetPlayer.getId(), behaviorPlayer.getId(),
                 this.cardId, this.card, PlayType.SYSTEM_INTERNAL.getPlayType(),
                 originalHp, targetPlayer, game.getCurrentRound(), Optional.of(this)));
+        // 與「不出閃」相同：這張殺已結算完（瀕死時 getDamagedEvent 會設回 false）。
+        // 不標完成的話，目標被桃救回後殺還留著，等一張沒有人被問到的閃 → 卡局
+        isOneRound = true;
     }
 
     private boolean isRedirected() {
