@@ -522,6 +522,7 @@ public class Game {
                     }
                 }
             }
+            requireAskedCard(behavior, actingPlayer, cardId, playType);
             boolean respondingWithKill = actingPlayer.getHand().getCard(cardId)
                     .map(c -> c instanceof Kill).orElse(false);
             List<DomainEvent> acceptedEvent = behavior.responseToPlayerAction(playerId, targetPlayerId, cardId, playType);
@@ -732,6 +733,29 @@ public class Game {
         int attackDist = player.getMinusOneDistance();
         int escapeDist = targetPlayer.judgeEscapeDistance();
         return Math.max(1, dist - attackDist + escapeDist + SkillEngine.distanceDeltaToOthers(player)) <= 1;
+    }
+
+    /**
+     * 有人被詢問時，只接受「放棄」或「自己手上、這次要的那種牌」。
+     * 沒擋的話，別人的牌、牌堆裡的牌也會被當成打出，或是存了檔卻沒有任何人收到通知。
+     */
+    private void requireAskedCard(Behavior behavior, Player actingPlayer, String cardId, String playType) {
+        Class<? extends HandCard> asked;
+        if (behavior instanceof com.gaas.threeKingdoms.behavior.HuJiaCompatibleAskDodgeBehavior) {
+            asked = com.gaas.threeKingdoms.handcard.basiccard.Dodge.class;
+        } else if (behavior instanceof BarbarianInvasionBehavior || behavior instanceof DuelBehavior
+                || behavior instanceof BorrowedSwordBehavior) {
+            asked = Kill.class;
+        } else if (behavior instanceof DyingAskPeachBehavior) {
+            asked = com.gaas.threeKingdoms.handcard.basiccard.Peach.class;
+        } else {
+            throw new IllegalStateException(String.format("玩家 %s 要先回應目前的詢問，不能出牌", actingPlayer.getId()));
+        }
+        if (PlayType.SKIP.getPlayType().equals(playType)) return;
+        if (actingPlayer.getHand().getCard(cardId).filter(asked::isInstance).isEmpty()) {
+            throw new IllegalArgumentException(
+                    String.format("玩家 %s 不能用 [%s] 回應，要出自己手上的 %s", actingPlayer.getId(), cardId, asked.getSimpleName()));
+        }
     }
 
     public List<DomainEvent> finishAction(String playerId) {
