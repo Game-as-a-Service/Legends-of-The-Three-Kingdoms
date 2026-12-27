@@ -93,6 +93,33 @@ public class StonePiercingAxeTest {
         assertEquals("player-a", game.getCurrentRound().getActivePlayer().getId());
     }
 
+    @DisplayName("強制命中（存活／瀕死）→ 不再送「被打的人出牌」的 PlayCardEvent，仍有扣血事件")
+    @Test
+    public void testForceHit_DoesNotEmitPlayCardEventOfDamagedPlayer() {
+        for (int targetHp : new int[]{4, 1}) {
+            Game game = createGameWithPlayerAB();
+            Player playerA = game.getPlayer("player-a");
+            Player playerB = game.getPlayer("player-b");
+            playerB.getBloodCard().setHp(targetHp);
+            playerA.getEquipment().setWeapon(new StonePiercingAxeCard(ED5083));
+            playerA.getHand().addCardToHand(Arrays.asList(new Kill(BS8008), new Peach(BH3029), new Peach(BH4030)));
+            playerB.getHand().addCardToHand(new Dodge(BH2028));
+
+            game.playerPlayCard(playerA.getId(), BS8008.getCardId(), playerB.getId(), PlayType.ACTIVE.getPlayType());
+            game.playerPlayCard(playerB.getId(), BH2028.getCardId(), playerA.getId(), PlayType.ACTIVE.getPlayType());
+            List<DomainEvent> events = game.playerUseStonePiercingAxeEffect(playerA.getId(),
+                    AskStonePiercingAxeEffectEvent.Choice.DISCARD_TWO,
+                    List.of(BH3029.getCardId(), BH4030.getCardId()));
+
+            assertTrue(events.stream().noneMatch(e -> e instanceof PlayCardEvent),
+                    "沒有人在這一步出牌；前端會把它顯示成「B 對 A 使用 殺」");
+            assertTrue(events.stream().anyMatch(e -> e instanceof StonePiercingAxeTriggerEvent));
+            assertTrue(events.stream().anyMatch(e -> e instanceof PlayerDamagedEvent));
+            assertEquals(targetHp - 1, playerB.getHP());
+            assertEquals(targetHp == 1, events.stream().anyMatch(e -> e instanceof AskPeachEvent), "瀕死仍要求桃");
+        }
+    }
+
     @DisplayName("A 選 DISCARD_TWO (兩張手牌) → B 強制扣血 + StonePiercingAxeTriggerEvent")
     @Test
     public void testDiscardTwoHandCards_ForceHit() {

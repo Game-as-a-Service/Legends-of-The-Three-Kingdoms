@@ -5,6 +5,7 @@ import com.gaas.threeKingdoms.behavior.Behavior;
 import com.gaas.threeKingdoms.behavior.JianXiongCompatibleTopBehavior;
 import com.gaas.threeKingdoms.events.*;
 import com.gaas.threeKingdoms.handcard.HandCard;
+import com.gaas.threeKingdoms.handcard.PlayType;
 import com.gaas.threeKingdoms.handcard.equipmentcard.EquipmentCard;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.StonePiercingAxeCard;
 import com.gaas.threeKingdoms.player.Player;
@@ -146,8 +147,9 @@ public class WaitingStonePiercingAxeResponseBehavior extends Behavior implements
         }
         Round currentRound = game.getCurrentRound();
         int originalHp = targetPlayer.getHP();
+        // SYSTEM_INTERNAL：這一步沒有人出牌，不產生 PlayCardEvent（否則前端會顯示成「被打的人 對 攻擊者 使用 殺」）
         List<DomainEvent> damagedEvents = game.getDamagedEvent(
-                targetPlayerId, attackerPlayer.getId(), cardId, card, playType,
+                targetPlayerId, attackerPlayer.getId(), cardId, card, PlayType.SYSTEM_INTERNAL.getPlayType(),
                 originalHp, targetPlayer, currentRound, Optional.empty());
         events.addAll(damagedEvents);
 
