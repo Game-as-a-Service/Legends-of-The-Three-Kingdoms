@@ -1,6 +1,7 @@
 package com.gaas.threeKingdoms;
 
 import com.gaas.threeKingdoms.behavior.Behavior;
+import com.gaas.threeKingdoms.behavior.JianXiongCompatibleTopBehavior;
 import com.gaas.threeKingdoms.behavior.PlayCardBehaviorHandler;
 import com.gaas.threeKingdoms.behavior.behavior.*;
 import com.gaas.threeKingdoms.behavior.handler.*;
@@ -327,19 +328,30 @@ public class Game {
     }
 
     /**
-     * 一次操作結算完、已經沒有任何人需要回應，回合卻還停在判定階段（閃電劈中後先問奸雄／遺計）
-     * → 接回剩餘判定與摸牌。只看持久化的狀態（stack、回合階段），跨請求 reload 後仍然成立。
+     * 一次操作結算完、已經沒有任何人需要回應時，把停在半路的回合接下去：
+     * <ul>
+     *   <li>回合玩家已死亡（南蠻／萬箭／方天畫戟的使用者中途被剛烈反傷致死，仍要結算到底）→ 換下一位</li>
+     *   <li>回合玩家還在判定階段（閃電劈中後先問奸雄／遺計）→ 接回剩餘判定與摸牌</li>
+     * </ul>
+     * 只看持久化的狀態（stack、回合階段），跨請求 reload 後仍然成立。
      */
     private List<DomainEvent> settleIdleTurn(List<DomainEvent> events) {
-        if (events == null || !topBehavior.isEmpty() || !(gamePhase instanceof Normal)
-                || !RoundPhase.Judgement.equals(currentRound.getRoundPhase())) {
+        if (events == null || !topBehavior.isEmpty() || !(gamePhase instanceof Normal)) {
             return events;
         }
         Player roundPlayer = currentRound.getCurrentRoundPlayer();
-        currentRound.setStage(Stage.Normal);
-        currentRound.setActivePlayer(roundPlayer);
+        List<DomainEvent> continued;
+        if (roundPlayer.isAlreadyDeath()) {
+            continued = goNextRound(roundPlayer);
+        } else if (RoundPhase.Judgement.equals(currentRound.getRoundPhase())) {
+            currentRound.setStage(Stage.Normal);
+            currentRound.setActivePlayer(roundPlayer);
+            continued = continueJudgementAndDraw(roundPlayer, false);
+        } else {
+            return events;
+        }
         List<DomainEvent> result = new ArrayList<>(events);
-        result.addAll(continueJudgementAndDraw(roundPlayer, false));
+        result.addAll(continued);
         // 各 presenter 有的取第一則、有的取最後一則 GameStatusEvent 當最終狀態：
         // 前面的快照都已過期，只留接續完之後的這一則
         String message = result.stream().filter(GameStatusEvent.class::isInstance)
@@ -484,9 +496,9 @@ public class Game {
                     com.gaas.threeKingdoms.skill.trigger.CardConversionSkill conversion =
                             findDodgeConversionSkill(playerId, cardInHand);
                     if (conversion != null) {
-                        return applyConversionResponse(playerId, conversion.getSkillName(),
+                        return settleIdleTurn(applyConversionResponse(playerId, conversion.getSkillName(),
                                 com.gaas.threeKingdoms.skill.trigger.CardConversionSkill.AS_DODGE,
-                                List.of(cardId), targetPlayerId);
+                                List.of(cardId), targetPlayerId));
                     }
                 }
             }
@@ -505,7 +517,7 @@ public class Game {
                 acceptedEvent = new ArrayList<>(acceptedEvent);
                 appendDrawIfLostLastHandCard(actingPlayer, acceptedEvent);
             }
-            return acceptedEvent;
+            return settleIdleTurn(acceptedEvent);
         }
         // 沒有待回應的 behavior → 這是「主動使用」，只能在自己的出牌階段（棄牌階段 stack 也是空的，
         // 沒這道檢查就能在棄牌階段出殺/錦囊/桃/裝備來縮手牌）。回應（閃/殺/桃/無懈）走上面的 stack 分支，不受影響。
@@ -567,12 +579,22 @@ public class Game {
     public void removeCompletedBehaviors() {
         while (!topBehavior.isEmpty()) {
             Behavior nextBehavior = topBehavior.peek();
-            if (nextBehavior.isOneRound()) {
+            if (nextBehavior.isOneRound() && !isPollingDeferred(nextBehavior)) {
                 topBehavior.pop();
             } else {
                 break;
             }
         }
+    }
+
+    /**
+     * 群體攻擊（南蠻／萬箭／方天畫戟）等受傷後技能問完才要接著問下一位（帶 deferred 標記）：
+     * 受傷當下雖已標成 isOneRound，後面的目標還沒問，不能當成已完成移除。
+     */
+    private static boolean isPollingDeferred(Behavior behavior) {
+        return behavior instanceof JianXiongCompatibleTopBehavior compatible
+                && compatible.isPollingCaller()
+                && behavior.getParam(JianXiongCompatibleTopBehavior.PARAM_DEFERRED_ADVANCE_PLAYER_ID) != null;
     }
 
     /** 勝負已分（GameOver phase）。 */
@@ -618,7 +640,7 @@ public class Game {
         checkIsPlayerHasThisEquipment(playerId, cardId);
         List<DomainEvent> events = Optional.ofNullable(equipmentEffectHandler.handle(playerId, cardId, targetPlayerId, playType)).orElse(new ArrayList<>());
         removeCompletedBehaviors();
-        return events;
+        return settleIdleTurn(events);
     }
 
     public List<DomainEvent> playerChooseHorseForQilinBow(String playerId, String cardId) {
@@ -1408,7 +1430,7 @@ public class Game {
         if (behavior instanceof com.gaas.threeKingdoms.behavior.behavior.WaitingJiJiangResponseBehavior jiJiang) {
             List<DomainEvent> events = jiJiang.resolveChoice(playerId, choice, cardIds);
             removeCompletedBehaviors();
-            return events;
+            return settleIdleTurn(events);
         }
         if (behavior instanceof BorrowedSwordBehavior borrowedSword
                 && com.gaas.threeKingdoms.skill.shu.JiJiangSkill.SKILL_NAME.equals(skillName)) {
@@ -1427,7 +1449,7 @@ public class Game {
         if (!(behavior instanceof com.gaas.threeKingdoms.behavior.behavior.WaitingSkillEffectBehavior waiting)) {
             // 轉化技 response 分支：被殺問閃時當閃打出 / 南蠻決鬥需殺時當殺打出
             if (findConversionSkill(playerId, skillName) != null) {
-                return applyConversionResponse(playerId, skillName, choice, cardIds, targetPlayerId);
+                return settleIdleTurn(applyConversionResponse(playerId, skillName, choice, cardIds, targetPlayerId));
             }
             throw new IllegalStateException("Current behavior is not WaitingSkillEffectBehavior");
         }
@@ -1749,7 +1771,7 @@ public class Game {
         }
         List<DomainEvent> events = huJia.resolveChoice(playerId, choice, cardId);
         removeCompletedBehaviors();
-        return events;
+        return settleIdleTurn(events);
     }
 
     public List<DomainEvent> playerUseStonePiercingAxeEffect(String playerId, AskStonePiercingAxeEffectEvent.Choice choice, List<String> discardCardIds) {
@@ -1790,7 +1812,7 @@ public class Game {
         if (top instanceof BarbarianInvasionBehavior
                 || top instanceof DuelBehavior
                 || top instanceof BorrowedSwordBehavior) {
-            return playerUseViperSpearKillPassive(attacker, targetPlayerId, discardCardIds, top);
+            return settleIdleTurn(playerUseViperSpearKillPassive(attacker, targetPlayerId, discardCardIds, top));
         }
         throw new IllegalStateException(
                 "Cannot use ViperSpear kill while behavior=" + top.getClass().getSimpleName() + " is pending");
@@ -2120,7 +2142,7 @@ public class Game {
         }
 
         domainEvents.add(getGameStatusEvent("出無懈可擊"));
-        return domainEvents;
+        return settleIdleTurn(domainEvents);
 
     }
 

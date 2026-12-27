@@ -168,8 +168,9 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
                     SettlementEvent settlementEvent = new SettlementEvent(dyingPlayer);
                     Player lastDamagedPlayer = killerOf(dyingPlayer);
                     events.add(settlementEvent);
-                    // 沒有傷害來源（苦肉失去體力、閃電）→ 沒有人能領擊殺反賊的獎勵
-                    if (lastDamagedPlayer != null) {
+                    // 沒有傷害來源（苦肉失去體力、閃電）→ 沒有人能領擊殺反賊的獎勵；
+                    // 傷害來源已死亡（群體攻擊的使用者中途被剛烈反傷致死，仍結算到底）也不能領
+                    if (lastDamagedPlayer != null && !lastDamagedPlayer.isAlreadyDeath()) {
                         events.add(game.drawCardToPlayer(lastDamagedPlayer, false, 3));
                     }
                 } else if (isMINISTER(dyingPlayer)) {
@@ -213,9 +214,7 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
                 // 新的瀕死要能自己進入 GeneralDying，不能被這裡事後蓋回 Normal
                 game.enterPhase(new Normal(game));
                 List<DomainEvent> resumeEvents = new ArrayList<>();
-                addAskKillEventIfCurrentBehaviorIsBarbarianInvasionBehavior(resumeEvents);
-                addAskDodgeEventIfCurrentBehaviorIsArrowBarrageBehavior(resumeEvents);
-                addAskDodgeEventIfCurrentBehaviorIsHeavenlyDoubleHalberdKillBehavior(resumeEvents);
+                resumePolling(resumeEvents);
                 events.addAll(resumeEvents);
                 // 輪詢有接回（問殺／問閃，或流離／護駕／鐵騎等其他詢問）→ activePlayer 已由接回的流程設定，不要蓋掉
                 if (resumeEvents.isEmpty()) {
@@ -294,9 +293,7 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
                         // JianXiong 介入：polling caller (BI / AB / Halberd) 的 resume 推到 WaitingJX 解決後
                         wjx.setOnResolved(() -> {
                             List<DomainEvent> resumeEvents = new ArrayList<>();
-                            addAskKillEventIfCurrentBehaviorIsBarbarianInvasionBehavior(resumeEvents);
-                            addAskDodgeEventIfCurrentBehaviorIsArrowBarrageBehavior(resumeEvents);
-                            addAskDodgeEventIfCurrentBehaviorIsHeavenlyDoubleHalberdKillBehavior(resumeEvents);
+                            resumePolling(resumeEvents);
                             return resumeEvents;
                         });
                     } else if (deferPollingResumeToSkillAsk(dyingPlayer)) {
@@ -304,9 +301,7 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
                         // WaitingSkillEffectBehavior 收鏈掃描（技能結算完才問下一位），避免兩個詢問同時發出
                     } else {
                         // 一般情況（非曹操，或 JianXiong 沒觸發）— 立即 emit polling resume
-                        addAskKillEventIfCurrentBehaviorIsBarbarianInvasionBehavior(events);
-                        addAskDodgeEventIfCurrentBehaviorIsArrowBarrageBehavior(events);
-                        addAskDodgeEventIfCurrentBehaviorIsHeavenlyDoubleHalberdKillBehavior(events);
+                        resumePolling(events);
                     }
                 }
             } else {
@@ -336,6 +331,39 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
 
     private boolean isLastReactionPlayer(String playerId) {
         return reactionPlayers.get(reactionPlayers.size() - 1).equals(playerId);
+    }
+
+    /** 本瀕死結束 → 接回被打斷的輪詢（南蠻入侵／萬箭齊發／方天畫戟）。 */
+    private void resumePolling(List<DomainEvent> events) {
+        if (resumeDeferredPolling(events)) {
+            return;
+        }
+        addAskKillEventIfCurrentBehaviorIsBarbarianInvasionBehavior(events);
+        addAskDodgeEventIfCurrentBehaviorIsArrowBarrageBehavior(events);
+        addAskDodgeEventIfCurrentBehaviorIsHeavenlyDoubleHalberdKillBehavior(events);
+    }
+
+    /**
+     * 輪詢帶有 deferred 標記 = 受傷後技能詢問期間被本瀕死打斷（剛烈反傷使群體攻擊的使用者瀕死）：
+     * 從標記的角色之後繼續問下一位，並清除標記。
+     */
+    private boolean resumeDeferredPolling(List<DomainEvent> events) {
+        Behavior under = game.peekTopBehaviorSecondElement().orElse(null);
+        if (game.isTopBehaviorEmpty() || game.peekTopBehavior() != this
+                || !(under instanceof com.gaas.threeKingdoms.behavior.JianXiongCompatibleTopBehavior compatible)
+                || !compatible.isPollingCaller()) {
+            return false;
+        }
+        String deferredReactorId = (String) under.getParam(
+                com.gaas.threeKingdoms.behavior.JianXiongCompatibleTopBehavior.PARAM_DEFERRED_ADVANCE_PLAYER_ID);
+        if (deferredReactorId == null) {
+            return false;
+        }
+        under.putParam(com.gaas.threeKingdoms.behavior.JianXiongCompatibleTopBehavior.PARAM_DEFERRED_ADVANCE_PLAYER_ID, null);
+        // 先移出 stack，接回時新疊上的詢問（無懈、流離…）才會直接疊在輪詢上
+        game.getTopBehavior().remove(this);
+        events.addAll(compatible.resumeJianXiongPolling(deferredReactorId));
+        return true;
     }
 
     private void addAskKillEventIfCurrentBehaviorIsBarbarianInvasionBehavior(List<DomainEvent> events) {
@@ -453,7 +481,8 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
      */
     private Player killerOf(Player dyingPlayer) {
         Player fromStack = game.getLastAttacker();
-        if (fromStack != null) {
+        // 群體攻擊的使用者中途被剛烈反傷致死：stack 上推算到的是死者自己，真正的傷害來源記在 pendingAttackerPlayerId
+        if (fromStack != null && !fromStack.getId().equals(dyingPlayer.getId())) {
             return fromStack;
         }
         if (pendingAttackerPlayerId != null && !pendingAttackerPlayerId.isEmpty()
@@ -484,8 +513,11 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
             if (under instanceof com.gaas.threeKingdoms.behavior.JianXiongCompatibleTopBehavior compatible
                     && compatible.isPollingCaller()) {
                 skillAsk.putParam(WaitingSkillEffectBehavior.PARAM_RESUME_POLLING, "true");
-                under.putParam(com.gaas.threeKingdoms.behavior.JianXiongCompatibleTopBehavior.PARAM_DEFERRED_ADVANCE_PLAYER_ID,
-                        dyingPlayer.getId());
+                // 已有標記 = 瀕死的是被剛烈反傷的使用者，不在輪詢名單內：保留原標記，從原本受傷的角色之後繼續
+                if (under.getParam(com.gaas.threeKingdoms.behavior.JianXiongCompatibleTopBehavior.PARAM_DEFERRED_ADVANCE_PLAYER_ID) == null) {
+                    under.putParam(com.gaas.threeKingdoms.behavior.JianXiongCompatibleTopBehavior.PARAM_DEFERRED_ADVANCE_PLAYER_ID,
+                            dyingPlayer.getId());
+                }
                 return true;
             }
             if (!under.isOneRound()) {
