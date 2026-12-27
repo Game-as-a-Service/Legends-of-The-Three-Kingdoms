@@ -15,7 +15,6 @@ import com.gaas.threeKingdoms.skill.registry.SkillEngine;
 import com.gaas.threeKingdoms.handcard.HandCard;
 import com.gaas.threeKingdoms.handcard.PlayType;
 import com.gaas.threeKingdoms.handcard.basiccard.VirtualKill;
-import com.gaas.threeKingdoms.handcard.equipmentcard.EquipmentCard;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.BlackPommelCard;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.GreenDragonCrescentBladeCard;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.QilinBowCard;
@@ -174,7 +173,12 @@ public class NormalActiveKillBehavior extends Behavior
         throw new IllegalStateException("No NormalActiveKillBehavior in stack");
     }
 
+    /** 鐵騎生效（不能出閃）直接命中：和「不出閃」一樣，造成傷害前先問麒麟弓。 */
     private void damageWithoutDodge(List<DomainEvent> events, Player targetPlayer) {
+        if (isAskPlayerUseQilinBow(behaviorPlayer, targetPlayer)) {
+            events.add(askQilinBow(targetPlayer));
+            return;
+        }
         int originalHp = targetPlayer.getHP();
         events.addAll(game.getDamagedEvent(targetPlayer.getId(), behaviorPlayer.getId(),
                 this.cardId, this.card, PlayType.SYSTEM_INTERNAL.getPlayType(),
@@ -237,11 +241,7 @@ public class NormalActiveKillBehavior extends Behavior
             Round currentRound = game.getCurrentRound();
             // 麒麟弓要先發動效果，待麒麟弓效果發動後再扣血
             if (isAskPlayerUseQilinBow(behaviorPlayer, damagedPlayer)) {
-                isOneRound = false;
-                currentRound.setActivePlayer(behaviorPlayer);
-                currentRound.setStage(Stage.Wait_Equipment_Effect);
-                EquipmentCard equipmentCard = behaviorPlayer.getEquipmentWeaponCard();
-                AskPlayEquipmentEffectEvent askPlayEquipmentEffectEvent = new AskPlayEquipmentEffectEvent(behaviorPlayer.getId(), equipmentCard, List.of(playerId));
+                AskPlayEquipmentEffectEvent askPlayEquipmentEffectEvent = askQilinBow(damagedPlayer);
                 PlayCardEvent playCardEvent = new PlayCardEvent("不出牌", playerId, targetPlayerId, cardId, playType);
                 return List.of(playCardEvent, askPlayEquipmentEffectEvent, game.getGameStatusEvent("出牌"));
             }
@@ -361,6 +361,15 @@ public class NormalActiveKillBehavior extends Behavior
 
     private boolean isQilinBowSuccess(String playType) {
         return  PlayType.SYSTEM_INTERNAL.getPlayType().equals(playType);
+    }
+
+    /** 詢問攻擊者是否發動麒麟弓；扣血延到回應之後（QilinBowEquipmentEffectHandler）。 */
+    private AskPlayEquipmentEffectEvent askQilinBow(Player targetPlayer) {
+        isOneRound = false;
+        game.getCurrentRound().setActivePlayer(behaviorPlayer);
+        game.getCurrentRound().setStage(Stage.Wait_Equipment_Effect);
+        return new AskPlayEquipmentEffectEvent(behaviorPlayer.getId(),
+                behaviorPlayer.getEquipmentWeaponCard(), List.of(targetPlayer.getId()));
     }
 
     private boolean isAskPlayerUseQilinBow(Player attackPlayer, Player damagedPlayer) {
