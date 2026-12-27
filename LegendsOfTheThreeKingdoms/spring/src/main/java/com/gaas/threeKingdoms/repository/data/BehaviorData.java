@@ -57,6 +57,18 @@ public class BehaviorData {
         return createBehavior(game, behaviorName);
     }
 
+    /**
+     * 還原殺：轉化殺（武聖 / 龍膽）的 cardId 是真實來源牌（非殺），還原成帶來源牌 id 的 VirtualKill，
+     * 與同一請求內的 domain 狀態一致（造成傷害、奸雄取來源牌、殺類判定仍視為殺）。
+     */
+    private HandCard restoreKillCard() {
+        HandCard killCard = PlayCard.findById(cardId);
+        if (killCard != null && !(killCard instanceof Kill)) {
+            return new VirtualKill(List.of(cardId));
+        }
+        return killCard;
+    }
+
     private Behavior createBehavior(Game game, String behaviorName) {
         Behavior behavior = switch (behaviorName) {
             case "BarbarianInvasionBehavior" -> {
@@ -166,12 +178,6 @@ public class BehaviorData {
                     PlayCard.findById(cardId)
             );
             case "NormalActiveKillBehavior" -> {
-                // 轉化殺（武聖 / 龍膽）的 cardId 是真實來源牌（非殺）：還原成帶來源牌 id 的 VirtualKill，
-                // 與同一請求內的 domain 狀態一致（奸雄取來源牌、殺類判定仍視為殺）
-                HandCard killCard = PlayCard.findById(cardId);
-                if (killCard != null && !(killCard instanceof Kill)) {
-                    killCard = new VirtualKill(List.of(cardId));
-                }
                 NormalActiveKillBehavior kill = new NormalActiveKillBehavior(
                         game,
                         game.getPlayer(behaviorPlayerId),
@@ -179,7 +185,7 @@ public class BehaviorData {
                         game.getPlayer(currentReactionPlayerId),
                         cardId,
                         playType,
-                        killCard
+                        restoreKillCard()
                 );
                 restoreKillParams(kill);
                 yield kill;
@@ -275,7 +281,8 @@ public class BehaviorData {
                     game.getPlayer(currentReactionPlayerId),
                     cardId,
                     playType,
-                    PlayCard.findById(cardId)
+                    // 強制命中時用這張牌結算傷害，必須還原成殺
+                    restoreKillCard()
             );
             case "DuelBehavior" -> new DuelBehavior(
                     game,
