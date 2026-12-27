@@ -84,8 +84,9 @@ public class BarbarianInvasionBehavior extends Behavior implements com.gaas.thre
             events.addAll(askNextPlayerOrWard());
         } else {
             // Phase 2 Ward even → 直接問當前玩家出殺
-            com.gaas.threeKingdoms.skill.registry.SkillEngine.beforeAskKill(game, game.getPlayer(currentReactionPlayer.getId()), this).ifPresentOrElse(events::addAll, () -> events.add(new AskKillEvent(currentReactionPlayer)));
+            // 先設成被問的人再問：激將介入時會改成輪到的蜀將，不可以再蓋回劉備
             game.getCurrentRound().setActivePlayer(currentReactionPlayer);
+            com.gaas.threeKingdoms.skill.registry.SkillEngine.beforeAskKill(game, game.getPlayer(currentReactionPlayer.getId()), this).ifPresentOrElse(events::addAll, () -> events.add(new AskKillEvent(currentReactionPlayer)));
         }
         return events;
     }
@@ -133,8 +134,9 @@ public class BarbarianInvasionBehavior extends Behavior implements com.gaas.thre
             events.addAll(wardBehavior.playerAction());
         } else {
             game.getCurrentRound().setStage(Stage.Normal);
-            com.gaas.threeKingdoms.skill.registry.SkillEngine.beforeAskKill(game, game.getPlayer(currentReactionPlayer.getId()), this).ifPresentOrElse(events::addAll, () -> events.add(new AskKillEvent(currentReactionPlayer)));
+            // 先設成被問的人再問：激將介入時會改成輪到的蜀將，不可以再蓋回劉備
             game.getCurrentRound().setActivePlayer(currentReactionPlayer);
+            com.gaas.threeKingdoms.skill.registry.SkillEngine.beforeAskKill(game, game.getPlayer(currentReactionPlayer.getId()), this).ifPresentOrElse(events::addAll, () -> events.add(new AskKillEvent(currentReactionPlayer)));
         }
         return events;
     }
@@ -209,11 +211,11 @@ public class BarbarianInvasionBehavior extends Behavior implements com.gaas.thre
             currentReactionPlayer = next;
             game.getCurrentRound().setActivePlayer(currentReactionPlayer);
         }
+        // 先問下一位再取快照：激將會把 activePlayer 換成輪到的蜀將，快照要帶問完之後的狀態
+        List<DomainEvent> askEvents = isLastPlayer ? List.of() : askNextPlayerOrWard();
         events.add(game.getGameStatusEvent(statusMessage));
         events.addAll(insertEvents);
-        if (!isLastPlayer) {
-            events.addAll(askNextPlayerOrWard());
-        }
+        events.addAll(askEvents);
         return events;
     }
 
@@ -270,10 +272,10 @@ public class BarbarianInvasionBehavior extends Behavior implements com.gaas.thre
                 currentReactionPlayer = next;
                 game.getCurrentRound().setActivePlayer(currentReactionPlayer);
             }
+            // 先問下一位再取快照（同 advanceAfterKillResponse）
+            List<DomainEvent> askEvents = next == null ? List.of() : askNextPlayerOrWard();
             events.add(game.getGameStatusEvent("扣血但還活著"));
-            if (next != null) {
-                events.addAll(askNextPlayerOrWard());
-            }
+            events.addAll(askEvents);
         } else {
             events.add(game.getGameStatusEvent("扣血已瀕臨死亡"));
             if (next == null) {
