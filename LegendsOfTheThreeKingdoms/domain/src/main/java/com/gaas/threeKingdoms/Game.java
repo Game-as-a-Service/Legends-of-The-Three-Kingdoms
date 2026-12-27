@@ -464,9 +464,10 @@ public class Game {
         if (!isDeckLessThanCardNum(requiredCardNumber)) return;
         // 還在結算中的牌（這張殺、南蠻…）打出時就先放進棄牌堆，但結算完才算真的棄掉，不能跟著洗回牌堆：
         // 否則鐵騎判定、擊殺獎勵等中途摸牌時會把它洗走，曹操就拿不到造成傷害的牌，也可能被別人摸到
-        deck.add(graveyard.takeAllExcept(cardIdsBeingResolved()));
+        // 洗回的牌接在剩餘牌堆之下：先摸完原本剩下的牌，才摸到洗回的牌
+        deck.addToBottom(graveyard.takeAllExcept(cardIdsBeingResolved()));
         // 極端情況：扣掉結算中的牌就不夠摸 → 維持原本行為全部洗回，避免牌局中斷
-        if (isDeckLessThanCardNum(requiredCardNumber)) deck.add(graveyard.getGraveYardCards());
+        if (isDeckLessThanCardNum(requiredCardNumber)) deck.addToBottom(graveyard.getGraveYardCards());
     }
 
     private Set<String> cardIdsBeingResolved() {

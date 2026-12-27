@@ -59,14 +59,12 @@ public class GuanXingSkill implements ChoiceResolvableSkill {
             return List.of();
         }
         long aliveCount = game.getPlayers().stream().filter(p -> !p.isAlreadyDeath()).count();
-        int n = (int) Math.min(5, Math.min(aliveCount, game.getDeck().size()));
+        // 只看不移動，id 順序記在 params；牌堆不足時先把棄牌堆洗回（同摸牌、遺計）
+        List<String> peekedIds = game.peekDeckTop((int) Math.min(5, aliveCount)).stream().map(HandCard::getId).toList();
+        int n = peekedIds.size();
         if (n == 0) {
             return List.of();
         }
-        List<HandCard> peeked = game.getDeck().deal(n);
-        List<String> peekedIds = peeked.stream().map(HandCard::getId).toList();
-        // 牌先放回堆頂（玩家未重排前狀態不變），id 順序記在 params
-        game.getDeck().putBackOnTop(peeked);
 
         WaitingSkillEffectBehavior waiting = new WaitingSkillEffectBehavior(game, roundPlayer, SKILL_NAME);
         waiting.putParam(PARAM_PEEKED_CARD_IDS, new ArrayList<>(peekedIds));
