@@ -220,6 +220,10 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
                 // 輪詢有接回（問殺／問閃，或流離／護駕／鐵騎等其他詢問）→ activePlayer 已由接回的流程設定，不要蓋掉
                 if (resumeEvents.isEmpty()) {
                     if (currentRound.getCurrentRoundPlayer().equals(dyingPlayer)) {
+                        // 先把已結束的求桃（與害死人的殺／決鬥）移出 stack 再換人：下一位的回合開始會依 stack
+                        // 判斷「有沒有人正在回應」，殘留的話判定區有牌時會停在判定階段，誰都不能操作
+                        isOneRound = true;
+                        game.removeCompletedBehaviors();
                         List<DomainEvent> newRoundEvent = game.goNextRound(dyingPlayer);
                         events.addAll(newRoundEvent);
                     } else {
