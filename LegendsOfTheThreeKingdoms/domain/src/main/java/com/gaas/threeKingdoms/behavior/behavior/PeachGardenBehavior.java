@@ -52,8 +52,10 @@ public class PeachGardenBehavior extends Behavior {
 
         // No Ward holders → execute effect immediately
         events.add(new PlayCardEvent("出牌", behaviorPlayer.getId(), "", cardId, playType));
+        // 先回血再取快照：前端的體力只看 GameStatusEvent，快照在前面會停在回血前的數字
+        PeachGardenEvent peachGardenEvent = executePeachGardenEffect();
         events.add(game.getGameStatusEvent("出牌"));
-        events.add(executePeachGardenEffect());
+        events.add(peachGardenEvent);
         return events;
     }
 
