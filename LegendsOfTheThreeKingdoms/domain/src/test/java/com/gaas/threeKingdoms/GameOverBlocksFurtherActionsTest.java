@@ -8,6 +8,7 @@ import com.gaas.threeKingdoms.events.GameOverEvent;
 import com.gaas.threeKingdoms.gamephase.Normal;
 import com.gaas.threeKingdoms.generalcard.General;
 import com.gaas.threeKingdoms.generalcard.GeneralCard;
+import com.gaas.threeKingdoms.handcard.Deck;
 import com.gaas.threeKingdoms.handcard.PlayType;
 import com.gaas.threeKingdoms.handcard.basiccard.Kill;
 import com.gaas.threeKingdoms.handcard.equipmentcard.weaponcard.QilinBowCard;
@@ -21,6 +22,7 @@ import com.gaas.threeKingdoms.round.Round;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -145,7 +147,10 @@ public class GameOverBlocksFurtherActionsTest {
     @Test
     public void afterMinistersWin_actionsAreRejectedToo() {
         Game game = new Game();
-        game.initDeck();
+        // 固定牌堆：殺死反賊會摸 3 張，若隨機摸到無懈可擊，問下一位之前會先問無懈，這支測試就會偶爾失敗
+        game.setDeck(new Deck(new ArrayList<>(List.of(
+                new Kill(BS7020), new Kill(BS8021), new Kill(BS9009),
+                new Kill(BS9022), new Kill(BS0010), new Kill(BS0023)))));
         Player a = build("player-a", General.甘寧, Role.MONARCH, 4);
         a.getHand().addCardToHand(Arrays.asList(
                 new ArrowBarrage(SHA040), new SomethingForNothing(SH7046)));
