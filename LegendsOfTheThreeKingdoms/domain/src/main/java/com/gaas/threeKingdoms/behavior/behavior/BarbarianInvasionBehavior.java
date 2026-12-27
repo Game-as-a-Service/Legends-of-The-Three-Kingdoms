@@ -217,6 +217,15 @@ public class BarbarianInvasionBehavior extends Behavior implements com.gaas.thre
         return events;
     }
 
+    /**
+     * 瀕死求桃結算完（救回或死亡）接回輪詢：扣血進瀕死時 currentReactionPlayer 已推進到下一位，
+     * 這裡照一般輪詢問他（無懈可擊 → 激將 → 殺），不可直接問殺。
+     */
+    public List<DomainEvent> resumePollingAfterDying() {
+        game.getCurrentRound().setActivePlayer(currentReactionPlayer);
+        return isInReactionPlayers(currentReactionPlayer.getId()) ? askNextPlayerOrWard() : new ArrayList<>();
+    }
+
     public boolean isInReactionPlayers(String playerId) {
         return reactionPlayers.contains(playerId);
     }

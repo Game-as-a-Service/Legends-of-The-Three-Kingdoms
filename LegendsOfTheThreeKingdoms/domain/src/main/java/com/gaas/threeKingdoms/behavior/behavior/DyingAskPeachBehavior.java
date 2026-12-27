@@ -331,11 +331,9 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
         game.peekTopBehaviorSecondElement().ifPresent(secondBehavior -> {
             if (secondBehavior instanceof BarbarianInvasionBehavior barbarianInvasionBehavior) {
                 if (isPollingFinishedOrCurrentReactorDead(barbarianInvasionBehavior)) return;
-                Player behaviorCurrentReactionPlayer = barbarianInvasionBehavior.getCurrentReactionPlayer();
-                if (barbarianInvasionBehavior.isInReactionPlayers(behaviorCurrentReactionPlayer.getId())) {
-                    events.add(new AskKillEvent(behaviorCurrentReactionPlayer));
-                }
-                game.getCurrentRound().setActivePlayer(behaviorCurrentReactionPlayer);
+                // 本瀕死已結束：先移出 stack，讓接回時新疊上的 behavior（無懈、激將詢問）直接疊在輪詢上
+                game.getTopBehavior().remove(DyingAskPeachBehavior.this);
+                events.addAll(barbarianInvasionBehavior.resumePollingAfterDying());
             }
         });
     }
@@ -344,12 +342,9 @@ public class DyingAskPeachBehavior extends Behavior implements com.gaas.threeKin
         game.peekTopBehaviorSecondElement().ifPresent(secondBehavior -> {
             if (secondBehavior instanceof ArrowBarrageBehavior arrowBarrageBehavior) {
                 if (isPollingFinishedOrCurrentReactorDead(arrowBarrageBehavior)) return;
-                Player arrowBarrageCurrentReactionPlayer = arrowBarrageBehavior.getCurrentReactionPlayer();
-                if (arrowBarrageBehavior.isInReactionPlayers(arrowBarrageCurrentReactionPlayer.getId())) {
-                    // 接回輪詢的問閃同樣走問閃前介入（護駕）；本瀕死已完成，接手代閃時會一併 pop
-                    events.addAll(SkillEngine.askDodge(game, arrowBarrageCurrentReactionPlayer, arrowBarrageBehavior));
-                }
-                game.getCurrentRound().setActivePlayer(arrowBarrageCurrentReactionPlayer);
+                // 同南蠻：先移出本瀕死，再接回輪詢
+                game.getTopBehavior().remove(DyingAskPeachBehavior.this);
+                events.addAll(arrowBarrageBehavior.resumePollingAfterDying());
             }
         });
     }
