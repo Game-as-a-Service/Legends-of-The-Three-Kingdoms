@@ -1,11 +1,9 @@
 package com.gaas.threeKingdoms.effect;
 
 import com.gaas.threeKingdoms.Game;
-import com.gaas.threeKingdoms.behavior.behavior.DyingAskPeachBehavior;
 import com.gaas.threeKingdoms.behavior.Behavior;
 import com.gaas.threeKingdoms.behavior.behavior.WaitingQilinBowResponseBehavior;
 import com.gaas.threeKingdoms.events.*;
-import com.gaas.threeKingdoms.gamephase.GeneralDying;
 import com.gaas.threeKingdoms.handcard.EquipmentPlayType;
 import com.gaas.threeKingdoms.handcard.HandCard;
 import com.gaas.threeKingdoms.handcard.PlayType;
@@ -44,31 +42,16 @@ public class QilinBowEquipmentEffectHandler extends EquipmentEffectHandler {
         }
         if (skipEquipmentEffect(playType)) {
             events.add(new SkipEquipmentEffectEvent(playerId, cardId));
+            currentRound.setStage(Stage.Normal);
+            // 不發動麒麟弓 → 這張殺照常造成傷害：與一般殺走同一條路徑，
+            // 裸衣加傷、瀕死求桃、受傷後技能（奸雄／反饋／剛烈／遺計）才不會漏掉
             Player damagedPlayer = game.getPlayer(behavior.getReactionPlayers().get(0));
-            HandCard card = behavior.getCard(); // Kill
-            int originalHp = damagedPlayer.getHP();
-            card.effect(damagedPlayer);
-            PlayerDamagedEvent playerDamagedEvent = createPlayerDamagedEvent(originalHp, damagedPlayer);
-            RoundEvent roundEvent;
-            if (isPlayerStillAlive(damagedPlayer)) {
-                currentRound.setActivePlayer(currentRound.getCurrentRoundPlayer());
-                roundEvent = new RoundEvent(currentRound);
-                behavior.setIsOneRound(true);
-                events.add(playerDamagedEvent);
-            } else {
-                PlayerDyingEvent playerDyingEvent = createPlayerDyingEvent(damagedPlayer);
-                Player firstPeachAskPlayer = DyingAskPeachBehavior.firstPeachAskPlayer(game, damagedPlayer);
-                AskPeachEvent askPeachEvent = createAskPeachEvent(firstPeachAskPlayer, damagedPlayer);
-                game.enterPhase(new GeneralDying(game));
-                currentRound.setDyingPlayer(damagedPlayer);
-                currentRound.setActivePlayer(firstPeachAskPlayer);
-                roundEvent = new RoundEvent(currentRound);
-                behavior.setIsOneRound(false);
-                events.addAll(List.of(playerDamagedEvent, playerDyingEvent, askPeachEvent));
-            }
-            List<PlayerEvent> playerEvents = game.getPlayers().stream().map(PlayerEvent::new).toList();
-            GameStatusEvent gameStatusEvent = new GameStatusEvent(game.getGameId(), playerEvents, roundEvent, game.getGamePhase().getPhaseName(), "發動");
-            events.add(gameStatusEvent);
+            events.addAll(game.getDamagedEvent(damagedPlayer.getId(), behavior.getBehaviorPlayer().getId(),
+                    behavior.getCardId(), behavior.getCard(), PlayType.SYSTEM_INTERNAL.getPlayType(),
+                    damagedPlayer.getHP(), damagedPlayer, currentRound, Optional.of(behavior)));
+            // 這張殺已結算完；瀕死時 getDamagedEvent 會設回 false，不標完成的話救回後會再問一次麒麟弓
+            behavior.setIsOneRound(true);
+            events.add(game.getGameStatusEvent("發動"));
             return events;
         }
 
@@ -86,50 +69,6 @@ public class QilinBowEquipmentEffectHandler extends EquipmentEffectHandler {
 
         return events;
 
-    }
-
-    private List<DomainEvent> getPlayerDamagedEvent(EquipmentPlayType playType, Round currentRound) {
-        if (skipEquipmentEffect(playType)) {
-            Behavior behavior = game.peekTopBehavior();
-            Player damagedPlayer = game.getPlayer(behavior.getReactionPlayers().get(0));
-            HandCard card = behavior.getCard(); // Kill
-            int originalHp = damagedPlayer.getHP();
-            PlayerDamagedEvent playerDamagedEvent = createPlayerDamagedEvent(originalHp, damagedPlayer);
-            card.effect(damagedPlayer);
-
-            if (isPlayerStillAlive(damagedPlayer)) {
-                currentRound.setActivePlayer(currentRound.getCurrentRoundPlayer());
-                behavior.setIsOneRound(true);
-                return List.of(playerDamagedEvent);
-            } else {
-                PlayerDyingEvent playerDyingEvent = createPlayerDyingEvent(damagedPlayer);
-                Player firstPeachAskPlayer = DyingAskPeachBehavior.firstPeachAskPlayer(game, damagedPlayer);
-                AskPeachEvent askPeachEvent = createAskPeachEvent(firstPeachAskPlayer, damagedPlayer);
-                game.enterPhase(new GeneralDying(game));
-                currentRound.setDyingPlayer(damagedPlayer);
-                currentRound.setActivePlayer(firstPeachAskPlayer);
-                RoundEvent roundEvent = new RoundEvent(currentRound);
-                behavior.setIsOneRound(false);
-                return List.of(playerDamagedEvent, playerDyingEvent, askPeachEvent, roundEvent);
-            }
-        }
-        return null;
-    }
-
-    private boolean isPlayerStillAlive(Player damagedPlayer) {
-        return damagedPlayer.getHP() > 0;
-    }
-
-    private PlayerDamagedEvent createPlayerDamagedEvent(int originalHp, Player damagedPlayer) {
-        return new PlayerDamagedEvent(damagedPlayer, originalHp, damagedPlayer.getHP());
-    }
-
-    private PlayerDyingEvent createPlayerDyingEvent(Player player) {
-        return new PlayerDyingEvent(player);
-    }
-
-    private AskPeachEvent createAskPeachEvent(Player player, Player dyingPlayer) {
-        return new AskPeachEvent(player, dyingPlayer);
     }
 
     private boolean skipEquipmentEffect(EquipmentPlayType equipmentPlayType) {
