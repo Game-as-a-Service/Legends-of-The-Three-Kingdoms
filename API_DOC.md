@@ -522,7 +522,7 @@ POST /api/games/{gameId}/player:useGreenDragonCrescentBladeEffect
 |------|------|------|
 | playerId | String | 攻擊者玩家 ID |
 | choice | String | `KILL`（再出一張殺）或 `SKIP`（不發動） |
-| killCardId | String | 要追加的殺 cardId（choice=KILL 時必填；SKIP 時傳空字串） |
+| killCardId | String | 要追加的殺 cardId（choice=KILL 時必填；SKIP 時傳空字串）。也可以是能以武聖（紅色牌，手牌或裝備區）、龍膽（閃）當殺的牌，會多發一則 `SkillEffectEvent` |
 
 **觸發時機**：收到 `AskGreenDragonCrescentBladeEffectEvent` 後呼叫
 
@@ -533,13 +533,13 @@ A (裝備青龍偃月刀) 對 B 出殺 → B 出閃抵銷
   → A 呼叫本 API 做選擇：
     - SKIP: 殺被抵銷結束，流程正常結束
     - KILL: A 棄第二張殺到墓地 → 發出 GreenDragonCrescentBladeTriggerEvent
-            → B 收到 AskDodgeEvent（若有防具先 AskPlayEquipmentEffectEvent）
+            → 這是一張新的殺，從頭走：流離 → 鐵騎 → 雌雄雙股劍 → 防具（AskPlayEquipmentEffectEvent）／AskDodgeEvent
             → B 再出閃 → 回到青龍偃月刀詢問（可多次循環）
             → B 不出閃 → 扣血，流程結束
 ```
 
 **特殊情況**：
-- A 沒有殺或提供非殺 cardId → 拋例外
+- cardId 不在 A 手上、或不是殺也不能當殺 → 400，牌不消耗、詢問保留
 - 青龍偃月刀追加的殺**不計入**每回合殺次數限制
 - 可與八卦陣並存：B 出閃若是八卦陣判定，觸發青龍偃月刀後，A 再出殺，B 再判定八卦陣
 
