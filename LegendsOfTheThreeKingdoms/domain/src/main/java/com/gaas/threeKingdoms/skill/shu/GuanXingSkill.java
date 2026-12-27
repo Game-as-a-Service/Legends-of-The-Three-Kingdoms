@@ -73,7 +73,7 @@ public class GuanXingSkill implements ChoiceResolvableSkill {
         game.updateTopBehavior(waiting);
         game.getCurrentRound().setActivePlayer(roundPlayer);
 
-        String message = String.format("觀星：%s 回合開始，觀看牌堆頂 %d 張並排列（ARRANGE）或不發動（SKIP）",
+        String message = String.format("觀星：%s 回合開始，觀看牌堆頂 %d 張並重新排列，或不發動",
                 roundPlayer.getGeneralName(), n);
         return List.of(
                 new AskSkillEffectEvent(SKILL_NAME, roundPlayer, peekedIds, null, OPTIONS, message),
