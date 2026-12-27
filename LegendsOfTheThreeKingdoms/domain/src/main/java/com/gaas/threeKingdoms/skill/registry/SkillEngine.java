@@ -261,6 +261,8 @@ public final class SkillEngine {
      */
     public static List<DomainEvent> afterLoseHandCard(Game game, Player player) {
         if (player.getHandSize() != 0) return List.of();
+        // 死亡時棄光手牌不算：死人不再發動連營，否則摸到的牌會留在死人手上、從牌堆消失
+        if (player.isAlreadyDeath()) return List.of();
         // 連營等：每個觸發的技能先發 SkillEffectEvent（「陸遜 發動連營，摸 1 張牌」）再摸牌
         List<DomainEvent> events = new ArrayList<>();
         for (Skill skill : skillsOf(player)) {
