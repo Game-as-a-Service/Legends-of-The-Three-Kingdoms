@@ -135,6 +135,11 @@ public class ArrowBarrageTest extends AbstractBaseIntegrationTest {
                 .andExpect(status().isOk()).andReturn();
         popAllPlayerMessage();
 
+        // B 受傷了才能出桃（滿血不能出桃）
+        Game injured = repository.findById(gameId).orElseThrow();
+        injured.getPlayer("player-b").damage(1);
+        repository.save(injured);
+
         // B 玩家出桃
         mockMvcUtil.playCard(gameId, "player-b", "player-b", BH3029.getCardId(), PlayType.ACTIVE.getPlayType())
                 .andExpect(status().isOk()).andReturn();

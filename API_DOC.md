@@ -158,7 +158,7 @@ POST /api/games/{gameId}/player:playCard
 |------|------------|----------------|------|
 | 殺 | BS8008 | 目標玩家 ID | 出殺 → 目標出閃(playCard inactive) 或不出(skip) → 命中扣血或未命中 |
 | 閃 | BH2028 | 空字串 | 被殺後被動出閃（playType=inactive） |
-| 桃 | BH3029 | 空字串 | 主動回血 或 瀕死時被動出桃（playType=inactive） |
+| 桃 | BH3029 | 空字串 | 主動回血（已受傷才能使用；體力已滿 → 400，牌不消耗） 或 瀕死時被動出桃（playType=inactive） |
 
 #### 錦囊牌（透過 playCard API 出牌）
 

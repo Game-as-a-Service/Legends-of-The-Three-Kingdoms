@@ -32,6 +32,7 @@ import static com.gaas.threeKingdoms.e2e.MockUtil.createPlayer;
 import static com.gaas.threeKingdoms.e2e.MockUtil.initGame;
 import static com.gaas.threeKingdoms.handcard.PlayCard.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class QilinBowTest extends AbstractBaseIntegrationTest {
@@ -155,18 +156,14 @@ public class QilinBowTest extends AbstractBaseIntegrationTest {
         // 「血量不變」原本只是註解，這裡真的驗一次：閃成功擋掉殺，B 沒有掉血
         assertEquals(4, currentPlayerHp("player-b"));
 
-        // A 玩家出桃
+        // A 玩家滿血出桃 → 拒絕，桃留在手上
         currentPlayer = "player-a";
         targetPlayerId = "player-a";
         playedCardId = "BH3029";
         mockMvcUtil.playCard(gameId, currentPlayer, targetPlayerId, playedCardId, PlayType.ACTIVE.getPlayType())
-                .andExpect(status().isOk()).andReturn();
-
-        Map<String, String> peachPushes = assertAllPlayerJson(
-                EIGHT_DIAGRAM_FIXTURE_DIR + "player_a_play_peach_at_full_hp_for_%s.json");
-        assertEquals(List.of("PlayCardEvent", "PeachEvent"), eventNamesOf(peachPushes.get("player-a")));
-        // A 本來就滿血，出桃不會超過血量上限（目前產品端允許滿血出桃，這裡只是把現況鎖住）
+                .andExpect(status().is4xxClientError()).andReturn();
         assertEquals(4, currentPlayerHp("player-a"));
+        assertTrue(repository.findById(gameId).orElseThrow().getPlayer("player-a").getHand().getCard("BH3029").isPresent());
     }
 
     private int currentPlayerHp(String playerId) {
