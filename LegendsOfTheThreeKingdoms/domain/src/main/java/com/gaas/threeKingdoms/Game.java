@@ -667,6 +667,15 @@ public class Game {
 
     public List<DomainEvent> playerChooseHorseForQilinBow(String playerId, String cardId) {
         checkGameIsNotOver();
+        if (topBehavior.isEmpty() || !(topBehavior.peek() instanceof WaitingQilinBowResponseBehavior asked)
+                || !asked.getBehaviorPlayer().getId().equals(playerId)) {
+            throw new IllegalStateException(String.format("現在沒有詢問 %s 選擇要棄置的坐騎", playerId));
+        }
+        Player damagedPlayer = getPlayer(topBehavior.get(topBehavior.size() - 2).getReactionPlayers().get(0));
+        if (Stream.of(damagedPlayer.getEquipment().getPlusOne(), damagedPlayer.getEquipment().getMinusOne())
+                .noneMatch(mount -> mount != null && mount.getId().equals(cardId))) {
+            throw new IllegalArgumentException(String.format("%s 不是 %s 的坐騎", cardId, damagedPlayer.getGeneralName()));
+        }
         Behavior waitingQilinBowResponsebehavior = topBehavior.pop(); //  麒麟弓 behavior
         Behavior nomralKillbehavior = topBehavior.peek(); //  NormalKill
         List<DomainEvent> qilingBowEvents = waitingQilinBowResponsebehavior.responseToPlayerAction(playerId, nomralKillbehavior.getReactionPlayers().get(0), cardId, EquipmentPlayType.ACTIVE.getPlayType());
