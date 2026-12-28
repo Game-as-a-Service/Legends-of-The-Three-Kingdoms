@@ -67,7 +67,7 @@ public class GangLieDamageDyingTest {
     /** 決鬥 → 夏侯惇受傷 → 剛烈判定生效 → 甘寧選受 1 點傷害。 */
     private List<DomainEvent> gangLieDamagesRebel(Game game) {
         game.playerPlayCard("player-a", SSA001.getCardId(), "player-b", PlayType.ACTIVE.getPlayType());
-        game.playerPlayCard("player-b", "", "player-a", SKIP);                 // 夏侯惇不出殺 → 受傷
+        // 夏侯惇沒有手牌，系統自動當成不出殺 → 受傷，直接進入剛烈詢問
         game.playerUseSkillEffect("player-b", "剛烈", "ACCEPT", null, null);  // 判定黑桃 → 生效，問甘寧
         return game.playerUseSkillEffect("player-a", "剛烈", "DAMAGE", null, null);
     }
