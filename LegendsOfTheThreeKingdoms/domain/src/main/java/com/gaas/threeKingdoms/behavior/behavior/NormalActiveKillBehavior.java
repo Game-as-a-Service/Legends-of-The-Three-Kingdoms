@@ -115,14 +115,14 @@ public class NormalActiveKillBehavior extends Behavior
     /**
      * 鐵騎判定完（或沒有鐵騎）之後：
      * <ol>
-     *   <li>雌雄雙股劍（異性、且非流離轉移來的目標）→ 先問攻擊者是否發動；結算完由
+     *   <li>雌雄雙股劍（異性；流離轉移後以新目標判斷）→ 先問攻擊者是否發動；結算完由
      *       {@link #continueAfterYinYangSwords} 接回，依記下的鐵騎結果決定</li>
      *   <li>鐵騎生效 → 不能出閃也不能發動八卦陣，直接結算傷害</li>
      *   <li>否則 → 問防具或閃</li>
      * </ol>
      */
     private void afterTieQi(List<DomainEvent> events, Player targetPlayer, boolean tieQiSuccess) {
-        if (!isRedirected() && shouldTriggerYinYangSwords(behaviorPlayer, targetPlayer)) {
+        if (shouldTriggerYinYangSwords(behaviorPlayer, targetPlayer)) {
             isOneRound = false;
             game.getCurrentRound().setActivePlayer(behaviorPlayer);
             game.updateTopBehavior(new WaitingYinYangSwordsActivationBehavior(
@@ -186,10 +186,6 @@ public class NormalActiveKillBehavior extends Behavior
         // 與「不出閃」相同：這張殺已結算完（瀕死時 getDamagedEvent 會設回 false）。
         // 不標完成的話，目標被桃救回後殺還留著，等一張沒有人被問到的閃 → 卡局
         isOneRound = true;
-    }
-
-    private boolean isRedirected() {
-        return "true".equals(getParam(PARAM_LIULI_REDIRECTED));
     }
 
     /** 問防具效果（八卦陣）或問閃；青釭劍無視防具時直接問閃。 */
@@ -340,7 +336,6 @@ public class NormalActiveKillBehavior extends Behavior
     public List<DomainEvent> redirectTo(Player newTarget) {
         reactionPlayers.clear();
         reactionPlayers.add(newTarget.getId());
-        // 流離轉移來的目標不觸發雌雄雙股劍（維持原本行為）；持久化供鬼才暫停後 resume 判斷
         putParam(PARAM_LIULI_REDIRECTED, "true");
         currentReactionPlayer = newTarget;
         game.getCurrentRound().setActivePlayer(newTarget);
