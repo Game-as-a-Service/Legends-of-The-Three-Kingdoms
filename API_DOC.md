@@ -180,7 +180,7 @@ POST /api/games/{gameId}/player:playCard
 
 | 牌名 | cardId 範例 | targetPlayerId | 流程 |
 |------|------------|----------------|------|
-| 諸葛連弩 Chu Ko Nu | ECA066, EDA092 | 空字串 | 裝備武器（range 1） → 出殺無次數限制 |
+| 諸葛連弩 Chu Ko Nu | ECA066, EDA092 | 空字串 | 裝備武器（range 1） → 出殺無次數限制；仍算本回合出過殺（`round.showKill` = true），換掉連弩後不能再出殺 |
 | 麒麟弓 Qilin Bow | EH5031 | 空字串 | 裝備武器（range 5） → 殺命中後可棄對方一匹馬（useEquipmentEffect API） |
 | 雌雄雙股劍 Yin-Yang Swords | ES2002 | 空字串 | 裝備武器（range 2） → 對異性出殺時目標選棄牌或讓攻擊者摸牌（AskYinYangSwordsEffectEvent） |
 | 青釭劍 Black Pommel | ES6019 | 空字串 | 裝備武器（range 2） → 殺無視目標防具（觸發時發 BlackPommelEffectEvent） |
