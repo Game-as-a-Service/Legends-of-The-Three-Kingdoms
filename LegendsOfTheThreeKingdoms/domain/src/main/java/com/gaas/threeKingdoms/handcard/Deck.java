@@ -51,6 +51,11 @@ public class Deck {
         cardDeck.addAll(handCards);
     }
 
+    /** 把牌接在剩餘牌堆之下（棄牌堆洗回時用）。 */
+    public void addToBottom(List<HandCard> handCards) {
+        cardDeck.addAll(0, handCards);
+    }
+
     public int size() {
         return cardDeck.size();
     }
