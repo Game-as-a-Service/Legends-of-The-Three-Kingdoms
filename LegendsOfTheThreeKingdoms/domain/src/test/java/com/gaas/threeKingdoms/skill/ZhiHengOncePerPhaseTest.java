@@ -30,6 +30,8 @@ public class ZhiHengOncePerPhaseTest extends PassiveSkillTestBase {
     private Game givenSunQuanGame() {
         Game game = createGame(General.孫權, General.甘寧, General.甘寧, General.甘寧);
         game.getPlayer(A).getHand().addCardToHand(Arrays.asList(new Kill(BS8008), new Kill(BS8021)));
+        // 手上的兩張不能同時留在牌堆，否則換牌時可能又摸到同一張，測試偶爾會失敗
+        game.getDeck().getCardDeck().removeIf(card -> List.of(BS8008.getCardId(), BS8021.getCardId()).contains(card.getId()));
         return game;
     }
 
