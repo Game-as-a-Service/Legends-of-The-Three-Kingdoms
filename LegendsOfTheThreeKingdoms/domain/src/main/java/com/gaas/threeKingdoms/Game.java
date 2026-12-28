@@ -1195,9 +1195,11 @@ public class Game {
                 } else {
                     pendingSourceCardId = card.getId();
                 }
-                updateTopBehavior(new DyingAskPeachBehavior(this, damagedPlayer, getPlayers().stream().map(Player::getId).toList(),
+                DyingAskPeachBehavior dying = new DyingAskPeachBehavior(this, damagedPlayer, getPlayers().stream().map(Player::getId).toList(),
                         damagedPlayer, cardId, playType, null,
-                        pendingSourceCardId, attackerPlayerId, pendingViperSpearDiscardCardIds));
+                        pendingSourceCardId, attackerPlayerId, pendingViperSpearDiscardCardIds);
+                dying.setPendingDamagePoints(originalHp - damagedPlayer.getHP());
+                updateTopBehavior(dying);
             }
             events.addAll(List.of(playerDamagedEvent, playerDyingEvent, askPeachEvent));
             return events;
@@ -1250,9 +1252,11 @@ public class Game {
         currentRound.setDyingPlayer(target);
         Player firstPeachAskPlayer = DyingAskPeachBehavior.firstPeachAskPlayer(this, target);
         currentRound.setActivePlayer(firstPeachAskPlayer);
-        updateTopBehavior(new DyingAskPeachBehavior(this, target, getPlayers().stream().map(Player::getId).toList(),
+        DyingAskPeachBehavior dying = new DyingAskPeachBehavior(this, target, getPlayers().stream().map(Player::getId).toList(),
                 target, null, PlayType.SYSTEM_INTERNAL.getPlayType(), null,
-                null, source == null ? null : source.getId(), null));
+                null, source == null ? null : source.getId(), null);
+        dying.setPendingDamagePoints(originalHp - target.getHP());
+        updateTopBehavior(dying);
         events.add(createPlayerDyingEvent(target));
         events.add(createAskPeachEvent(firstPeachAskPlayer, target));
         return events;

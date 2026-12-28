@@ -42,6 +42,7 @@ public class BehaviorData {
     private static final String DYING_PENDING_ATTACKER_PLAYER_ID = "DYING_PENDING_ATTACKER_PLAYER_ID";
     private static final String DYING_PENDING_VIPER_SPEAR_DISCARD_CARD_IDS = "DYING_PENDING_VIPER_SPEAR_DISCARD_CARD_IDS";
     private static final String DYING_PENDING_DRAW_ON_REVIVAL = "DYING_PENDING_DRAW_ON_REVIVAL";
+    private static final String DYING_PENDING_DAMAGE_POINTS = "DYING_PENDING_DAMAGE_POINTS";
 
     private String behaviorName;
     private String behaviorPlayerId;
@@ -147,6 +148,10 @@ public class BehaviorData {
                 Object pendingDraw = params != null ? params.get(DYING_PENDING_DRAW_ON_REVIVAL) : null;
                 if (pendingDraw instanceof Number n) {
                     dying.setPendingDrawOnRevival(n.intValue());
+                }
+                Object pendingPoints = params != null ? params.get(DYING_PENDING_DAMAGE_POINTS) : null;
+                if (pendingPoints instanceof Number n) {
+                    dying.setPendingDamagePoints(n.intValue());
                 }
                 yield dying;
             }
@@ -560,6 +565,9 @@ public class BehaviorData {
             }
             if (dying.getPendingDrawOnRevival() > 0) {
                 params.put(DYING_PENDING_DRAW_ON_REVIVAL, dying.getPendingDrawOnRevival());
+            }
+            if (dying.getPendingDamagePoints() > 1) {
+                params.put(DYING_PENDING_DAMAGE_POINTS, dying.getPendingDamagePoints());
             }
         }
         return BehaviorData.builder()
