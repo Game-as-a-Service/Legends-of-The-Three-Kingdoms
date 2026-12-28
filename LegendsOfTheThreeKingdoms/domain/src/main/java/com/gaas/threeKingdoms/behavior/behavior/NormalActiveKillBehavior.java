@@ -330,6 +330,24 @@ public class NormalActiveKillBehavior extends Behavior
     }
 
     /**
+     * 青龍偃月刀追殺：對同一目標「再使用一張殺」。是一張新的殺，所以從頭走一次
+     * 流離 → 鐵騎 → 雌雄雙股劍 → 防具／閃；前一張殺留下的流離決定和鐵騎結果都不沿用。
+     */
+    public List<DomainEvent> restartWithNewKill(String newCardId, HandCard newCard) {
+        setCardId(newCardId);
+        setCard(newCard);
+        putParam(PARAM_LIULI_DECIDED_TARGET, null);
+        putParam(PARAM_TIEQI_SUCCESS, null);
+        isOneRound = false;
+        Player targetPlayer = game.getPlayer(reactionPlayers.get(0));
+        game.getCurrentRound().setStage(Stage.Normal);
+        game.updateRoundInformation(targetPlayer, newCard);
+        List<DomainEvent> events = new ArrayList<>();
+        emitTieQiThenArmorOrDodge(events, targetPlayer);
+        return events;
+    }
+
+    /**
      * 流離：把這張殺的目標改為 newTarget，並對新目標重新走「防具詢問或問閃」流程
      * （新目標的護駕/鐵騎/流離等 hook 照常套用 — 流離可被連鎖轉移）。
      */

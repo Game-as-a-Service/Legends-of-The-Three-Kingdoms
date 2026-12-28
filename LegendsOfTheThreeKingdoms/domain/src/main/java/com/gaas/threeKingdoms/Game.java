@@ -1563,6 +1563,51 @@ public class Game {
                 .findFirst().orElse(null);
     }
 
+    /** player 能否以武聖／龍膽把 cardId（手牌；技能允許時含裝備區）當殺；不能時回 null。 */
+    private com.gaas.threeKingdoms.skill.trigger.CardConversionSkill findKillConversion(Player player, String cardId) {
+        for (com.gaas.threeKingdoms.skill.Skill skill : com.gaas.threeKingdoms.skill.registry.SkillRegistry.of(player.getGeneralCard().getGeneralId())) {
+            if (skill instanceof com.gaas.threeKingdoms.skill.trigger.CardConversionSkill conversion) {
+                HandCard source = player.getHand().getCard(cardId)
+                        .orElseGet(() -> findEquipmentConversionSource(player, conversion, cardId));
+                if (source != null && conversion.canConvert(source, com.gaas.threeKingdoms.skill.trigger.CardConversionSkill.AS_KILL)) {
+                    return conversion;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** player 能否把 cardId 當殺打出：手上的殺，或能以武聖／龍膽轉化的牌。 */
+    public boolean canUseAsKill(Player player, String cardId) {
+        return player.getHand().getCard(cardId).filter(card -> card instanceof Kill).isPresent()
+                || findKillConversion(player, cardId) != null;
+    }
+
+    /**
+     * 把 player 的一張牌當殺打出並放進棄牌堆：手牌的殺直接用；否則以武聖／龍膽轉化
+     * （加上技能事件，回傳帶來源牌 id 的 VirtualKill）。都不行 → IllegalArgumentException，牌不會移動。
+     */
+    public HandCard discardAsKill(Player player, String cardId, Player target, List<DomainEvent> events) {
+        HandCard inHand = player.getHand().getCard(cardId).orElse(null);
+        if (inHand instanceof Kill) {
+            graveyard.add(player.playCard(cardId));
+            return inHand;
+        }
+        com.gaas.threeKingdoms.skill.trigger.CardConversionSkill conversion = findKillConversion(player, cardId);
+        if (conversion == null) {
+            throw new IllegalArgumentException("Card is not a Kill and cannot be converted to one: " + cardId);
+        }
+        com.gaas.threeKingdoms.handcard.equipmentcard.EquipmentCard equipmentSource =
+                findEquipmentConversionSource(player, conversion, cardId);
+        HandCard source = equipmentSource != null ? equipmentSource : inHand;
+        events.add(new SkillEffectEvent(conversion.getSkillName(), player, true, List.of(cardId),
+                target == null ? null : target.getId(),
+                conversionMessage(player, conversion.getSkillName(), source,
+                        com.gaas.threeKingdoms.skill.trigger.CardConversionSkill.AS_KILL, target)));
+        events.addAll(discardConversionSource(player, cardId, equipmentSource));
+        return new VirtualKill(List.of(cardId));
+    }
+
     private com.gaas.threeKingdoms.skill.trigger.CardConversionSkill findConversionSkill(String playerId, String skillName) {
         Player self = getPlayer(playerId);
         return com.gaas.threeKingdoms.skill.registry.SkillRegistry.of(self.getGeneralCard().getGeneralId()).stream()

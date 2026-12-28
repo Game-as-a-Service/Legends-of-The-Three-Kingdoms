@@ -4,11 +4,8 @@ import com.gaas.threeKingdoms.Game;
 import com.gaas.threeKingdoms.behavior.Behavior;
 import com.gaas.threeKingdoms.events.*;
 import com.gaas.threeKingdoms.handcard.HandCard;
-import com.gaas.threeKingdoms.handcard.PlayCard;
-import com.gaas.threeKingdoms.handcard.basiccard.Kill;
 import com.gaas.threeKingdoms.player.Player;
 import com.gaas.threeKingdoms.round.Round;
-import com.gaas.threeKingdoms.round.Stage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,18 +67,12 @@ public class WaitingGreenDragonCrescentBladeResponseBehavior extends Behavior {
                     "%s cannot be targeted by Kill (target immunity skill)", targetPlayerId));
         }
 
-        // 驗證該 cardId 是殺且在攻擊者手牌中
-        HandCard killCard = attackerPlayer.getHand().getCards().stream()
-                .filter(c -> c.getId().equals(killCardId))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Attacker does not have card: " + killCardId));
-        if (!(killCard instanceof Kill)) {
-            throw new RuntimeException("Card " + killCardId + " is not a Kill");
+        if (!(game.peekTopBehaviorSecondElement().orElse(null) instanceof NormalActiveKillBehavior normalKill)) {
+            throw new IllegalStateException("Expected NormalActiveKillBehavior below WaitingGreenDragonCrescentBladeResponseBehavior");
         }
 
-        // 從手牌移除殺 → 墓地
-        attackerPlayer.playCard(killCardId);
-        game.getGraveyard().add(killCard);
+        // 殺，或以武聖／龍膽當殺的牌 → 棄牌堆（不合法時丟例外，牌不會移動，仍可重選）
+        HandCard killCard = game.discardAsKill(attackerPlayer, killCardId, game.getPlayer(targetPlayerId), events);
 
         // 發出 PlayCardEvent + GreenDragonCrescentBladeTriggerEvent
         events.add(new PlayCardEvent("出牌", attackerPlayer.getId(), targetPlayerId, killCardId, com.gaas.threeKingdoms.handcard.PlayType.ACTIVE.getPlayType()));
@@ -89,31 +80,12 @@ public class WaitingGreenDragonCrescentBladeResponseBehavior extends Behavior {
         // 連營：青龍偃月刀追加的殺是最後一張手牌 → 摸牌
         events.addAll(com.gaas.threeKingdoms.skill.registry.SkillEngine.afterLoseHandCard(game, attackerPlayer));
 
-        // 更新底下的 NormalActiveKillBehavior 的 cardId 和 card
-        Behavior killBehavior = game.peekTopBehaviorSecondElement().orElse(null);
-        if (!(killBehavior instanceof NormalActiveKillBehavior)) {
-            throw new IllegalStateException("Expected NormalActiveKillBehavior below WaitingGreenDragonCrescentBladeResponseBehavior");
-        }
-        NormalActiveKillBehavior normalKill = (NormalActiveKillBehavior) killBehavior;
-        normalKill.setCardId(killCardId);
-        normalKill.setCard(killCard);
-        normalKill.setIsOneRound(false);
-
-        // 目標變回 AskDodge（若有防具先問防具）
-        Player targetPlayer = game.getPlayer(targetPlayerId);
-        Round currentRound = game.getCurrentRound();
-        currentRound.setActivePlayer(targetPlayer);
-
-        if (NormalActiveKillBehavior.isEquipmentHasSpecialEffect(targetPlayer)) {
-            currentRound.setStage(Stage.Wait_Equipment_Effect);
-            events.add(new AskPlayEquipmentEffectEvent(targetPlayer.getId(), targetPlayer.getEquipment().getArmor(), List.of(targetPlayer.getId())));
-        } else {
-            // 青龍追殺的問閃同樣走問閃前介入（護駕）；host 為底下的殺（本 behavior 已完成，會一併 pop）
-            events.addAll(com.gaas.threeKingdoms.skill.registry.SkillEngine.askDodge(game, targetPlayer, normalKill));
-        }
+        // 本 behavior 先離開 stack，追殺的詢問（流離、鬼才、護駕…）才會直接疊在殺上
+        isOneRound = true;
+        game.getTopBehavior().remove(this);
+        events.addAll(normalKill.restartWithNewKill(killCardId, killCard));
 
         events.add(game.getGameStatusEvent("青龍偃月刀發動"));
-        isOneRound = true;  // 讓這個 behavior 從 stack pop，留下 NormalActiveKillBehavior
         return events;
     }
 }
