@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
  *   <li>SKIP：照常摸牌</li>
  * </ul>
  * FAQ：可以只選一名；不能從同一名角色拿 2 張；發動就不能從牌堆摸牌；沒有任何有手牌的角色時不能發動（不詢問）。
- * 手牌為隱藏資訊，取目標第一張手牌等同隨機抽取。
+ * 手牌為隱藏資訊，從目標手牌中隨機抽一張（手牌順序就是入手順序，固定拿第一張並不隨機）。
  */
 public class TuXiSkill implements ChoiceResolvableSkill {
 
@@ -88,7 +88,8 @@ public class TuXiSkill implements ChoiceResolvableSkill {
         popWaiting(game, waiting);
         List<String> takenCardIds = new ArrayList<>();
         for (Player target : targets) {
-            HandCard taken = target.getHand().getCards().get(0);
+            List<HandCard> targetHand = target.getHand().getCards();
+            HandCard taken = targetHand.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(targetHand.size()));
             target.playCard(taken.getId());
             zhangLiao.getHand().addCardToHand(taken);
             takenCardIds.add(taken.getId());
