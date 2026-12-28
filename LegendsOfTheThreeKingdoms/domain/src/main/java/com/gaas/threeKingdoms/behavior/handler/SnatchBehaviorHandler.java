@@ -45,8 +45,9 @@ public class SnatchBehaviorHandler extends PlayCardBehaviorHandler {
                     "%s cannot be targeted by Snatch (target immunity skill)", currentReactionPlayer.getId()));
         }
 
-        String errorMessage = "對象沒手牌或者裝備牌";
-        if (currentReactionPlayer.getHandSize() == 0 && !currentReactionPlayer.getEquipment().hasAnyEquipment()) {
+        String errorMessage = "對象沒手牌、裝備或者判定區的牌";
+        if (currentReactionPlayer.getHandSize() == 0 && !currentReactionPlayer.getEquipment().hasAnyEquipment()
+                && !currentReactionPlayer.hasAnyDelayScrollCard()) {
             throw new IllegalArgumentException(errorMessage);
         }
 
