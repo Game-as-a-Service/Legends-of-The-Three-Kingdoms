@@ -23,7 +23,7 @@
       "dataPlayerId" : null,
       "options" : [ "ARRANGE", "SKIP" ]
     },
-    "message" : "觀星：諸葛亮 回合開始，觀看牌堆頂 4 張並排列（ARRANGE）或不發動（SKIP）"
+    "message" : "觀星：諸葛亮 回合開始，觀看牌堆頂 4 張並重新排列，或不發動"
   } ],
   "data" : {
     "seats" : [ {
@@ -84,7 +84,7 @@
     },
     "gamePhase" : "Normal"
   },
-  "message" : "觀星：諸葛亮 回合開始，觀看牌堆頂 4 張並排列（ARRANGE）或不發動（SKIP）",
+  "message" : "觀星：諸葛亮 回合開始，觀看牌堆頂 4 張並重新排列，或不發動",
   "gameId" : "my-id",
   "playerId" : "player-c"
 }
